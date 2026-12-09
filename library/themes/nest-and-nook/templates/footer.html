@@ -1,0 +1,20 @@
+<footer id="colophon" class="site-footer">
+		<div class="wrap">
+			<div class="site-footer__grid">
+				<div class="footer-about">
+					<p class="footer-title">{{.SiteName}}</p>
+					{{with .Description}}<p class="footer-tagline">{{.}}</p>{{end}}
+				</div>
+				{{if is_active_sidebar . "footer-1"}}<div class="footer-widgets">{{dynamic_sidebar . "footer-1"}}</div>{{end}}
+			</div>
+			<div class="site-info">
+				{{if has_nav_menu . "social"}}<nav class="social-navigation" aria-label="Social links">{{nav_menu . "social"}}</nav>{{end}}
+				<p>{{.PrivacyLink}}<span>{{with theme_mod . "footer_text"}}{{.}}{{else}}&copy; {{$.SiteName}} Interiors{{end}}</span><span>Powered by <a href="https://github.com/pursae">Pursae</a></span></p>
+			</div>
+		</div>
+	</footer><!-- #colophon -->
+</div><!-- #page -->
+
+{{.Footer}}{{.AdminBar}}
+</body>
+</html>

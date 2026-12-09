@@ -1,0 +1,318 @@
+{{define "admin/profile"}}{{template "admin-header" .}}{{$u := .Data.Target}}{{with .Data}}
+<div class="wrap" id="profile-page">
+<h1 class="wp-heading-inline">{{if .Self}}Profile{{else}}Edit User {{$u.Login}}{{end}}</h1>
+{{if not .Self}}<a href="/wp-admin/user-new" class="page-title-action">Add User</a>{{end}}
+<hr class="wp-header-end">
+{{template "notices" $}}
+<form id="your-profile" action="{{.Action}}" method="post" novalidate="novalidate">
+<input type="hidden" name="_wpnonce" value="{{.Nonce}}" />
+<input type="hidden" name="from" value="profile" />
+<input type="hidden" name="checkuser_id" value="{{$u.ID}}" />
+<h2>Personal Options</h2>
+<table class="form-table" role="presentation">
+<tr class="user-syntax-highlighting-wrap"><th scope="row">Syntax Highlighting</th>
+<td><label for="syntax_highlighting"><input name="syntax_highlighting" type="checkbox" id="syntax_highlighting" value="false"{{if .SyntaxOff}} checked="checked"{{end}} /> Disable syntax highlighting when editing code</label></td></tr>
+{{if .ShowEditorChoice}}<tr class="user-classic-editor-settings-wrap"><th scope="row">Default Editor</th>
+<td><fieldset id="classic-editor-user-settings"><legend class="screen-reader-text"><span>Default Editor</span></legend>
+<p><label for="classic-editor-user-classic"><input type="radio" name="classic-editor-user-settings" id="classic-editor-user-classic" value="classic"{{if eq .DefaultEditor "classic"}} checked="checked"{{end}} /> Classic editor</label></p>
+<p><label for="classic-editor-user-block"><input type="radio" name="classic-editor-user-settings" id="classic-editor-user-block" value="block"{{if ne .DefaultEditor "classic"}} checked="checked"{{end}} /> Pursae Editor (block editor)</label></p>
+<p class="description">Used for posts and pages that have not been opened in an editor yet.</p></fieldset></td></tr>
+{{end}}<tr class="user-admin-theme-wrap"><th scope="row">Admin Theme</th>
+<td><fieldset id="admin-theme-picker"><legend class="screen-reader-text"><span>Admin Theme</span></legend>
+{{$curTheme := .Theme}}{{range .Themes}}<p><label for="pursae_admin_theme_{{.Slug}}"><input type="radio" name="pursae_admin_theme" id="pursae_admin_theme_{{.Slug}}" value="{{.Slug}}"{{if eq .Slug $curTheme}} checked="checked"{{end}} /> {{.Name}}</label> <span class="description">{{.Description}}</span></p>
+{{end}}</fieldset></td></tr>
+<tr class="user-admin-color-wrap"><th scope="row">Administration Color Scheme</th>
+<td><fieldset id="color-picker" class="scheme-list">
+	<legend class="screen-reader-text"><span>Administration Color Scheme</span></legend>
+	{{$cur := .Color}}{{range .Colors}}<div class="color-option{{if eq .Slug $cur}} selected{{end}}">
+		<input name="admin_color" id="admin_color_{{.Slug}}" type="radio" value="{{.Slug}}"{{if eq .Slug $cur}} checked="checked"{{end}} />
+		<input type="hidden" class="css_url" value="{{.CSS}}" />
+		<input type="hidden" class="icon_colors" value="{{.Icons}}" />
+		<label for="admin_color_{{.Slug}}">{{.Name}}</label>
+		<div class="color-palette">{{range .Colors}}<div class="color-palette-shade" style="background-color: {{.}}">&nbsp;</div>{{end}}</div>
+	</div>
+	{{end}}
+</fieldset>
+<script {{cspNonce}}>
+( function() {
+	// Preview the scheme while choosing; it is saved with the profile (user-profile.js also saves it over ajax).
+	var picker = document.getElementById( 'color-picker' ), link = document.getElementById( 'colors-css' );
+	if ( ! picker ) { return; }
+	picker.addEventListener( 'click', function( e ) {
+		var opt = e.target.closest( '.color-option' );
+		if ( ! opt ) { return; }
+		picker.querySelectorAll( '.color-option' ).forEach( function( o ) { o.classList.toggle( 'selected', o === opt ); } );
+		var radio = opt.querySelector( 'input[type=radio]' ), url = opt.querySelector( '.css_url' ).value;
+		radio.checked = true;
+		if ( url ) {
+			if ( ! link ) { link = document.createElement( 'link' ); link.rel = 'stylesheet'; link.id = 'colors-css'; document.head.appendChild( link ); }
+			link.href = url;
+		} else if ( link ) {
+			link.remove(); link = null;
+		}
+		document.body.className = document.body.className.replace( /admin-color-[a-z]+/, 'admin-color-' + radio.value );
+		try { window._wpColorScheme = JSON.parse( opt.querySelector( '.icon_colors' ).value ); if ( window.wp && wp.svgPainter ) { wp.svgPainter.setColors( window._wpColorScheme ); wp.svgPainter.paint(); } } catch ( err ) {}
+	} );
+} )();
+</script></td></tr>
+<tr class="show-admin-bar user-admin-bar-front-wrap"><th scope="row">Toolbar</th>
+<td><label for="admin_bar_front"><input name="admin_bar_front" type="checkbox" id="admin_bar_front" value="1"{{if .ShowToolbar}} checked="checked"{{end}} /> Show Toolbar when viewing site</label><br /></td></tr>
+{{if .UpdateEmailsRow}}<tr class="user-pursae-update-emails-wrap" id="pursae-update-emails"><th scope="row">Pursae updates</th>
+<td><input type="hidden" name="pursae_update_emails_shown" value="1" /><label for="pursae_update_emails"><input name="pursae_update_emails" type="checkbox" id="pursae_update_emails" value="1"{{if .UpdateEmails}} checked="checked"{{end}}{{if and (not .Self) (not .UpdateEmails)}} disabled="disabled"{{end}} /> Email me about Pursae security, plugin and theme updates</label>
+{{if .Self}}<p class="description">Off unless you turn it on. When on, Pursae Hub keeps this account&#8217;s email address only to send news about security, plugin and theme updates; untick to stop them and the address is removed from Pursae within a day.</p>{{else}}<p class="description">Only this user can turn product update e-mails on, in their own profile.{{if .UpdateEmails}} You can turn them off.{{end}}</p>{{end}}</td></tr>{{end}}
+{{if .Languages}}<tr class="user-language-wrap"><th scope="row"><label for="locale">Language<span class="dashicons dashicons-translation" aria-hidden="true"></span></label></th>
+<td><select name="locale" id="locale"><option value="site-default"{{if eq .Locale ""}} selected="selected"{{end}}>Site Default</option>
+<option value="en_US" lang="en" translate="no"{{if eq .Locale "en_US"}} selected="selected"{{end}}>English (United States)</option>
+{{range .Languages}}<option value="{{.Locale}}" lang="{{.Lang}}" translate="no"{{if .Selected}} selected="selected"{{end}}>{{.Name}}</option>{{end}}</select></td></tr>{{end}}
+</table>
+<h2>Name</h2>
+<table class="form-table" role="presentation">
+<tr class="user-user-login-wrap"><th><label for="user_login">Username</label></th>
+<td><input type="text" name="user_login" id="user_login" value="{{$u.Login}}" disabled="disabled" class="regular-text" /> <span class="description">Usernames cannot be changed.</span></td></tr>
+{{if .CanPromote}}<tr class="user-role-wrap"><th><label for="role">Role</label></th>
+<td><select name="role" id="role">{{range .Roles}}<option value="{{.Slug}}"{{if .Primary}} selected="selected"{{end}}>{{.Name}}</option>{{end}}<option value="">&mdash; No role for this site &mdash;</option></select></td></tr>
+<tr class="user-extra-roles-wrap"><th>Additional Roles</th>
+<td><fieldset id="wpgo-extra-roles"><legend class="screen-reader-text">Additional roles</legend>{{range .Roles}}<label for="extra-role-{{.Slug}}" style="display:inline-flex;align-items:center;gap:6px;margin:0 20px 6px 0;white-space:nowrap"><input type="checkbox" id="extra-role-{{.Slug}}" name="extra_roles[]" value="{{.Slug}}" style="margin:0"{{if or .Extra .Primary}} checked{{end}}{{if .Primary}} disabled{{end}} /> <span>{{.Name}}</span><span class="description wpgo-primary-tag"{{if not .Primary}} hidden{{end}}>(primary)</span></label>{{end}}</fieldset>
+<script {{cspNonce}}>
+( function() {
+	var role = document.getElementById( 'role' ), boxes = document.querySelectorAll( '#wpgo-extra-roles input' );
+	if ( ! role ) { return; }
+	role.addEventListener( 'change', function() {
+		boxes.forEach( function( box ) {
+			var primary = box.value === role.value;
+			if ( box.disabled && ! primary ) { box.checked = false; }
+			box.disabled = primary;
+			if ( primary ) { box.checked = true; }
+			box.parentNode.querySelector( '.wpgo-primary-tag' ).hidden = ! primary;
+		} );
+	} );
+} )();
+</script>
+<p class="description">The user gets every capability of all their roles. The primary role above is the one shown in lists.</p></td></tr>{{end}}
+{{if .CanEditCaps}}<tr class="user-caps-wrap"><th>Capability Overrides</th>
+<td><table class="widefat striped" style="max-width:520px" id="wpgo-cap-rows"><thead><tr><th>Capability</th><th>Effect</th></tr></thead><tbody>
+{{range .CapRows}}<tr><td><input type="text" name="cap_name[]" value="{{.Cap}}" class="regular-text code" /></td><td><select name="cap_effect[]"><option value="allow"{{if eq .Effect "allow"}} selected{{end}}>Allow</option><option value="deny"{{if eq .Effect "deny"}} selected{{end}}>Deny</option></select></td></tr>{{end}}
+<tr><td><input type="text" name="cap_name[]" value="" class="regular-text code" placeholder="e.g. publish_pages" /></td><td><select name="cap_effect[]"><option value="allow">Allow</option><option value="deny">Deny</option></select></td></tr>
+</tbody></table><p class="description">Per-user exceptions on top of the roles. <strong>Deny always wins.</strong> Clear a name to remove it.</p></td></tr>{{end}}
+<tr class="user-first-name-wrap"><th><label for="first_name">First Name</label></th>
+<td><input type="text" name="first_name" id="first_name" value="{{index $u.Profile "first_name"}}" class="regular-text" /></td></tr>
+<tr class="user-last-name-wrap"><th><label for="last_name">Last Name</label></th>
+<td><input type="text" name="last_name" id="last_name" value="{{index $u.Profile "last_name"}}" class="regular-text" /></td></tr>
+<tr class="user-nickname-wrap"><th><label for="nickname">Nickname <span class="description">(required)</span></label></th>
+<td><input type="text" name="nickname" id="nickname" value="{{index $u.Profile "nickname"}}" class="regular-text" /></td></tr>
+<tr class="user-display-name-wrap"><th><label for="display_name">Display name publicly as</label></th>
+<td><select name="display_name" id="display_name">{{range .DisplayOptions}}<option{{if eq . $u.DisplayName}} selected="selected"{{end}}>{{.}}</option>{{end}}</select></td></tr>
+</table>
+<h2>Contact Info</h2>
+<table class="form-table" role="presentation">
+<tr class="user-email-wrap"><th><label for="email">Email <span class="description">(required)</span></label></th>
+<td><input type="email" name="email" id="email" aria-describedby="email-description" value="{{$u.Email}}" class="regular-text ltr" />
+{{if .Self}}<p class="description" id="email-description">If you change this, an email will be sent at your new address to confirm it. <strong>The new address will not become active until confirmed.</strong></p>{{end}}
+{{if .PendingEmail}}<div class="updated inline"><p>There is a pending change of your email to <code>{{.PendingEmail}}</code>. <a href="{{.DismissURL}}">Cancel</a></p></div>{{end}}</td></tr>
+<tr class="user-url-wrap"><th><label for="url">Website</label></th>
+<td><input type="url" name="url" id="url" value="{{$u.URL}}" class="regular-text code" /></td></tr>
+</table>
+<h2>About Yourself</h2>
+<table class="form-table" role="presentation">
+<tr class="user-description-wrap"><th><label for="description">Biographical Info</label></th>
+<td><textarea name="description" id="description" rows="5" cols="30">{{index $u.Profile "description"}}</textarea>
+<p class="description">Share a little biographical information to fill out your profile. This may be shown publicly.</p></td></tr>
+<tr class="user-profile-picture"><th>Profile Picture</th>
+<td><img alt="" src="{{.Avatar96}}" srcset="{{.Avatar96}} 2x" class="avatar avatar-96 photo" height="96" width="96" loading="lazy" decoding="async"/>
+{{if .CanUpload}}<input type="hidden" name="avatar_id" id="avatar_id" value="{{.AvatarID}}" />
+<p class="wpgo-avatar-actions"><button type="button" class="button" id="wpgo-avatar-choose">{{if .AvatarID}}Change Profile Picture{{else}}Choose Profile Picture{{end}}</button>
+<button type="button" class="button-link button-link-delete" id="wpgo-avatar-remove" style="margin-left:8px"{{if not .AvatarID}} hidden{{end}}>Remove</button></p>
+<p class="description">Pick an image from the Media Library or upload a new one. Square images look best.</p>
+{{else}}<p class="description">Your profile picture is set by a site administrator.</p>{{end}}</td></tr>
+</table>
+<h2>Account Management</h2>
+<table class="form-table" role="presentation">
+<tr id="password" class="user-pass1-wrap"><th><label for="pass1">New Password</label></th>
+<td><input type="password" name="pass1" id="pass1" class="regular-text" value="" autocomplete="new-password" spellcheck="false" aria-describedby="pass-desc" />
+<p class="description" id="pass-desc">Leave blank to keep your current password.</p></td></tr>
+<tr class="user-pass2-wrap"><th scope="row"><label for="pass2">Repeat New Password</label></th>
+<td><input type="password" name="pass2" id="pass2" class="regular-text" value="" autocomplete="new-password" spellcheck="false" aria-describedby="pass2-desc" />
+<p class="description" id="pass2-desc">Type your new password again.</p></td></tr>
+{{if .Self}}<tr class="user-sessions-wrap hide-if-no-js"><th>Sessions</th>
+<td aria-live="assertive">{{if .OtherSessions}}<div class="destroy-sessions"><button type="submit" class="button" name="action" value="destroy-sessions" id="destroy-sessions">Log Out Everywhere Else</button></div>
+<p class="description">Did you lose your phone or leave your account logged in at a public computer? You can log out everywhere else, and stay logged in here.</p>{{else}}<div class="destroy-sessions"><button type="button" disabled class="button">Log Out Everywhere Else</button></div>
+<p class="description">You are only logged in at this location.</p>{{end}}</td></tr>{{end}}
+</table>
+{{.AdminSec}}
+<div class="application-passwords" id="application-passwords-section">
+<h2>Application Passwords</h2>
+<p>Application passwords allow authentication via non-interactive systems, such as XML-RPC or the REST API, without providing your actual password. Application passwords can be easily revoked. They cannot be used for traditional logins to your website.</p>
+{{if not .AppPasswordsOn}}<p><em>Application passwords are not available for this account: its role only uses the site's front end.</em></p>{{end}}
+{{if .CanAIAccess}}<p>Connecting Claude or another AI tool? <a href="/wp-admin/ai-access">Connect AI</a> creates the password together with the ready-made MCP command.</p>{{end}}
+{{with .NewAppPassword}}<div class="notice notice-success is-dismissible new-application-password-notice" role="alert" tabindex="-1">
+	<p class="application-password-display"><label for="new-application-password-value">Your new password for <strong>{{.Name}}</strong> is:</label>
+	<input id="new-application-password-value" type="text" class="code" readonly="readonly" value="{{.Password}}" /></p>
+	<p>Be sure to save this in a safe location. You will not be able to retrieve it.</p>
+</div>{{end}}
+{{if .AppPasswordsOn}}<div class="create-application-password form-wrap">
+	<div class="form-field">
+		<label for="new_application_password_name">New Application Password Name</label>
+		<input type="text" size="30" id="new_application_password_name" name="new_application_password_name" class="input" aria-required="true" aria-describedby="new_application_password_name_desc" />
+		<p class="description" id="new_application_password_name_desc">Required to create an Application Password, but not to update the user.</p>
+	</div>
+	{{template "scope-picker" (dict "Name" "new_application_password_scopes[]" "Scopes" .AppScopes "Narrow" true)}}
+	<p class="form-field"><label style="display:block"><input type="checkbox" name="full_access" value="1" /> <strong>Full access</strong> &mdash; everything this user can do, including installing plugins, editing theme files and managing users. Ignores the boxes above.</label></p>
+	<button type="submit" name="do_new_application_password" value="1" id="do_new_application_password" class="button button-secondary">Add New Application Password</button>
+</div>{{end}}
+<div class="application-passwords-list-table-wrapper" style="margin-top:20px">
+<table class="wp-list-table widefat fixed striped table-view-list application-passwords-user">
+<thead><tr>
+	<th scope="col" id="name" class="manage-column column-name column-primary">Name</th>
+	<th scope="col" id="created" class="manage-column column-created">Created</th>
+	<th scope="col" id="last_used" class="manage-column column-last_used">Last Used</th>
+	<th scope="col" id="last_ip" class="manage-column column-last_ip">Last IP</th>
+	<th scope="col" id="scopes" class="manage-column column-scopes">Access</th>
+	<th scope="col" id="revoke" class="manage-column column-revoke">Revoke</th>
+</tr></thead>
+<tbody id="the-list">
+{{range .AppPasswords}}<tr data-uuid="{{.UUID}}">
+	<td class="name column-name has-row-actions column-primary" data-colname="Name">{{.Name}}</td>
+	<td class="created column-created" data-colname="Created">{{.Created}}</td>
+	<td class="last_used column-last_used" data-colname="Last Used">{{.Used}}</td>
+	<td class="last_ip column-last_ip" data-colname="Last IP">{{.LastIP}}</td>
+	<td class="scopes column-scopes" data-colname="Access">{{.ScopeList}}</td>
+	<td class="revoke column-revoke" data-colname="Revoke"><button type="submit" name="revoke_application_password" value="{{.UUID}}" class="button delete" aria-label="Revoke &#8220;{{.Name}}&#8221;">Revoke</button></td>
+</tr>{{else}}<tr class="no-items"><td class="colspanchange" colspan="6">No items found.</td></tr>{{end}}
+</tbody>
+<tfoot><tr>
+	<th scope="col" class="manage-column column-name column-primary">Name</th>
+	<th scope="col" class="manage-column column-created">Created</th>
+	<th scope="col" class="manage-column column-last_used">Last Used</th>
+	<th scope="col" class="manage-column column-last_ip">Last IP</th>
+	<th scope="col" class="manage-column column-scopes">Access</th>
+	<th scope="col" class="manage-column column-revoke">Revoke</th>
+</tr></tfoot>
+</table>
+{{if .AppPasswords}}<div class="tablenav bottom"><div class="alignright"><button type="submit" name="revoke_all_application_passwords" value="1" id="revoke-all-application-passwords" class="button delete">Revoke all application passwords</button></div><br class="clear" /></div>{{end}}
+</div>
+{{if .OAuthGrants}}<h3 style="margin-top:24px">Connected applications</h3>
+<p>AI clients and other apps you signed in to with OAuth. Revoking one ends its access at once.</p>
+<table class="wp-list-table widefat fixed striped table-view-list">
+<thead><tr><th scope="col" class="manage-column column-primary">Application</th><th scope="col">Connected</th><th scope="col">Last Used</th><th scope="col">Access</th><th scope="col">Revoke</th></tr></thead>
+<tbody>{{range .OAuthGrants}}<tr><td class="column-primary">{{.Client}}</td><td>{{.Created}}</td><td>{{.Used}}</td><td>{{.ScopeList}}</td><td><button type="submit" name="revoke_oauth_grant" value="{{.ID}}" class="button delete" aria-label="Revoke &#8220;{{.Client}}&#8221;">Revoke</button></td></tr>
+{{end}}</tbody></table>{{end}}
+</div>
+<input type="hidden" name="action" value="update" />
+<input type="hidden" name="user_id" id="user_id" value="{{$u.ID}}" />
+<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="{{if .Self}}Update Profile{{else}}Update User{{end}}" /></p>
+</form>
+</div>
+{{end}}{{template "admin-footer" .}}{{end}}
+
+{{define "admin/authorize-application"}}{{template "admin-header" .}}{{with .Data}}
+<div class="wrap">
+<h1>Authorize Application</h1>
+{{template "notices" $}}
+{{if .Error}}<div class="notice notice-error"><p>{{.Error}}</p></div>{{end}}
+{{if .NewPassword}}
+<div class="notice notice-success notice-alt below-h2">
+	<p class="application-password-display">
+		<label for="new-application-password-value">Your new password for <strong>{{.AppName}}</strong> is:</label>
+		<input id="new-application-password-value" type="text" class="code" readonly="readonly" value="{{.NewPassword}}" />
+	</p>
+	<p>Be sure to save this in a safe location. You will not be able to retrieve it.</p>
+	<p>Access: <strong>{{.ScopeList}}</strong></p>
+</div>
+<p><a href="/wp-admin/">&larr; Go to the Dashboard</a></p>
+{{else}}
+<div class="card auth-app-card">
+	<h2 class="title">An application would like to connect to your account.</h2>
+	<p>Would you like to give the application identifying itself as <strong>{{.AppName}}</strong> access to your account? You should only do this if you trust the application in question.</p>
+	<form action="/wp-admin/authorize-application" method="post" class="form-wrap">
+		<input type="hidden" name="_wpnonce" value="{{.Nonce}}" />
+		<input type="hidden" name="action" value="authorize_application_password" />
+		<input type="hidden" name="app_id" value="{{.AppID}}" />
+		<input type="hidden" name="success_url" value="{{.SuccessURL}}" />
+		<input type="hidden" name="reject_url" value="{{.RejectURL}}" />
+		<div class="form-field">
+			<label for="app_name">New Application Password Name</label>
+			<input type="text" id="app_name" name="app_name" value="{{.AppName}}" required />
+		</div>
+		{{template "scope-picker" (dict "Name" "scopes[]" "Scopes" .AppScopes "Narrow" true)}}
+		<p class="form-field"><label style="display:block"><input type="checkbox" name="full_access" value="1" /> <strong>Full access</strong> &mdash; everything this user can do, including installing plugins, editing theme files and managing users. Ignores the boxes above.</label></p>
+		<p class="submit"><input type="submit" name="approve" id="approve" class="button button-primary" value="Yes, I approve of this connection" aria-describedby="description-approve" /></p>
+		<p class="description" id="description-approve">{{if .SuccessURL}}You will be sent to <strong>{{.SuccessURL}}</strong>{{else}}You will be given a password to manually enter into the application in question.{{end}}</p>
+		<p class="submit"><input type="submit" name="reject" id="reject" class="button button-secondary" value="No, I do not approve of this connection" aria-describedby="description-reject" /></p>
+		<p class="description" id="description-reject">{{if .RejectURL}}You will be sent to <strong>{{.RejectURL}}</strong>{{else}}You will be returned to the WordPress Dashboard, and no changes will be made.{{end}}</p>
+	</form>
+</div>
+{{end}}
+</div>
+{{end}}{{template "admin-footer" .}}{{end}}
+
+{{define "scope-picker"}}<fieldset class="form-field application-password-scopes">
+	<legend class="screen-reader-text">Limit access to</legend>
+	<style>
+	fieldset.form-field.application-password-scopes{margin:1em 0 1.5em;padding:0;border:0;max-width:960px}
+	.application-password-scopes .scopes-title{font-weight:600;margin:0 0 6px}
+	.application-password-scopes table{table-layout:fixed}
+	.application-password-scopes .check-column{width:2.2em;padding:8px 0 0 3px;vertical-align:top}
+	.application-password-scopes thead .check-column{padding-top:10px;vertical-align:middle}
+	.application-password-scopes .column-area{width:9em}
+	.application-password-scopes tbody td{padding:8px 10px;vertical-align:top}
+	.application-password-scopes tbody label{font-weight:600;display:block}
+	.application-password-scopes tbody td.column-allows{color:#50575e}
+	.application-password-scopes tbody tr.is-checked{background:#f0f6fc}
+	.application-password-scopes .scopes-summary{margin:6px 0 0}
+	.application-password-scopes .scope-full{color:#b32d2e}
+	@media screen and (max-width:782px){.application-password-scopes .column-area{width:7em}.application-password-scopes .check-column{width:2.5em}}
+	</style>
+	<p class="scopes-title">Limit access to</p>
+	{{$n := .Name}}<table class="widefat fixed striped scopes-table">
+	<thead><tr>
+		<td class="manage-column column-cb check-column"><input type="checkbox" class="scopes-toggle-all" aria-label="Select all areas" /></td>
+		<th scope="col" class="manage-column column-area">Area</th>
+		<th scope="col" class="manage-column column-allows">Allows</th>
+	</tr></thead>
+	<tbody>
+	{{range .Scopes}}<tr{{if .Checked}} class="is-checked"{{end}}>
+		<th scope="row" class="check-column"><input type="checkbox" id="scope-{{$n}}-{{.Slug}}" name="{{$n}}" value="{{.Slug}}"{{if .Checked}} checked{{end}} /></th>
+		<td class="column-area"><label for="scope-{{$n}}-{{.Slug}}">{{.Label}}</label></td>
+		<td class="column-allows">{{.Description}}{{if .FullEquivalent}} <strong class="scope-full">Equivalent to full access</strong> on an administrator&#8217;s account.{{end}}</td>
+	</tr>
+	{{end}}</tbody>
+	</table>
+	{{if .Narrow}}<p class="description scopes-summary">Scopes only narrow what the user can already do.</p>{{else}}<p class="description scopes-summary"><span class="scopes-state">Nothing ticked: full access (all of this user&#8217;s permissions).</span> Scopes only narrow what the user can already do.</p>{{end}}
+	<script {{cspNonce}}>
+	(function(fs){
+		if(!fs)return;
+		var all=fs.querySelector('.scopes-toggle-all'),boxes=fs.querySelectorAll('tbody input[type=checkbox]'),state=fs.querySelector('.scopes-state');
+		function sync(){
+			var n=0;
+			boxes.forEach(function(b){b.closest('tr').classList.toggle('is-checked',b.checked);if(b.checked)n++;});
+			all.checked=n===boxes.length;all.indeterminate=n>0&&n<boxes.length;
+			if(state)state.textContent=n?('Limited to '+n+' of '+boxes.length+' areas.'):'Nothing ticked: full access (all of this user’s permissions).';
+		}
+		all.addEventListener('change',function(e){e.stopPropagation();boxes.forEach(function(b){b.checked=all.checked;});sync();});
+		boxes.forEach(function(b){b.addEventListener('change',sync);});
+		fs.querySelectorAll('tbody td').forEach(function(td){td.addEventListener('click',function(e){if(e.target.tagName==='LABEL'||e.target.tagName==='A')return;var b=td.closest('tr').querySelector('input');b.checked=!b.checked;sync();});});
+		sync();
+	})(document.currentScript.closest('fieldset'));
+	</script>
+</fieldset>{{end}}
+
+{{define "admin/oauth-authorize"}}{{template "admin-header" .}}{{with .Data}}
+<div class="wrap">
+<h1>Authorize Application</h1>
+<div class="card auth-app-card">
+	<h2 class="title">An application would like to connect to your account.</h2>
+	<p><strong>{{.Client}}</strong> asks to use this site&#8217;s Pursae MCP and REST API as you. Only approve it if you trust it. You can revoke it later under Users &rsaquo; Profile.</p>
+	<form action="/wp-admin/oauth-authorize" method="post" class="form-wrap">
+		<input type="hidden" name="_wpnonce" value="{{.Nonce}}" />
+		<input type="hidden" name="action" value="oauth_authorize" />
+		{{range $k, $v := .Fields}}<input type="hidden" name="{{$k}}" value="{{$v}}" />
+		{{end}}
+		{{template "scope-picker" (dict "Name" "scopes[]" "Scopes" .AppScopes "Narrow" true)}}
+		<p class="form-field"><label style="display:block"><input type="checkbox" name="full_access" value="1" /> <strong>Full access</strong> &mdash; everything this user can do, including installing plugins, editing theme files and managing users. Ignores the boxes above.</label></p>
+		<p class="submit"><input type="submit" name="approve" id="approve" class="button button-primary" value="Yes, I approve of this connection" /></p>
+		<p class="description">You will be sent back to <strong>{{.Redirect}}</strong>.</p>
+		<p class="submit"><input type="submit" name="deny" id="deny" class="button button-secondary" value="No, I do not approve of this connection" /></p>
+	</form>
+</div>
+</div>
+{{end}}{{template "admin-footer" .}}{{end}}

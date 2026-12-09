@@ -1,0 +1,96 @@
+{{define "admin/plugin-install"}}{{template "admin-header" .}}{{with .Data}}
+<div class="wrap plugin-install-tab-{{.Tab}}">
+<h1 class="wp-heading-inline">Add Plugins</h1>
+<a href="{{if eq .Tab "upload"}}/wp-admin/plugin-install{{else}}/wp-admin/plugin-install?tab=upload{{end}}" class="upload-view-toggle page-title-action"><span class="upload">Upload Plugin</span><span class="browse">Browse Plugins</span></a>
+<a href="/wp-admin/plugin-build" class="page-title-action pi-build-action">Build your own plugin</a>
+<hr class="wp-header-end">
+{{template "notices" $}}
+<div class="upload-plugin-wrap">
+	<div class="upload-plugin">
+	<span class="pi-upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+	<p class="install-help">If you have a plugin package (a signed .zip with <code>plugin.json</code> and <code>plugin.wasm</code>), you may install it by uploading it here.</p>
+	<form method="post" enctype="multipart/form-data" class="wp-upload-form" action="/wp-admin/plugin-install">
+		<input type="hidden" name="_wpnonce" value="{{.UploadNonce}}" />
+		<label class="screen-reader-text" for="pluginzip">Plugin zip file</label>
+		<input type="file" id="pluginzip" name="pluginzip" accept=".zip" />
+		<input type="submit" name="install-plugin-submit" id="install-plugin-submit" class="button" value="Install Now" />
+	</form>
+	<p class="pi-upload-more">No package yet? <a href="/wp-admin/plugin-build">Build your own plugin</a>, then trust its key under <a href="/wp-admin/plugin-keys">Trusted Keys</a>.</p>
+	</div>
+</div>
+{{if ne .Tab "upload"}}
+<h2 class="screen-reader-text">Filter plugins list</h2>
+{{if eq .Tab "pursae"}}<p class="wpgo-plugin-tab-intro">Plugins made by the Pursae team: contact forms, SEO, a store, backups, multiple languages and more. They are ready to use, with nothing to download: activate one and it joins your <a href="/wp-admin/plugins">Installed Plugins</a>. Deactivate it there whenever you like and it comes back to this list.</p>
+{{else}}<p>Plugins extend and expand the functionality of Pursae. Plugins are written in Go (or any language that compiles to WebAssembly), run in a sandbox and must be signed. Install them from the Pursae Hub marketplace below, or upload a plugin package in .zip format by clicking the button above. <a href="https://pursae.com/docs/plugins/">Learn how to build one</a>.</p>{{end}}
+<div class="wp-filter">
+	<ul class="filter-links">
+		<li class="plugin-install-pursae"><a href="/wp-admin/plugin-install?tab=pursae"{{if eq .Tab "pursae"}} class="current" aria-current="page"{{end}}>Pursae <span class="count">({{index .Counts "pursae"}})</span></a> </li>
+		<li class="plugin-install-featured"><a href="/wp-admin/plugin-install?tab=featured"{{if eq .Tab "featured"}} class="current" aria-current="page"{{end}}>Featured <span class="count">({{index .Counts "featured"}})</span></a></li>
+	</ul>
+	<form class="search-form search-plugins" method="get" action="/wp-admin/plugin-install">
+		<input type="hidden" name="tab" value="search" />
+		<label for="search-plugins">Search Plugins</label>
+		<input type="search" name="s" id="search-plugins" value="{{.Search}}" class="wp-filter-search" />
+		<input type="submit" id="search-submit" class="button button-compact hide-if-js" value="Search Plugins" />
+	</form>
+</div>
+
+<br>
+<form id="plugin-filter" method="post">
+<div class="wp-list-table widefat plugin-install">
+	<h2 class="screen-reader-text">Plugins list</h2>
+	<div id="the-list">
+	{{range .Items}}
+	<div class="plugin-card plugin-card-{{.Slug}}{{if .Native}} wpgo-plugin-card-pursae{{end}}">
+		<div class="plugin-card-top">
+			<div class="name column-name">
+				<h3>
+					{{if .Homepage}}<a href="{{.Homepage}}" target="_blank" rel="noopener">{{.Name}}</a>{{else}}{{.Name}}{{end}}
+					{{if eq .Access "pro"}}<span class="wpgo-badge wpgo-badge-pro" title="Needs a Pro license">Pro</span>{{else if eq .Access "private"}}<span class="wpgo-badge wpgo-badge-private" title="Granted to your license">Private</span>{{end}}{{if eq .Channel "beta"}}<span class="wpgo-badge wpgo-badge-beta" title="A beta version">Beta</span>{{end}}
+					{{if and $.Theme.Modern .Art}}<span class="plugin-icon pm-pa-lg">{{.Art}}</span>{{else}}{{if .IconURL}}<img src="{{.IconURL}}" class="plugin-icon" alt="" width="128" height="128">{{else}}<span class="plugin-icon wpgo-plugin-icon wpgo-plugin-icon-{{.IconColor}}" aria-hidden="true"><span class="dashicons {{.Icon}}"></span></span>{{end}}{{end}}
+				</h3>
+			</div>
+			<div class="action-links">
+				<ul class="plugin-action-buttons">
+				{{if .Native}}<li><a class="button activate-now button-primary button-compact" href="{{.ActivateURL}}" aria-label="Activate {{.Name}}">Activate</a></li>
+				{{else if .Installed}}<li><button type="button" class="button button-disabled button-compact" disabled="disabled">Installed</button></li><li><a href="/wp-admin/plugins">Manage</a></li>
+				{{else if .Incompatible}}<li><button type="button" class="button button-disabled button-compact" disabled="disabled" title="Requires Pursae {{.RequiresCore}} or newer">Incompatible</button></li>
+				{{else}}<li><a class="install-now button button-compact" data-slug="{{.Slug}}" href="{{.InstallURL}}" aria-label="Install {{.Name}} {{.Version}} now" data-name="{{.Name}} {{.Version}}" role="button">Install Now</a></li>{{end}}
+				</ul>
+			</div>
+			<div class="desc column-description">
+				<p>{{if .Native}}{{safe .Description}}{{else}}{{.Description}}{{end}}</p>
+				<p class="authors"> <cite>By {{if .Native}}<a href="https://pursae.com/" target="_blank" rel="noopener">{{.Author}}</a>{{else}}{{.Author}}{{end}}</cite></p>
+			</div>
+		</div>
+		<div class="plugin-card-bottom">
+		{{if .Native}}
+			<div class="vers column-rating"><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span> Made by the Pursae team</div>
+			<div class="column-updated"><strong>Version:</strong> {{.Version}}</div>
+			<div class="column-downloaded">{{if .Like}}Like {{.Like}}{{else}}Ready to activate{{end}}</div>
+			<div class="column-compatibility"><span class="compatibility-compatible"><strong>Compatible</strong> with your version of Pursae</span></div>
+		{{else}}
+			<div class="vers column-rating">{{if .Permissions}}<span class="wpgo-plugin-permissions">Permissions: {{range $i, $p := .Permissions}}{{if $i}}, {{end}}<code title="{{$p.Description}}">{{$p.Name}}</code>{{end}}</span>{{else}}No special permissions{{end}}</div>
+			<div class="column-updated"><strong>Version:</strong> {{.Version}}{{if .Updated}} &middot; <strong>Last Updated:</strong> {{.Updated}}{{end}}</div>
+			<div class="column-downloaded">{{if .Hub}}{{.Downloads}} Installations{{else}}Signed package{{end}}</div>
+			<div class="column-compatibility">{{if .Incompatible}}<span class="compatibility-incompatible"><strong>Incompatible</strong> Requires Pursae {{.RequiresCore}} or newer</span>{{else}}<span class="compatibility-compatible"><strong>Sandboxed</strong> WebAssembly plugin{{if .RequiresCore}}, requires Pursae {{.RequiresCore}}{{end}}{{if .TestedCore}}, tested up to {{.TestedCore}}{{end}}</span>{{end}}{{if .Tags}}<div class="wpgo-plugin-tags">{{range $i, $t := .Tags}}{{if $i}}, {{end}}<a href="/wp-admin/plugin-install?tag={{$t}}">{{$t}}</a>{{end}}</div>{{end}}</div>
+		{{end}}
+		</div>
+	</div>
+	{{else}}
+	{{if eq $.Data.Tab "search"}}<div class="no-plugin-results">No plugins found. Try a different search.</div>
+	{{else if eq $.Data.Tab "pursae"}}<div class="no-plugin-results">Every Pursae plugin is already active on this site. Manage them under <a href="/wp-admin/plugins">Installed Plugins</a>.</div>
+	{{else}}<div class="no-plugin-results pi-empty">
+		<span class="pi-empty__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 2.8 20 7.3v9.4l-8 4.5-8-4.5V7.3z"/><path d="m4 7.3 8 4.5 8-4.5M12 11.8v9.4"/></svg></span>
+		<strong class="pi-empty__title">{{if $.Data.HubEnabled}}No plugins on Pursae Hub yet{{else}}Pursae Hub is switched off{{end}}</strong>
+		<span class="pi-empty__text">{{if $.Data.HubEnabled}}No plugins are published on Pursae Hub yet.{{else}}This build does not connect to Pursae Hub, so no marketplace plugins are listed.{{end}} If you have a plugin package (.zip), you can install it with the Upload Plugin button above.</span>
+		<span class="pi-empty__actions"><a class="button button-primary" href="/wp-admin/plugin-install?tab=upload">Upload Plugin</a> <a class="button" href="/wp-admin/plugin-build">Build your own plugin</a></span>
+	</div>
+	{{end}}
+	{{end}}
+	</div>
+</div>
+</form>
+{{end}}
+</div>
+{{end}}{{template "admin-footer" .}}{{end}}

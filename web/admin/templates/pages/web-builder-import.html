@@ -1,0 +1,178 @@
+{{define "admin/web-builder-import"}}{{template "admin-header" .}}{{with .Data}}{{$d := .}}
+<div class="wrap web-builder-import">
+<h1 class="wp-heading-inline">Import HTML site</h1>
+{{if ne .Step "start"}}<a href="{{.URL}}" class="page-title-action">Start over</a>{{end}}
+<hr class="wp-header-end">
+{{template "notices" $}}
+
+{{if eq .Step "start"}}
+<p class="description">Upload the zip of a finished static website (its HTML pages with their CSS, JavaScript, fonts and images). Pursae Web Builder imports every page one to one as code sections, splits the shared header and footer into Theme Builder templates and keeps the design's files as a design kit. Nothing is written to your site until you start the import.</p>
+<form method="post" enctype="multipart/form-data" action="{{.UploadURL}}" class="card" style="max-width:720px">
+<h2 class="title">1. Upload</h2>
+<table class="form-table" role="presentation">
+<tr><th scope="row"><label for="wb-import-kit">Kit slug</label></th>
+<td><input type="text" name="kit" id="wb-import-kit" class="regular-text code" maxlength="64" pattern="[a-z0-9]([a-z0-9\-]*[a-z0-9])?" />
+<p class="description">Optional. The name of the design kit; by default taken from the name of the zip file.</p></td></tr>
+<tr><th scope="row"><label for="wb-import-zip">Zip file</label></th>
+<td><input type="file" name="archive" id="wb-import-zip" accept=".zip,application/zip" required />
+<p class="description">Up to <strong>{{.Limits}}</strong></p>
+<p class="description">Paths that leave the folder and links are refused; files that are not web assets are left out.</p>
+<p class="description">Only the files the pages use are kept (a saved copy of a live site brings much more); a file too large for a design kit, such as a video, goes to the Media Library.</p></td></tr>
+</table>
+<p class="submit"><button type="submit" class="button button-primary">Upload and analyse</button></p>
+</form>
+{{if .Recs}}
+<h2 class="title">Earlier imports</h2>
+<table class="wp-list-table widefat fixed striped" style="max-width:720px"><thead><tr><th>Kit</th><th>Imported</th><th>Pages</th><th></th></tr></thead><tbody>
+{{range .Recs}}<tr><td><code>{{.Kit}}</code></td><td>{{.At}}</td><td>{{.Pages}}</td><td><a href="{{.UndoURL}}">Remove this import</a></td></tr>
+{{end}}</tbody></table>
+{{end}}
+{{end}}
+
+{{if eq .Step "analysis"}}{{with .A}}
+<p class="description">This is what the import would do. Nothing has been changed on your site yet.</p>
+<h2 class="title">2. Analysis</h2>
+<p><span>{{len .Pages}} pages</span> &middot; <span>{{.Creates}} new pages</span> &middot; <span>{{.Updates}} updated pages</span> &middot; <span>{{.AssetFiles}} design files</span></p>
+<table class="wp-list-table widefat fixed striped"><thead><tr><th>File</th><th>Title</th><th>Address</th><th>Result</th><th>Header</th><th>Footer</th></tr></thead><tbody>
+{{range .Pages}}<tr><td><code>{{.Path}}</code></td><td>{{.Title}}</td><td>{{if .URL}}<code>{{.URL}}</code>{{else}}&mdash;{{end}}</td>
+<td>{{if eq .Action "create"}}<span>New page</span>{{else if eq .Action "update"}}<span>Updates the page of an earlier import</span>{{else}}<span>404 template</span>{{end}}{{if eq .Kind "front"}} <em>(front page)</em>{{end}}</td>
+<td>{{.Header}}</td><td>{{.Footer}}</td></tr>
+{{end}}</tbody></table>
+{{if .Placeholders}}<p>Draft parent pages are made for these folders, so their addresses stay 404 as in the design:</p><p>{{range .Placeholders}}<code>{{.}}</code> {{end}}</p>{{end}}
+
+<h3>Headers and footers</h3>
+<table class="wp-list-table widefat fixed striped" style="max-width:900px"><thead><tr><th>Template</th><th>Pages</th><th>Marked menu links</th><th>Examples</th></tr></thead><tbody>
+{{range $h := .Headers}}<tr><td>{{$h.Label}}</td><td>{{$h.Pages}}</td><td>{{$h.Active}}</td><td><code>{{$h.Examples}}</code></td></tr>
+{{end}}{{range $f := .Footers}}<tr><td>{{$f.Label}}</td><td>{{$f.Pages}}</td><td>{{$f.Active}}</td><td><code>{{$f.Examples}}</code></td></tr>
+{{end}}{{if and (not .Headers) (not .Footers)}}<tr><td colspan="4">No separate header or footer was found.</td></tr>{{end}}</tbody></table>
+
+<h3>Content</h3>
+{{if .Menu}}<p>Header navigation as a Pursae menu: {{.Menu}}</p>{{else}}<p>The header's navigation stays markup (no list that a menu reproduces exactly).</p>{{end}}
+{{if .Folders}}<table class="wp-list-table widefat fixed striped" style="max-width:900px" id="wb-import-folders"><thead><tr><th>Folder</th><th>Pages</th><th>Single templates</th><th>Lists bound as loops</th></tr></thead><tbody>
+{{range .Folders}}<tr><td><code>{{.Label}}</code>{{if .Posts}} <em>(posts)</em>{{end}}</td><td>{{.Pages}}</td><td>{{if .Templates}}{{.Templates}} ({{.Grouped}} pages){{else}}&mdash;{{end}}</td><td>{{range .Lists}}<code>{{.}}</code> {{else}}&mdash;{{end}}</td></tr>
+{{end}}</tbody></table>{{end}}
+{{if .BindNotes}}<details><summary>Binding notes</summary><ul style="list-style:disc;margin-left:20px">{{range .BindNotes}}<li>{{.}}</li>{{end}}</ul></details>{{end}}
+
+{{if .Warnings}}<div class="notice notice-warning inline"><p><strong>Warnings</strong></p><ul style="list-style:disc;margin-left:20px">{{range .Warnings}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
+{{if .OldHosts}}<div class="notice notice-info inline" id="wb-import-oldsite"><p><strong>Original site</strong></p><p>The design was saved from this domain: <code>{{range $i, $h := .OldHosts}}{{if $i}}, {{end}}{{$h}}{{end}}</code></p>
+<p>The pages hold {{.OldURLCount}} URLs of that site. Its forms and the {{.OldScripts}} URLs in its scripts (AJAX endpoints, REST roots) point at this site, so nothing is sent to the original site; links and files follow the option below.</p>
+{{if .OldForms}}<p>These pages have forms that posted to the original site; this site does not handle them at that address. Bind them to Pursae forms after the import (select the form in the editor, Advanced › Content binding › Form):</p><ul style="list-style:disc;margin-left:20px">{{range .OldForms}}<li><code>{{.}}</code></li>{{end}}</ul>{{end}}
+{{if .OldURLs}}<details><summary>URLs of the original site</summary><ul style="list-style:disc;margin-left:20px">{{range .OldURLs}}<li><code>{{.}}</code></li>{{end}}</ul></details>{{end}}</div>{{end}}
+{{if .Trackers}}<div class="notice notice-warning inline" id="wb-import-trackers"><p><strong>Third-party tracking</strong></p><p>The design loads tracking: <code>{{range $i, $t := .Trackers}}{{if $i}}, {{end}}{{$t}}{{end}}</code></p><p>It is kept and runs on this site: check that the ids are yours and that the site's consent covers it.</p></div>{{end}}
+{{if .Claims}}<div class="notice notice-info inline" id="wb-import-claims"><p><strong>Pages at archive addresses</strong></p><p>On this site these addresses belong to WordPress archives (author, category, date). The import keeps them as the design's pages, which answer there instead of the archive; later archive pages and feeds stay the archive's. To show the site's own archive instead, give the page another address after the import.</p><ul style="list-style:disc;margin-left:20px">{{range .Claims}}<li><code>{{.}}</code></li>{{end}}</ul></div>{{end}}
+{{if .Handlers}}<div class="notice notice-warning inline"><p><strong>Inline event handlers</strong></p><p>The site's Content Security Policy blocks these; the design needs addEventListener instead.</p><ul style="list-style:disc;margin-left:20px">{{range .Handlers}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
+<p id="wb-import-kitsize">The design kit: <strong>{{.AssetFiles}}</strong> files the pages use, <strong>{{.KitBytes}}</strong>.</p>
+{{if .Media}}<div class="notice notice-info inline" id="wb-import-media"><p><strong>Files for the Media Library</strong></p><p>These are too large for a design kit; the import puts them into the Media Library and points the pages at them there:</p><ul style="list-style:disc;margin-left:20px">{{range .Media}}<li><code>{{.}}</code></li>{{end}}</ul></div>{{end}}
+{{if .TooLarge}}<div class="notice notice-warning inline" id="wb-import-toolarge"><p><strong>Files left out: too large</strong></p><p>The pages use these, but they are larger than the Media Library's upload limit; the pages show them missing:</p><ul style="list-style:disc;margin-left:20px">{{range .TooLarge}}<li><code>{{.}}</code></li>{{end}}</ul></div>{{end}}
+{{if .Unkeepable}}<div class="notice notice-warning inline" id="wb-import-unkeepable"><p><strong>Files left out: not web assets</strong></p><p>The pages use these, but a design kit cannot hold them (their type or name); the pages show them missing:</p><ul style="list-style:disc;margin-left:20px">{{range .Unkeepable}}<li><code>{{.}}</code></li>{{end}}</ul></div>{{end}}
+{{if .Skipped}}<details id="wb-import-skipped"><summary>Files no page uses: {{.SkippedCount}} ({{.SkippedBytes}}), left out</summary><ul style="list-style:disc;margin-left:20px">{{range .Skipped}}<li><code>{{.}}</code></li>{{end}}</ul></details>{{end}}
+{{if .Missing}}<div class="notice notice-error inline"><p><strong>Missing files</strong></p><p>The pages refer to files that are not in the zip:</p><ul style="list-style:disc;margin-left:20px">{{range .Missing}}<li><code>{{.}}</code></li>{{end}}</ul></div>{{end}}
+{{if .Unmapped}}<div class="notice notice-info inline"><p><strong>Links to pages that are not in the zip</strong></p><ul style="list-style:disc;margin-left:20px">{{range .Unmapped}}<li><code>{{.}}</code></li>{{end}}</ul></div>{{end}}
+{{if .Origins}}<p><strong>External origins</strong></p><p>The design loads from these (allowed in the pages' Content Security Policy):</p><p>{{range .Origins}}<code>{{.}}</code> {{end}}</p>{{end}}
+{{if .Breakpoints}}<p><strong>Breakpoints</strong></p><p>Viewport widths of the media queries in the design's CSS:</p><p>{{range .Breakpoints}}<code>{{.Px}}px</code> &times;{{.Count}} {{end}}</p>{{end}}
+{{end}}
+
+<h2 class="title">3. Options</h2>
+<form method="post" action="{{.URL}}?action=import&amp;import={{.ID}}" id="wb-import-form">
+<input type="hidden" name="_wpnonce" value="{{.Nonce}}" />
+<table class="form-table" role="presentation">
+<tr><th scope="row"><label for="wb-import-name">Kit name</label></th>
+<td><input type="text" name="name" id="wb-import-name" class="regular-text" maxlength="120" value="{{.Name}}" />
+<p class="description">Shown in the kit list and in the titles of the new templates.</p></td></tr>
+<tr><th scope="row"><label for="wb-import-slug">Kit slug</label></th>
+<td><input type="text" name="kit" id="wb-import-slug" class="regular-text code" maxlength="64" value="{{.Kit}}" pattern="[a-z0-9]([a-z0-9\-]*[a-z0-9])?" />
+{{if .A.KitExists}}<p class="description"><strong>A design kit with this slug exists</strong> ({{.A.KitFiles}} files). Importing replaces its files.</p>
+<label for="wb-import-replace"><input type="checkbox" name="replace" id="wb-import-replace" value="1"{{if .Replace}} checked{{end}} /> Replace the existing kit</label>{{end}}</td></tr>
+<tr><th scope="row">Header and footer</th>
+<td><label for="wb-import-split"><input type="checkbox" name="templates" id="wb-import-split" value="1"{{if .Split}} checked{{end}} /> Split the header and footer into Theme Builder templates</label>
+<p class="description">The shared header and footer become templates that every page uses. Without this each page keeps its own copy.</p></td></tr>
+<tr><th scope="row">Menu</th>
+<td><label for="wb-import-menus"><input type="checkbox" name="menus" id="wb-import-menus" value="1"{{if .Menus}} checked{{end}} /> Create a Pursae menu from the header's navigation</label>
+<p class="description">The menu is assigned to the primary location and fills the design's list with the design's own markup; add, rename and reorder items in Appearance › Menus. Only made when the menu reproduces the list exactly.</p></td></tr>
+{{if .A.OldHosts}}<tr><th scope="row">Original site</th>
+<td><label for="wb-import-oldlinks"><input type="checkbox" name="old_links" id="wb-import-oldlinks" value="rewrite"{{if .OldLinks}} checked{{end}} /> Point links to the original site at this site</label>
+<p class="description">Links and files of the original site become this site's pages and the design's files; unticked they keep pointing there. Forms and script endpoints never point there.</p></td></tr>{{end}}
+{{if .A.Folders}}{{$col := .Collections}}<tr><th scope="row">Collections</th>
+<td><fieldset>{{range .A.Folders}}<label><input type="checkbox" name="collection" value="{{.Name}}"{{if index $col .Name}} checked{{end}} /> <code>{{.Label}}</code> ({{.Pages}} pages{{if .Templates}}; {{.Templates}} single template{{if gt .Templates 1}}s{{end}}{{end}}{{if .Posts}}; they become posts{{end}})</label><br />{{end}}</fieldset>
+<p class="description">The pages of a ticked folder that share one layout become page content (title, content, custom fields) under one Theme Builder single template, at the same addresses; lists of those pages on other pages become loops. Pages that do not fit stay pages.</p>
+<p class="description">A set such as */index.html holds pages a WordPress copy saved with pretty permalinks, one folder each. With the /%postname%/ permalink structure they become posts at the same addresses; their single template is then every post's, and lists of them become loops of posts.</p></td></tr>{{end}}
+<tr><th scope="row">Front page</th>
+<td><label for="wb-import-front"><input type="checkbox" name="front" id="wb-import-front" value="1"{{if .Front}} checked{{end}}{{if not .A.HasFront}} disabled{{end}} /> Use index.html as the front page</label>
+{{if not .A.HasFront}}<p class="description">The site has no index.html at its top.</p>{{end}}</td></tr>
+<tr><th scope="row">Status</th>
+<td><fieldset><label><input type="radio" name="status" value="publish"{{if not .Draft}} checked{{end}} /> Publish the pages</label><br />
+<label><input type="radio" name="status" value="draft"{{if .Draft}} checked{{end}} /> Import as drafts (publish them after comparing)</label></fieldset></td></tr>
+</table>
+<p class="submit"><button type="submit" class="button button-primary" id="wb-import-run">Import the site</button>
+<span class="description" style="margin-left:12px">A large site takes a while; keep this page open.</span></p>
+</form>
+<form method="post" action="{{.URL}}?action=discard&amp;import={{.ID}}" style="display:inline">
+<input type="hidden" name="_wpnonce" value="{{.DiscardNonce}}" />
+<button type="submit" class="button-link button-link-delete">Discard this upload</button></form>
+{{end}}
+
+{{if eq .Step "result"}}{{with .R}}
+<h2 class="title">Import report</h2>
+<p>Design kit: <code>{{.Kit}}</code></p>{{if .Draft}}<p>The pages were imported as drafts.</p>{{end}}
+{{if .PublishFailures}}<div class="notice notice-error inline"><p><strong>Some pages could not be published.</strong></p><ul style="list-style:disc;margin-left:20px">{{range .PublishFailures}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
+<table class="wp-list-table widefat fixed striped"><thead><tr><th>File</th><th>Page</th><th></th></tr></thead><tbody>
+{{range .Pages}}<tr><td><code>{{.Path}}</code></td><td>{{if .URL}}<code>{{.URL}}</code>{{else}}&mdash;{{end}}</td>
+<td><a href="{{.EditURL}}">Edit</a>{{if .URL}} | <a href="{{.URL}}" target="_blank" rel="noopener">View</a>{{end}}</td></tr>
+{{end}}</tbody></table>
+{{if .Templates}}<h3>Templates</h3>
+<table class="wp-list-table widefat fixed striped" style="max-width:700px"><thead><tr><th>Type</th><th>Pages</th><th></th></tr></thead><tbody>
+{{range .Templates}}<tr><td>{{.Type}}</td><td>{{if .Pages}}{{.Pages}}{{else}}&mdash;{{end}}</td><td><a href="/wp-admin/post?post={{.ID}}&amp;action=web-builder">Edit</a></td></tr>
+{{end}}</tbody></table>{{end}}
+{{if .Bindings}}<h3>Content</h3><ul style="list-style:disc;margin-left:20px" id="wb-import-bindings">{{range .Bindings}}<li>{{.}}</li>{{end}}</ul>{{end}}
+{{if .Warnings}}<div class="notice notice-warning inline"><p><strong>Warnings</strong></p><ul style="list-style:disc;margin-left:20px">{{range .Warnings}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
+{{if .Missing}}<div class="notice notice-error inline"><p><strong>Missing files</strong></p><ul style="list-style:disc;margin-left:20px">{{range .Missing}}<li><code>{{.}}</code></li>{{end}}</ul></div>{{end}}
+{{if .Unmapped}}<div class="notice notice-info inline"><p><strong>Links to pages that are not in the zip</strong></p><ul style="list-style:disc;margin-left:20px">{{range .Unmapped}}<li><code>{{.}}</code></li>{{end}}</ul></div>{{end}}
+{{end}}
+{{if or .SavedReport .CanUndo}}<p class="submit">
+{{if .SavedReport}}
+<a href="{{.URL}}?action=compare&amp;import={{.ID}}" class="button button-primary" id="wb-import-compare">Compare with the design</a>
+{{if .R.Draft}}<form method="post" action="{{.URL}}?action=publish&amp;import={{.ID}}" style="display:inline;margin-left:8px">
+<input type="hidden" name="_wpnonce" value="{{.Nonce}}" />{{if .Front}}<input type="hidden" name="front" value="1" />{{end}}
+<button type="submit" class="button">Publish the pages</button></form>{{end}}
+{{end}}
+{{if .CanUndo}}<a href="{{.URL}}?action=undo&amp;import={{.ID}}" class="button-link button-link-delete" style="margin-left:12px">Remove this import</a>{{end}}</p>{{end}}
+{{end}}
+
+{{if eq .Step "compare"}}
+<p class="description">The design on the left is the original, drawn from your upload in an isolated frame; the page on the right is the imported Pursae page.</p>
+<form method="get" action="{{.URL}}" class="wb-import-pick">
+<input type="hidden" name="action" value="compare" /><input type="hidden" name="import" value="{{.ID}}" />
+<label for="wb-import-file">Page</label>
+<select name="file" id="wb-import-file">{{range .Compare}}<option value="{{.Path}}"{{if .Current}} selected{{end}}>{{.Path}}</option>{{end}}</select>
+<button type="submit" class="button">Show</button></form>
+{{with .Cur}}
+<p><a href="{{.DesignURL}}" target="_blank" rel="noopener">Open the design</a>{{if .ViewURL}} | <a href="{{.ViewURL}}" target="_blank" rel="noopener">Open the Pursae page</a>{{end}} | <a href="{{.EditURL}}">Edit the page</a></p>
+<div style="display:flex;gap:12px">
+<div style="flex:1;min-width:0"><h3>Design</h3>
+<iframe id="wb-import-design" title="Design" sandbox="allow-scripts allow-forms allow-popups" referrerpolicy="no-referrer" src="{{.DesignURL}}" style="width:100%;height:calc(100vh - 320px);min-height:480px;border:1px solid #c3c4c7;background:#fff"></iframe></div>
+<div style="flex:1;min-width:0"><h3>Pursae page</h3>
+{{if .PursaeURL}}<iframe id="wb-import-pursae" title="Pursae page" src="{{.PursaeURL}}" style="width:100%;height:calc(100vh - 320px);min-height:480px;border:1px solid #c3c4c7;background:#fff"></iframe>
+{{else}}<p class="description">Publish this page to see it here.</p>{{end}}</div>
+</div>
+{{end}}
+<p class="submit"><a href="{{.URL}}?action=result&amp;import={{.ID}}" class="button">Back to the report</a></p>
+{{end}}
+
+{{if eq .Step "undo"}}{{with .Undo}}
+<h2 class="title">Remove this import</h2>
+<div class="notice notice-warning inline"><p>This permanently deletes the following. Pages and templates that this import did not create are never touched.</p></div>
+<h3>Pages</h3>
+{{if .Pages}}<ul style="list-style:disc;margin-left:20px">{{range .Pages}}<li>{{.}}</li>{{end}}</ul>{{else}}<p>None left.</p>{{end}}
+<h3>Templates</h3>
+{{if .Templates}}<ul style="list-style:disc;margin-left:20px">{{range .Templates}}<li>{{.}}</li>{{end}}</ul>{{else}}<p>None left.</p>{{end}}
+{{if .Media}}<h3>Media Library</h3>
+<ul style="list-style:disc;margin-left:20px">{{range .Media}}<li>{{.}}</li>{{end}}</ul>{{end}}
+{{if .MediaUnavailable}}<p>The Media Library items to be removed could not be listed.</p>{{end}}
+{{if .KitGone}}<h3>Design kit</h3><p><code>{{.Kit}}</code></p>{{end}}
+{{if .Front}}<p>The front page setting is restored.</p>{{end}}
+<form method="post" action="{{$d.URL}}?action=undo&amp;import={{$d.ID}}">
+<input type="hidden" name="_wpnonce" value="{{.Nonce}}" /><input type="hidden" name="confirm" value="1" />
+<p class="submit"><button type="submit" class="button button-primary" id="wb-import-undo">Delete permanently</button> <a href="{{.BackURL}}" class="button">Cancel</a></p></form>
+{{end}}{{end}}
+</div>
+{{end}}{{template "admin-footer" .}}{{end}}

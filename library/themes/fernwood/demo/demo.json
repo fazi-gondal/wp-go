@@ -1,0 +1,593 @@
+{
+ "version": 1,
+ "options": {
+  "blogname": "Fernwood",
+  "blogdescription": "Plants, planters and good advice"
+ },
+ "media": [
+  {
+   "id": "hero",
+   "file": "demo/images/fernwood-hero.jpg",
+   "alt": "Houseplants in terracotta pots on a sunny shelf"
+  },
+  {
+   "id": "about",
+   "file": "demo/images/fernwood-about.jpg",
+   "alt": "The greenhouse with benches of young plants"
+  },
+  {
+   "id": "cat-houseplants",
+   "file": "demo/images/fernwood-cat-houseplants.jpg",
+   "alt": "Houseplants"
+  },
+  {
+   "id": "cat-planters",
+   "file": "demo/images/fernwood-cat-planters.jpg",
+   "alt": "Planters"
+  },
+  {
+   "id": "cat-care",
+   "file": "demo/images/fernwood-cat-care.jpg",
+   "alt": "Care & Tools"
+  },
+  {
+   "id": "cat-gifts",
+   "file": "demo/images/fernwood-cat-gifts.jpg",
+   "alt": "Gifts"
+  },
+  {
+   "id": "p-monstera-deliciosa",
+   "file": "demo/images/fernwood-p-monstera-deliciosa.jpg",
+   "alt": "Monstera Deliciosa"
+  },
+  {
+   "id": "p-fiddle-leaf-fig",
+   "file": "demo/images/fernwood-p-fiddle-leaf-fig.jpg",
+   "alt": "Fiddle Leaf Fig"
+  },
+  {
+   "id": "p-snake-plant",
+   "file": "demo/images/fernwood-p-snake-plant.jpg",
+   "alt": "Snake Plant"
+  },
+  {
+   "id": "p-golden-pothos",
+   "file": "demo/images/fernwood-p-golden-pothos.jpg",
+   "alt": "Golden Pothos"
+  },
+  {
+   "id": "p-calathea-orbifolia",
+   "file": "demo/images/fernwood-p-calathea-orbifolia.jpg",
+   "alt": "Calathea Orbifolia"
+  },
+  {
+   "id": "p-terracotta-pot",
+   "file": "demo/images/fernwood-p-terracotta-pot.jpg",
+   "alt": "Terracotta Pot"
+  },
+  {
+   "id": "p-ceramic-planter",
+   "file": "demo/images/fernwood-p-ceramic-planter.jpg",
+   "alt": "Speckled Ceramic Planter"
+  },
+  {
+   "id": "p-hanging-planter",
+   "file": "demo/images/fernwood-p-hanging-planter.jpg",
+   "alt": "Macramé Hanging Planter"
+  },
+  {
+   "id": "p-watering-can",
+   "file": "demo/images/fernwood-p-watering-can.jpg",
+   "alt": "Brass Watering Can"
+  },
+  {
+   "id": "p-plant-food",
+   "file": "demo/images/fernwood-p-plant-food.jpg",
+   "alt": "Organic Plant Food"
+  },
+  {
+   "id": "p-pruning-shears",
+   "file": "demo/images/fernwood-p-pruning-shears.jpg",
+   "alt": "Pruning Shears"
+  },
+  {
+   "id": "p-plant-gift-box",
+   "file": "demo/images/fernwood-p-plant-gift-box.jpg",
+   "alt": "Starter Gift Box"
+  }
+ ],
+ "pages": [
+  {
+   "slug": "home",
+   "title": "Home",
+   "front_page": true,
+   "content": "<!-- wp:cover {\"url\":\"{{media:hero}}\",\"dimRatio\":40,\"minHeight\":560,\"align\":\"full\",\"className\":\"gs-hero\",\"id\":{{media_id:hero}}} --><div class=\"wp-block-cover alignfull gs-hero\" style=\"min-height:560px\"><span aria-hidden=\"true\" class=\"wp-block-cover__background has-background-dim-40 has-background-dim\"></span><img class=\"wp-block-cover__image-background wp-image-{{media_id:hero}}\" alt=\"\" src=\"{{media:hero}}\" data-object-fit=\"cover\"/><div class=\"wp-block-cover__inner-container\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">New this season</p><!-- /wp:paragraph --><!-- wp:heading {\"level\":1} --><h1 class=\"wp-block-heading\">Bring the outside in.</h1><!-- /wp:heading --><!-- wp:paragraph --><p>Easy-going houseplants, handmade planters and the tools to keep them thriving, delivered from our greenhouse to your door.</p><!-- /wp:paragraph --><!-- wp:group {\"className\":\"gs-row\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-row\"><!-- wp:buttons --><div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"/shop/\">Shop plants</a></div><!-- /wp:button --></div><!-- /wp:buttons --><!-- wp:buttons --><div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"{{page:about}}\">How we grow</a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:group --></div><!-- /wp:group --></div></div><!-- /wp:cover --><!-- wp:group {\"className\":\"gs-section gs-bg-cream\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section gs-bg-cream\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:group {\"className\":\"gs-feature\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-feature\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Free delivery</h3><!-- /wp:heading --><!-- wp:paragraph --><p>On every order over $60</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-feature\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-feature\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Happy-plant promise</h3><!-- /wp:heading --><!-- wp:paragraph --><p>30 days to settle in</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-feature\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-feature\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Peat-free</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Potted in better soil</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-feature\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-feature\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Plant doctor</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Free advice by e-mail</p><!-- /wp:paragraph --></div><!-- /wp:group --></div><!-- /wp:group --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:group {\"className\":\"gs-row\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-row\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">Shop by category</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Something green for every corner</h2><!-- /wp:heading --></div><!-- /wp:group --><!-- wp:buttons --><div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"/shop/\">Browse the shop</a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:group --><!-- wp:shortcode -->[product_categories number=\"4\" columns=\"4\" hide_empty=\"1\"]<!-- /wp:shortcode --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">Staff favourites</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Plants we can't stop recommending</h2><!-- /wp:heading --></div><!-- /wp:group --><!-- wp:shortcode -->[products limit=\"4\" columns=\"4\" visibility=\"featured\" orderby=\"menu_order\" order=\"ASC\"]<!-- /wp:shortcode --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section gs-bg-primary\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section gs-bg-primary\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:columns --><div class=\"wp-block-columns\"><!-- wp:column --><div class=\"wp-block-column\"><!-- wp:image {\"id\":{{media_id:about}},\"sizeSlug\":\"large\"} --><figure class=\"wp-block-image size-large\"><img src=\"{{media:about}}\" alt=\"The greenhouse with benches of young plants\" class=\"wp-image-{{media_id:about}}\"/></figure><!-- /wp:image --></div><!-- /wp:column --><!-- wp:column --><div class=\"wp-block-column\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">Our greenhouse</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Grown slowly, sent with care</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Every plant spends at least eight weeks on our benches before it ships, so it arrives acclimatised, rooted and ready. We pot in peat-free compost, wrap in paper and include a care card written for that exact plant.</p><!-- /wp:paragraph --><!-- wp:buttons --><div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"{{page:about}}\">Our story</a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:column --></div><!-- /wp:columns --></div><!-- /wp:group --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">Good to go</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Fresh from the greenhouse</h2><!-- /wp:heading --></div><!-- /wp:group --><!-- wp:shortcode -->[products limit=\"8\" columns=\"4\" orderby=\"date\" order=\"DESC\"]<!-- /wp:shortcode --><!-- wp:buttons --><div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"/shop/\">See everything</a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">&ldquo;The calathea arrived looking better than in the photos, and the care card actually answered my questions.&rdquo;</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Imogen, verified buyer</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section gs-bg-sand\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section gs-bg-sand\"><!-- wp:group {\"className\":\"gs-row\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-row\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:heading --><h2 class=\"wp-block-heading\">First plant? 10% off.</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Use the code WELCOME10 at checkout. It works on everything, from tiny pothos to the big fig.</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:buttons --><div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"/shop/\">Get 10% off: WELCOME10</a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:group --></div><!-- /wp:group -->"
+  },
+  {
+   "slug": "about",
+   "title": "Our greenhouse",
+   "content": "<!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">About Fernwood</p><!-- /wp:paragraph --><!-- wp:heading {\"level\":1} --><h1 class=\"wp-block-heading\">A small greenhouse with a big soft spot for plants</h1><!-- /wp:heading --><!-- wp:paragraph --><p>We started Fernwood in a borrowed polytunnel with forty pothos cuttings. Today we grow over two hundred varieties, still by hand.</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:columns --><div class=\"wp-block-columns\"><!-- wp:column --><div class=\"wp-block-column\"><!-- wp:image {\"id\":{{media_id:about}},\"sizeSlug\":\"large\"} --><figure class=\"wp-block-image size-large\"><img src=\"{{media:about}}\" alt=\"The greenhouse with benches of young plants\" class=\"wp-image-{{media_id:about}}\"/></figure><!-- /wp:image --></div><!-- /wp:column --><!-- wp:column --><div class=\"wp-block-column\"><!-- wp:heading --><h2 class=\"wp-block-heading\">What we believe</h2><!-- /wp:heading --><!-- wp:paragraph --><p>A plant should arrive healthy, potted in good soil and with honest advice about where it will be happy. That's it. We would rather sell you a snake plant that thrives in your hallway than a fern that sulks.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Everything we ship is grown or finished in our greenhouse, packed in paper and card, and covered by a 30-day promise.</p><!-- /wp:paragraph --></div><!-- /wp:column --></div><!-- /wp:columns --></div><!-- /wp:group --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section gs-bg-sand\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section gs-bg-sand\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:group {\"className\":\"gs-feature\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-feature\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Grown slowly</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Eight weeks on our benches before any plant ships.</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-feature\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-feature\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Plastic-free</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Paper wraps, card boxes and compostable fillers.</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-feature\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-feature\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Here to help</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Send a photo of a sad leaf and we'll reply within a day.</p><!-- /wp:paragraph --></div><!-- /wp:group --></div><!-- /wp:group --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:heading --><h2 class=\"wp-block-heading\">Ready to go green?</h2><!-- /wp:heading --><!-- wp:buttons --><div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"/shop/\">Visit the shop</a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:group -->"
+  },
+  {
+   "slug": "contact",
+   "title": "Contact",
+   "content": "<!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:columns --><div class=\"wp-block-columns\"><!-- wp:column --><div class=\"wp-block-column\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">Say hello</p><!-- /wp:paragraph --><!-- wp:heading {\"level\":1} --><h1 class=\"wp-block-heading\">Questions about a plant? Ask us.</h1><!-- /wp:heading --><!-- wp:paragraph --><p>We answer within a working day, usually much faster. Photos of struggling leaves welcome.</p><!-- /wp:paragraph --><!-- wp:list {\"className\":\"gs-plain-list\"} --><ul class=\"wp-block-list gs-plain-list\"><!-- wp:list-item --><li>14 Greenhouse Row, Riverside</li><!-- /wp:list-item --><!-- wp:list-item --><li>hello@fernwood.example</li><!-- /wp:list-item --><!-- wp:list-item --><li>+1 555 0142</li><!-- /wp:list-item --></ul><!-- /wp:list --></div><!-- /wp:column --><!-- wp:column --><div class=\"wp-block-column\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Opening hours</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Tuesday to Saturday, 10:00&ndash;18:00<br>Sunday, 11:00&ndash;16:00</p><!-- /wp:paragraph --><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Delivery</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Orders placed before 1 pm ship the same day, Tuesday to Thursday, so plants never sit in a depot over the weekend.</p><!-- /wp:paragraph --></div><!-- /wp:column --></div><!-- /wp:columns --></div><!-- /wp:group --></div><!-- /wp:group -->"
+  }
+ ],
+ "menus": [
+  {
+   "name": "Fernwood menu",
+   "location": "primary",
+   "items": [
+    {
+     "title": "Shop",
+     "url": "/shop/",
+     "children": [
+      {
+       "title": "Houseplants",
+       "url": "/product-category/houseplants/"
+      },
+      {
+       "title": "Planters",
+       "url": "/product-category/planters/"
+      },
+      {
+       "title": "Care & Tools",
+       "url": "/product-category/care/"
+      },
+      {
+       "title": "Gifts",
+       "url": "/product-category/gifts/"
+      }
+     ]
+    },
+    {
+     "title": "Houseplants",
+     "url": "/product-category/houseplants/"
+    },
+    {
+     "title": "Planters",
+     "url": "/product-category/planters/"
+    },
+    {
+     "title": "Care & Tools",
+     "url": "/product-category/care/"
+    },
+    {
+     "title": "Our greenhouse",
+     "page": "about"
+    },
+    {
+     "title": "Contact",
+     "page": "contact"
+    }
+   ]
+  },
+  {
+   "name": "Footer menu",
+   "location": "footer",
+   "items": [
+    {
+     "title": "Shop",
+     "url": "/shop/"
+    },
+    {
+     "title": "Our greenhouse",
+     "page": "about"
+    },
+    {
+     "title": "Contact",
+     "page": "contact"
+    },
+    {
+     "title": "My account",
+     "url": "/my-account/"
+    }
+   ]
+  }
+ ],
+ "goocommerce": {
+  "settings": {
+   "currency": "USD",
+   "currency_pos": "left",
+   "catalog_columns": 4,
+   "catalog_rows": 3
+  },
+  "categories": [
+   {
+    "slug": "houseplants",
+    "name": "Houseplants",
+    "description": "Leafy friends for every light level, from bright windows to shady halls.",
+    "image": "cat-houseplants"
+   },
+   {
+    "slug": "planters",
+    "name": "Planters",
+    "description": "Terracotta, ceramic and macramé, made to fit our plants.",
+    "image": "cat-planters"
+   },
+   {
+    "slug": "care",
+    "name": "Care & Tools",
+    "description": "Everything to keep them thriving.",
+    "image": "cat-care"
+   },
+   {
+    "slug": "gifts",
+    "name": "Gifts",
+    "description": "Plant gifts that arrive ready to give.",
+    "image": "cat-gifts"
+   }
+  ],
+  "attributes": [
+   {
+    "slug": "plant-size",
+    "name": "Plant size",
+    "terms": [
+     "Small",
+     "Medium",
+     "Large"
+    ]
+   },
+   {
+    "slug": "pot-size",
+    "name": "Pot size",
+    "terms": [
+     "12 cm",
+     "18 cm",
+     "24 cm"
+    ]
+   },
+   {
+    "slug": "glaze",
+    "name": "Glaze",
+    "terms": [
+     "Chalk",
+     "Sage"
+    ]
+   }
+  ],
+  "products": [
+   {
+    "slug": "monstera-deliciosa",
+    "name": "Monstera Deliciosa",
+    "type": "variable",
+    "regular_price": "38",
+    "categories": [
+     "houseplants"
+    ],
+    "description": "<p>The swiss cheese plant earns its holes slowly: give it bright, indirect light and it will add a new split leaf every few weeks through summer.</p><p>Ours are grown from cuttings, staked with a moss pole and potted in peat-free compost. Small is about 40 cm tall, medium 70 cm, large 110 cm.</p>",
+    "short_description": "<p>Big split leaves, easy-going habits.</p>",
+    "featured": true,
+    "menu_order": 1,
+    "reviews": [
+     {
+      "author": "Imogen Hart",
+      "email": "imogen@example.com",
+      "rating": 5,
+      "content": "Huge and healthy, and the moss pole was already in place. Two new leaves in the first month."
+     },
+     {
+      "author": "Dev Patel",
+      "email": "dev@example.com",
+      "rating": 4,
+      "content": "Lovely plant, the medium is bigger than I expected."
+     }
+    ],
+    "sku": "FW-101",
+    "attributes": [
+     {
+      "name": "Plant size",
+      "values": [
+       "Small",
+       "Medium",
+       "Large"
+      ],
+      "variation": true
+     }
+    ],
+    "variations": [
+     {
+      "attributes": {
+       "Plant size": "Small"
+      },
+      "regular_price": "38",
+      "stock": 12,
+      "sku": "FW-101-1"
+     },
+     {
+      "attributes": {
+       "Plant size": "Medium"
+      },
+      "regular_price": "58",
+      "stock": 12,
+      "sku": "FW-101-2"
+     },
+     {
+      "attributes": {
+       "Plant size": "Large"
+      },
+      "regular_price": "89",
+      "stock": 12,
+      "sku": "FW-101-3"
+     }
+    ],
+    "image": "p-monstera-deliciosa"
+   },
+   {
+    "slug": "fiddle-leaf-fig",
+    "name": "Fiddle Leaf Fig",
+    "type": "simple",
+    "regular_price": "64",
+    "categories": [
+     "houseplants"
+    ],
+    "description": "<p>The fiddle leaf fig wants a spot by a bright window and to be left alone there. Turn it a quarter every month and it grows straight and full.</p><p>Supplied at around 90 cm in an 18 cm nursery pot, ready to drop into a planter.</p>",
+    "short_description": "<p>A sculptural statement for a bright room.</p>",
+    "sku": "FW-102",
+    "featured": true,
+    "stock": 8,
+    "menu_order": 2,
+    "reviews": [
+     {
+      "author": "Rosa Lin",
+      "email": "rosa@example.com",
+      "rating": 5,
+      "content": "Not a single dropped leaf after the move. Packed brilliantly."
+     }
+    ],
+    "image": "p-fiddle-leaf-fig"
+   },
+   {
+    "slug": "snake-plant",
+    "name": "Snake Plant",
+    "type": "simple",
+    "regular_price": "29",
+    "categories": [
+     "houseplants"
+    ],
+    "description": "<p>Possibly the most forgiving plant there is: low light, forgotten waterings and dry air are all fine.</p><p>Upright striped leaves around 50 cm tall, in a 14 cm nursery pot.</p>",
+    "short_description": "<p>Thrives on neglect, cleans the air.</p>",
+    "sku": "FW-103",
+    "sale_price": "24",
+    "stock": 20,
+    "menu_order": 3,
+    "image": "p-snake-plant"
+   },
+   {
+    "slug": "golden-pothos",
+    "name": "Golden Pothos",
+    "type": "simple",
+    "regular_price": "19",
+    "categories": [
+     "houseplants"
+    ],
+    "description": "<p>Trailing heart-shaped leaves splashed with gold. Let it tumble from a shelf or train it up a pole.</p><p>A full 15 cm pot with vines around 40 cm long.</p>",
+    "short_description": "<p>The trailing plant everyone can keep alive.</p>",
+    "sku": "FW-104",
+    "stock": 25,
+    "menu_order": 4,
+    "image": "p-golden-pothos"
+   },
+   {
+    "slug": "calathea-orbifolia",
+    "name": "Calathea Orbifolia",
+    "type": "simple",
+    "regular_price": "42",
+    "categories": [
+     "houseplants"
+    ],
+    "description": "<p>Round, silver-striped leaves that fold up at night. Calatheas like humidity, filtered water and no direct sun.</p><p>About 45 cm tall in a 17 cm pot.</p>",
+    "short_description": "<p>Silver stripes and a little drama.</p>",
+    "sku": "FW-105",
+    "stock": 10,
+    "menu_order": 5,
+    "reviews": [
+     {
+      "author": "Tom Becker",
+      "email": "tom@example.com",
+      "rating": 4,
+      "content": "Gorgeous. Followed the care card to the letter and it's happy so far."
+     }
+    ],
+    "image": "p-calathea-orbifolia"
+   },
+   {
+    "slug": "terracotta-pot",
+    "name": "Terracotta Pot",
+    "type": "variable",
+    "regular_price": "14",
+    "categories": [
+     "planters"
+    ],
+    "description": "<p>Hand-thrown terracotta with a drainage hole and a matching saucer. The clay breathes, so roots stay healthy and soil dries evenly.</p><p>Made by a family pottery that has worked the same clay for three generations.</p>",
+    "short_description": "<p>Breathable clay, made by hand.</p>",
+    "featured": true,
+    "menu_order": 6,
+    "sku": "FW-201",
+    "attributes": [
+     {
+      "name": "Pot size",
+      "values": [
+       "12 cm",
+       "18 cm",
+       "24 cm"
+      ],
+      "variation": true
+     }
+    ],
+    "variations": [
+     {
+      "attributes": {
+       "Pot size": "12 cm"
+      },
+      "regular_price": "14",
+      "stock": 30,
+      "sku": "FW-201-1"
+     },
+     {
+      "attributes": {
+       "Pot size": "18 cm"
+      },
+      "regular_price": "22",
+      "stock": 30,
+      "sku": "FW-201-2"
+     },
+     {
+      "attributes": {
+       "Pot size": "24 cm"
+      },
+      "regular_price": "34",
+      "stock": 30,
+      "sku": "FW-201-3"
+     }
+    ],
+    "image": "p-terracotta-pot"
+   },
+   {
+    "slug": "ceramic-planter",
+    "name": "Speckled Ceramic Planter",
+    "type": "variable",
+    "regular_price": "36",
+    "categories": [
+     "planters"
+    ],
+    "description": "<p>A wide stoneware planter with a speckled satin glaze and a cork plug in the drainage hole, so you choose whether it drains.</p><p>Fits an 18 cm nursery pot. 21 cm wide, 19 cm tall.</p>",
+    "short_description": "<p>Stoneware with a soft satin glaze.</p>",
+    "menu_order": 7,
+    "sku": "FW-202",
+    "attributes": [
+     {
+      "name": "Glaze",
+      "values": [
+       "Chalk",
+       "Sage"
+      ],
+      "variation": true
+     }
+    ],
+    "variations": [
+     {
+      "attributes": {
+       "Glaze": "Chalk"
+      },
+      "regular_price": "36",
+      "stock": 14,
+      "sku": "FW-202-1"
+     },
+     {
+      "attributes": {
+       "Glaze": "Sage"
+      },
+      "regular_price": "36",
+      "stock": 14,
+      "sku": "FW-202-2"
+     }
+    ],
+    "image": "p-ceramic-planter"
+   },
+   {
+    "slug": "hanging-planter",
+    "name": "Macramé Hanging Planter",
+    "type": "simple",
+    "regular_price": "24",
+    "categories": [
+     "planters"
+    ],
+    "description": "<p>Knotted by hand from undyed recycled cotton, with a wooden ring for hanging. Holds pots up to 18 cm.</p><p>About 95 cm long. Ceiling hook included.</p>",
+    "short_description": "<p>Hand-knotted cotton, made for trailing plants.</p>",
+    "sku": "FW-203",
+    "sale_price": "19",
+    "stock": 16,
+    "menu_order": 8,
+    "image": "p-hanging-planter"
+   },
+   {
+    "slug": "watering-can",
+    "name": "Brass Watering Can",
+    "type": "simple",
+    "regular_price": "48",
+    "categories": [
+     "care"
+    ],
+    "description": "<p>A long, narrow spout reaches under leaves straight to the soil. Solid brass that darkens to a soft patina over time.</p><p>1 litre. Rinse and dry after use.</p>",
+    "short_description": "<p>A long spout for precise watering.</p>",
+    "sku": "FW-301",
+    "featured": true,
+    "stock": 12,
+    "menu_order": 9,
+    "reviews": [
+     {
+      "author": "Mara Quinn",
+      "email": "mara@example.com",
+      "rating": 5,
+      "content": "Beautiful and actually practical. The spout is perfect for the fern on the top shelf."
+     }
+    ],
+    "image": "p-watering-can"
+   },
+   {
+    "slug": "plant-food",
+    "name": "Organic Plant Food",
+    "type": "simple",
+    "regular_price": "12",
+    "categories": [
+     "care"
+    ],
+    "description": "<p>A gentle liquid feed made from seaweed and plant extracts. Add a capful to your watering can once a fortnight from spring to autumn.</p><p>500 ml, enough for about 50 feeds.</p>",
+    "short_description": "<p>Seaweed feed for steady growth.</p>",
+    "sku": "FW-302",
+    "stock": 40,
+    "menu_order": 10,
+    "image": "p-plant-food"
+   },
+   {
+    "slug": "pruning-shears",
+    "name": "Pruning Shears",
+    "type": "simple",
+    "regular_price": "26",
+    "categories": [
+     "care"
+    ],
+    "description": "<p>Sharp carbon-steel blades for clean cuts on stems and leaves, with a locking catch and oiled-walnut handles.</p><p>Small enough for indoor plants, strong enough for the balcony.</p>",
+    "short_description": "<p>Clean cuts, comfortable grip.</p>",
+    "sku": "FW-303",
+    "stock": 18,
+    "menu_order": 11,
+    "image": "p-pruning-shears"
+   },
+   {
+    "slug": "plant-gift-box",
+    "name": "Starter Gift Box",
+    "type": "grouped",
+    "categories": [
+     "gifts"
+    ],
+    "featured": true,
+    "menu_order": 12,
+    "description": "<p>A snake plant, a hand-thrown terracotta pot and a bottle of plant food, packed in a gift box with a handwritten card.</p>",
+    "short_description": "<p>The easiest plant, the right pot, the food to keep it going.</p>",
+    "children": [
+     "snake-plant",
+     "plant-food",
+     "golden-pothos"
+    ],
+    "image": "p-plant-gift-box"
+   }
+  ],
+  "coupons": [
+   {
+    "code": "WELCOME10",
+    "type": "percent",
+    "amount": "10",
+    "description": "10% off your first order"
+   }
+  ],
+  "shipping": {
+   "zone": "Everywhere",
+   "flat_rate": "6",
+   "free_over": "60",
+   "local_pickup": true
+  }
+ }
+}

@@ -1,0 +1,22 @@
+		</main><!-- #main -->
+	</div><!-- #content -->
+
+	<footer id="colophon" class="site-footer">
+		<div class="fx-credits fx-wrap">
+			<p class="fx-credits__the-end" aria-hidden="true">Fin.</p>
+			{{if is_active_sidebar . "footer-1"}}<aside class="footer-widgets" aria-label="Footer">
+				{{dynamic_sidebar . "footer-1"}}
+			</aside>{{end}}
+			{{if has_nav_menu . "footer"}}<nav class="footer-navigation" aria-label="Footer menu">{{nav_menu . "footer"}}</nav>{{end}}
+			<div class="site-info">
+				<p class="fx-credits__name">{{.SiteName}}</p>
+				<p class="site-info__text">{{with theme_mod . "footer_text"}}{{.}}{{else}}&copy; {{$.SiteName}}. See you at the movies.{{end}}</p>
+				<p class="site-info__credit">{{.PrivacyLink}} Powered by <a href="https://github.com/pursae">Pursae</a></p>
+			</div>
+		</div>
+	</footer><!-- #colophon -->
+</div><!-- #page -->
+
+{{.Footer}}{{.AdminBar}}
+</body>
+</html>

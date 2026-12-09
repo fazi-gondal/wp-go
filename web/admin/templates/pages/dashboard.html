@@ -1,0 +1,244 @@
+{{define "admin/dashboard"}}{{template "admin-header" .}}
+<div id="screen-meta" class="metabox-prefs">
+	<div id="screen-options-wrap" class="hidden" tabindex="-1" aria-label="Screen Options Tab">
+		<form id="adv-settings" method="post">
+			<fieldset class="metabox-prefs">
+				<legend>Screen elements</legend>
+				<p>Some screen elements can be shown or hidden by using the checkboxes. Expand or collapse the elements by clicking on their headings, and arrange them by dragging their headings or by clicking on the up and down arrows.</p>
+				<div class="metabox-prefs-container">
+					<label for="dashboard_site_health-hide"><input class="hide-postbox-tog" type="checkbox" id="dashboard_site_health-hide" checked="checked" />Site Health Status</label>
+					<label for="dashboard_right_now-hide"><input class="hide-postbox-tog" type="checkbox" id="dashboard_right_now-hide" checked="checked" />At a Glance</label>
+					<label for="dashboard_activity-hide"><input class="hide-postbox-tog" type="checkbox" id="dashboard_activity-hide" checked="checked" />Activity</label>
+					<label for="dashboard_quick_press-hide"><input class="hide-postbox-tog" type="checkbox" id="dashboard_quick_press-hide" checked="checked" /><span class="hide-if-no-js">Quick Draft</span> <span class="hide-if-js">Your Recent Drafts</span></label>
+					<label for="dashboard_primary-hide"><input class="hide-postbox-tog" type="checkbox" id="dashboard_primary-hide" checked="checked" />Pursae News</label>
+					<label for="wp_welcome_panel-hide"><input type="checkbox" id="wp_welcome_panel-hide" checked="checked" />Welcome</label>
+				</div>
+			</fieldset>
+		</form>
+	</div>
+	<div id="contextual-help-wrap" class="hidden" tabindex="-1" aria-label="Contextual Help Tab">
+		<div id="contextual-help-back"></div>
+		<div id="contextual-help-columns">
+			<div class="contextual-help-tabs">
+				<ul><li id="tab-link-overview" class="active"><a href="#tab-panel-overview" aria-controls="tab-panel-overview">Overview</a></li></ul>
+			</div>
+			<div class="contextual-help-sidebar">
+				<p><strong>For more information:</strong></p>
+				<p><a href="https://pursae.com/docs/getting-started/">Getting started with Pursae</a></p>
+				<p><a href="https://pursae.com/docs/">Pursae documentation</a></p>
+			</div>
+			<div class="contextual-help-tabs-wrap">
+				<div id="tab-panel-overview" class="help-tab-content active">
+					<p>Welcome to your WordPress Dashboard!</p>
+					<p>The Dashboard is the first place you will come to every time you log into your site. It is where you will find all your WordPress tools. If you need help, just click the &#8220;Help&#8221; tab above the screen title.</p>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<div id="screen-meta-links">
+	<div id="screen-options-link-wrap" class="hide-if-no-js screen-meta-toggle">
+		<button type="button" id="show-settings-link" class="button button-compact show-settings" data-toggle-screen="screen-options-wrap" aria-controls="screen-options-wrap" aria-expanded="false">Screen Options</button>
+	</div>
+	<div id="contextual-help-link-wrap" class="hide-if-no-js screen-meta-toggle">
+		<button type="button" id="contextual-help-link" class="button button-compact show-settings" data-toggle-screen="contextual-help-wrap" aria-controls="contextual-help-wrap" aria-expanded="false">Help</button>
+	</div>
+</div>
+<div class="wrap">
+	<h1>Dashboard</h1>
+	{{template "notices" .}}
+	{{with .Data}}
+	{{if $.User.Can "edit_theme_options" nil}}
+	{{template "pursae-welcome" .}}
+	{{template "pursae-tour" .}}
+	{{end}}
+
+	<input type="hidden" id="meta-box-order-nonce" name="meta-box-order-nonce" value="{{.OrderNonce}}" />
+	<input type="hidden" id="closedpostboxesnonce" name="closedpostboxesnonce" value="{{.ClosedNonce}}" />
+	<div id="dashboard-widgets-wrap">
+	<div id="dashboard-widgets" class="metabox-holder">
+	<div id="postbox-container-1" class="postbox-container">
+	<div id="normal-sortables" class="meta-box-sortables{{if not .Normal}} empty-container{{end}}"{{if not .Normal}} data-emptystring="Drag boxes here"{{end}}>{{range .Normal}}{{template "dw" dict "ID" . "Root" $.Data}}{{end}}</div>
+	</div>
+	<div id="postbox-container-2" class="postbox-container">
+	<div id="side-sortables" class="meta-box-sortables{{if not .Side}} empty-container{{end}}"{{if not .Side}} data-emptystring="Drag boxes here"{{end}}>{{range .Side}}{{template "dw" dict "ID" . "Root" $.Data}}{{end}}</div>
+	</div>
+	<div id="postbox-container-3" class="postbox-container"><div id="column3-sortables" class="meta-box-sortables{{if not .Col3}} empty-container{{end}}"{{if not .Col3}} data-emptystring="Drag boxes here"{{end}}>{{range .Col3}}{{template "dw" dict "ID" . "Root" $.Data}}{{end}}</div></div>
+	<div id="postbox-container-4" class="postbox-container"><div id="column4-sortables" class="meta-box-sortables{{if not .Col4}} empty-container{{end}}"{{if not .Col4}} data-emptystring="Drag boxes here"{{end}}>{{range .Col4}}{{template "dw" dict "ID" . "Root" $.Data}}{{end}}</div></div>
+	</div>
+	</div>
+	{{end}}
+</div><!-- wrap -->
+{{template "admin-footer" .}}{{end}}
+
+{{define "dashboard-postbox-start"}}<div id="{{.ID}}" class="postbox{{if .Closed}} closed{{end}}">
+<div class="postbox-header"><h2 class="hndle ui-sortable-handle">{{.Title}}</h2>
+<div class="handle-actions hide-if-no-js"><button type="button" class="handle-order-higher" aria-disabled="false" aria-describedby="{{.ID}}-handle-order-higher-description"><span class="screen-reader-text">Move up</span><span class="order-higher-indicator" aria-hidden="true"></span></button><span class="hidden" id="{{.ID}}-handle-order-higher-description">Move {{.Title}} box up</span><button type="button" class="handle-order-lower" aria-disabled="false" aria-describedby="{{.ID}}-handle-order-lower-description"><span class="screen-reader-text">Move down</span><span class="order-lower-indicator" aria-hidden="true"></span></button><span class="hidden" id="{{.ID}}-handle-order-lower-description">Move {{.Title}} box down</span><button type="button" class="handlediv" aria-expanded="{{if .Closed}}false{{else}}true{{end}}"><span class="screen-reader-text">Toggle panel: {{.Title}}</span><span class="toggle-indicator" aria-hidden="true"></span></button></div></div>
+<div class="inside">
+{{end}}
+{{define "dashboard-postbox-end"}}</div>
+</div>
+{{end}}
+
+{{define "dw"}}{{$r := .Root}}{{if eq .ID "dashboard_site_health"}}{{template "dw-dashboard_site_health" $r}}{{else}}{{if eq .ID "dashboard_right_now"}}{{template "dw-dashboard_right_now" $r}}{{else}}{{if eq .ID "dashboard_activity"}}{{template "dw-dashboard_activity" $r}}{{else}}{{if eq .ID "dashboard_quick_press"}}{{template "dw-dashboard_quick_press" $r}}{{else}}{{if eq .ID "dashboard_primary"}}{{template "dw-dashboard_primary" $r}}{{else}}{{if eq .ID "wp_mail_smtp_reports_widget_lite"}}{{$r.MailSMTP}}{{else}}{{index $r.Plugin .ID}}{{end}}{{end}}{{end}}{{end}}{{end}}{{end}}{{end}}
+{{define "dw-dashboard_site_health"}}{{template "dashboard-postbox-start" dict "ID" "dashboard_site_health" "Title" "Site Health Status" "Closed" (index .Closed "dashboard_site_health")}}
+			<div class="health-check-widget">
+				<div class="health-check-widget-title-section site-health-progress-wrapper {{.Health.Class}} hide-if-no-js">
+					<div class="site-health-progress"><svg aria-hidden="true" focusable="false" width="100%" height="100%" viewBox="0 0 200 200" version="1.1" xmlns="http://www.w3.org/2000/svg"><circle r="90" cx="100" cy="100" fill="transparent" stroke-dasharray="565.48" stroke-dashoffset="0"></circle><circle id="bar" r="90" cx="100" cy="100" fill="transparent" stroke-dasharray="565.48" stroke-dashoffset="{{.Health.Offset}}px"></circle></svg></div>
+					<div class="site-health-progress-label">{{.Health.Label}}</div>
+				</div>
+				<div class="site-health-details">
+					<p>{{if le .Health.Issues 0}}Great job! Your site currently passes all site health checks.{{else if eq .Health.Critical 1}}Your site has a critical issue that should be addressed as soon as possible to improve its performance and security.{{else if gt .Health.Critical 1}}Your site has critical issues that should be addressed as soon as possible to improve its performance and security.{{else if eq .Health.Recommended 1}}Your site&#8217;s health is looking good, but there is still one thing you can do to improve its performance and security.{{else}}Your site&#8217;s health is looking good, but there are still some things you can do to improve its performance and security.{{end}}</p>
+					{{if gt .Health.Issues 0}}<p>Take a look at the <strong>{{plural .Health.Issues "%s item" "%s items"}}</strong> on the <a href="/wp-admin/site-health">Site Health screen</a>.</p>{{end}}
+				</div>
+			</div>
+		{{template "dashboard-postbox-end"}}{{end}}
+{{define "dw-dashboard_right_now"}}{{template "dashboard-postbox-start" dict "ID" "dashboard_right_now" "Title" "At a Glance" "Closed" (index .Closed "dashboard_right_now")}}
+			<div class="main">
+				<ul>
+					{{if .Posts}}<li class="post-count"><a href="/wp-admin/edit?post_type=post">{{plural .Posts "%s Post" "%s Posts"}}</a></li>{{end}}
+					{{if .Pages}}<li class="page-count"><a href="/wp-admin/edit?post_type=page">{{plural .Pages "%s Page" "%s Pages"}}</a></li>{{end}}
+					{{if .Comments}}<li class="comment-count"><a href="/wp-admin/edit-comments">{{plural .Comments "%s Comment" "%s Comments"}}</a></li>{{end}}
+					<li class="comment-mod-count{{if not .Pending}} hidden{{end}}"><a href="/wp-admin/edit-comments?comment_status=moderated" class="comments-in-moderation-text">{{plural .Pending "%s Comment in moderation" "%s Comments in moderation"}}</a></li>
+				</ul>
+				<p id="wp-version-message"><span id="wp-version">Pursae {{version}} running <a href="/wp-admin/themes">{{.ThemeName}}</a> theme.</span></p>
+				{{if .Discouraged}}<p class="search-engines-info"><a href="/wp-admin/options-reading">Search engines discouraged</a></p>{{end}}
+			</div>
+		{{template "dashboard-postbox-end"}}{{end}}
+{{define "dw-dashboard_activity"}}{{template "dashboard-postbox-start" dict "ID" "dashboard_activity" "Title" "Activity" "Closed" (index .Closed "dashboard_activity")}}
+			<div id="activity-widget">
+				{{if .Future}}<div id="future-posts" class="activity-block">
+					<h3>Publishing Soon</h3>
+					<ul>{{range .Future}}<li><span>{{.When}}</span> <a href="{{.EditURL}}" aria-label="Edit &#8220;{{.Title}}&#8221;" translate="no">{{.Title}}</a></li>{{end}}</ul>
+				</div>{{end}}
+				{{if .Published}}<div id="published-posts" class="activity-block">
+					<h3>Recently Published</h3>
+					<ul>{{range .Published}}<li><span>{{.When}}</span> <a href="{{.EditURL}}" aria-label="Edit &#8220;{{.Title}}&#8221;" translate="no">{{.Title}}</a></li>{{end}}</ul>
+				</div>{{end}}
+				{{if .RecentComments}}<div id="latest-comments" class="activity-block table-view-list">
+					<h3>Recent Comments</h3>
+					<ul id="the-comment-list" data-wp-lists="list:comment">
+					{{range .RecentComments}}<li id="comment-{{.ID}}" class="comment even thread-even depth-1 comment-item {{.Status}}">
+						<img alt="" src="{{.Avatar}}" class="avatar avatar-50 photo" height="50" width="50" loading="lazy" decoding="async"/>
+						<div class="dashboard-comment-wrap has-row-actions has-avatar">
+							<p class="comment-meta">From <cite class="comment-author">{{if .AuthorURL}}<a href="{{.AuthorURL}}" class="url" rel="ugc external nofollow">{{.Author}}</a>{{else}}{{.Author}}{{end}}</cite> on <a href="{{.PostEditURL}}">{{.PostTitle}}</a>{{if eq .Status "unapproved"}} <span class="approve">[Pending]</span>{{end}}</p>
+							<blockquote><p>{{.Excerpt}}</p></blockquote>
+							<p class="row-actions"><span class="edit"><a href="/wp-admin/comment?action=editcomment&amp;c={{.ID}}" aria-label="Edit this comment">Edit</a></span><span class="view"> | <a class="comment-link" href="{{.Link}}">View</a></span></p>
+						</div>
+					</li>{{end}}
+					</ul>
+					<h3 class="screen-reader-text">View more comments</h3>
+					<ul class="subsubsub">
+						<li class="all"><a href="/wp-admin/edit-comments?comment_status=all">All <span class="count">(<span class="all-count">{{.AllComments}}</span>)</span></a> |</li>
+						<li class="moderated"><a href="/wp-admin/edit-comments?comment_status=moderated">Pending <span class="count">(<span class="pending-count">{{.Pending}}</span>)</span></a> |</li>
+						<li class="approved"><a href="/wp-admin/edit-comments?comment_status=approved">Approved <span class="count">(<span class="approved-count">{{.Comments}}</span>)</span></a> |</li>
+						<li class="spam"><a href="/wp-admin/edit-comments?comment_status=spam">Spam <span class="count">(<span class="spam-count">{{.Spam}}</span>)</span></a> |</li>
+						<li class="trash"><a href="/wp-admin/edit-comments?comment_status=trash">Trash <span class="count">(<span class="trash-count">{{.Trash}}</span>)</span></a></li>
+					</ul>
+				</div>{{end}}
+				{{if not (or .Future .Published .RecentComments)}}<div class="no-activity"><p>No activity yet!</p></div>{{end}}
+			</div>
+		{{template "dashboard-postbox-end"}}{{end}}
+{{define "dw-dashboard_quick_press"}}{{template "dashboard-postbox-start" dict "ID" "dashboard_quick_press" "Title" "Quick Draft" "Closed" (index .Closed "dashboard_quick_press")}}
+			<form name="post" action="/wp-admin/index" method="post" id="quick-press" class="initial-form hide-if-no-js">
+				<div class="input-text-wrap" id="title-wrap">
+					<label for="title">Title</label>
+					<input type="text" name="post_title" id="title" autocomplete="off" />
+				</div>
+				<div class="textarea-wrap" id="description-wrap">
+					<label for="content">Content</label>
+					<textarea name="content" id="content" placeholder="What&#8217;s on your mind?" class="mceEditor" rows="3" cols="15" autocomplete="off"></textarea>
+				</div>
+				<p class="submit">
+					<input type="hidden" name="action" id="quickpost-action" value="post-quickdraft-save" />
+					<input type="hidden" name="_wpnonce" value="{{.QuickDraftNonce}}" />
+					<input type="submit" name="save" id="save-post" class="button button-primary" value="Save Draft" />
+					<br class="clear" />
+				</p>
+			</form>
+			{{if .Drafts}}<div class="drafts">
+				<p class="view-all"><a href="/wp-admin/edit?post_status=draft" aria-label="View all drafts">View all drafts</a></p>
+				<h2 class="hide-if-no-js">Your Recent Drafts</h2>
+				<ul>{{range .Drafts}}<li><div class="draft-title"><a href="{{.EditURL}}" aria-label="Edit &#8220;{{.Title}}&#8221;" translate="no">{{.Title}}</a><time datetime="{{.ISO}}">{{.When}}</time></div>{{if .Excerpt}}<p translate="no">{{.Excerpt}}</p>{{end}}</li>{{end}}</ul>
+			</div>{{end}}
+		{{template "dashboard-postbox-end"}}{{end}}
+{{define "dw-dashboard_primary"}}{{template "dashboard-postbox-start" dict "ID" "dashboard_primary" "Title" "Pursae News" "Closed" (index .Closed "dashboard_primary")}}
+			<div class="pursae-news">{{with .News}}
+				<div class="pursae-news-head">
+					<a class="pursae-news-title" href="{{.NotesURL}}"{{if .External}} target="_blank" rel="noopener noreferrer"{{end}} translate="no">Pursae {{.Version}}</a>{{if .Newer}}
+					<span class="pursae-news-badge is-update">Update available</span>{{else if .Fresh}}
+					<span class="pursae-news-badge is-new">New</span>{{end}}
+				</div>{{if .Released}}
+				<p class="pursae-news-meta">{{if .ReleasedISO}}<time datetime="{{.ReleasedISO}}" title="{{.ReleasedISO}}">{{.Released}}</time>{{else}}<span>{{.Released}}</span>{{end}}{{if .Ago}}<span class="pursae-news-sep" aria-hidden="true"> · </span><span class="pursae-news-ago">{{.Ago}}</span>{{end}}</p>{{end}}{{with .Digest}}{{if .Summary}}
+				<p class="pursae-news-summary" translate="no">{{.Summary}}</p>{{end}}{{if .Groups}}
+				<div class="pursae-news-digest">{{range .Groups}}
+					<div class="pursae-news-group is-{{.Class}}"><span class="pursae-news-label">{{if .Label}}{{.Label}}{{else}}Changes{{end}}</span><ul>{{range .Items}}<li translate="no">{{.}}</li>{{end}}</ul></div>{{end}}
+				</div>{{end}}{{if .More}}
+				<p class="pursae-news-more">{{if eq .More 1}}1 more change{{else}}{{.More}} more changes{{end}}</p>{{end}}{{end}}{{else}}
+				<p class="pursae-news-empty">Release news from Pursae Hub appears here once this site has checked for updates.</p>{{end}}
+			</div>
+			<p class="community-events-footer pursae-news-footer">{{with .News}}
+				<a href="{{.NotesURL}}"{{if .External}} target="_blank" rel="noopener noreferrer"{{end}}>Read the full release notes{{if .External}}<span class="screen-reader-text"> (opens in a new tab)</span><span aria-hidden="true" class="dashicons dashicons-external"></span>{{end}}</a>
+				<span aria-hidden="true">|</span>{{end}}
+				<a href="/wp-admin/update-core">Updates</a>{{with .News}}{{if .CanUpdate}}
+				<a class="button button-primary button-small pursae-news-update" href="/wp-admin/update-core">Update now</a>{{end}}{{end}}
+			</p>
+		{{template "dashboard-postbox-end"}}{{end}}
+
+
+{{/* pursae-welcome: the "Welcome to Pursae" panel (pursae-brand.css), shared by the Classic dashboard and the
+Pursae Modern one (dashboard-modern.html, which restyles its buttons in modern/home.css). Its dot is dashboardData. */}}
+{{define "pursae-welcome"}}	<div id="welcome-panel" class="welcome-panel px{{if not .ShowWelcome}} hidden{{end}}">
+		<a class="welcome-panel-close" href="/wp-admin/?welcome=0" aria-label="Dismiss the welcome panel">Dismiss</a>
+		<div class="px-hero">
+			<div class="px-hero__brand">{{template "pursae-mark-white" 40}}<div><b translate="no">Pursae</b><span>1:1 WordPress clone, rewritten in Go.</span></div></div>
+			<h2 class="px-hero__title">Welcome to Pursae</h2>
+			<a class="px-hero__ver" href="https://github.com/pursae/pursae/releases/tag/v{{version}}" target="_blank" rel="noopener">Learn more about the {{version}} version</a>
+			<div class="px-hero__actions">
+				<button type="button" class="px-btn" data-ptour-start><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M232.4 114.49 88.32 26.35a16 16 0 0 0-16.2-.3A15.86 15.86 0 0 0 64 39.87v176.26A15.94 15.94 0 0 0 80 232a16.07 16.07 0 0 0 8.36-2.35l144.04-88.14a15.81 15.81 0 0 0 0-27Z"/></svg>Take the tour</button>
+				<a class="px-btn px-btn--line" href="/wp-admin/about">What&#8217;s in Pursae</a>
+				{{template "pursae-eco" "px-eco--inline"}}
+			</div>
+		</div>
+		<div class="px-cols">
+			<div class="px-col">
+				<span class="px-ico px-ico--blu"><span class="dashicons dashicons-edit" aria-hidden="true"></span></span>
+				<div>
+					<h3>Write and publish</h3>
+					<p>Posts and pages in the block editor, with patterns to start from. The Classic Editor is built in too.</p>
+					<div class="px-col__links"><a href="/wp-admin/post-new?post_type=page">Add a new page</a><button type="button" data-ptour-start="1">Show me</button></div>
+				</div>
+			</div>
+			{{if siteEditorOn}}<div class="px-col">
+				<span class="px-ico px-ico--peach"><span class="dashicons dashicons-admin-appearance" aria-hidden="true"></span></span>
+				<div>
+					<h3>Make it yours</h3>
+					<p>Design your templates, header, footer, styles and navigation with blocks in the Site Editor, or pick another theme.</p>
+					<div class="px-col__links"><a href="/wp-admin/site-editor">Open the Site Editor</a><button type="button" data-ptour-start="4">Show me</button></div>
+				</div>
+			</div>{{else if customizerOn}}<div class="px-col">
+				<span class="px-ico px-ico--peach"><span class="dashicons dashicons-admin-appearance" aria-hidden="true"></span></span>
+				<div>
+					<h3>Make it yours</h3>
+					<p>Set your site&#8217;s logo, colours, header and menus in the Customizer, or pick another theme.</p>
+					<div class="px-col__links"><a class="load-customize hide-if-no-customize" href="/wp-admin/customize">Open the Customizer</a><button type="button" data-ptour-start="4">Show me</button></div>
+				</div>
+			</div>{{else}}<div class="px-col">
+				<span class="px-ico px-ico--peach"><span class="dashicons dashicons-layout" aria-hidden="true"></span></span>
+				<div>
+					<h3>Design with Web Builder</h3>
+					<p>Build your header, footer and page templates visually: drag, drop and publish fast static pages.</p>
+					<div class="px-col__links"><a href="{{wbThemeBuilderURL}}">Open the Theme Builder</a><button type="button" data-ptour-start="4">Show me</button></div>
+				</div>
+			</div>{{end}}
+			<div class="px-col">
+				<span class="px-ico px-ico--mint"><span class="dashicons dashicons-admin-plugins" aria-hidden="true"></span></span>
+				<div>
+					<h3>Switch on what you need</h3>
+					<p>A store, SEO, cache, forms, translations and more ship inside Pursae. Turn them on from Plugins.</p>
+					<div class="px-col__links"><a href="/wp-admin/plugins">Go to Plugins</a><button type="button" data-ptour-start="5">Show me</button></div>
+				</div>
+			</div>
+		</div>
+	</div>
+{{end}}

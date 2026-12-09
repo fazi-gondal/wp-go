@@ -1,0 +1,194 @@
+{{define "admin/install"}}<!DOCTYPE html>
+<html lang="en-US">
+<head>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta name="robots" content="noindex,nofollow" />
+	<title>Pursae &rsaquo; Installation</title>
+	<link rel="stylesheet" href="/wp-admin/assets/css/dashicons.min.css">
+	<link rel="stylesheet" href="/wp-admin/assets/css/wp/buttons.min.css">
+	<link rel="stylesheet" href="/wp-admin/assets/css/wp/forms.min.css">
+	<link rel="stylesheet" href="/wp-admin/assets/css/wp/l10n.min.css">
+	<link rel="stylesheet" href="/wp-admin/assets/css/wp/install.min.css">
+	<link rel="stylesheet" href="/wp-admin/assets/css/wp/admin-schemes.min.css">
+<link rel="stylesheet" href="/wp-includes/css/wpgo-brand.css?ver={{version}}">
+<link rel="icon" href="/wp-includes/images/brand/admin-icon.svg" type="image/svg+xml">
+<link rel="icon" href="/wp-includes/images/brand/admin-icon-32.png" sizes="32x32">
+<link rel="icon" href="/wp-includes/images/brand/admin-icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/wp-includes/images/brand/admin-icon-180.png">
+</head>
+<body class="wp-core-ui admin-color-modern">
+<p id="logo">Pursae</p>
+{{if .Done}}
+<h1>Success!</h1>
+<p>Pursae has been installed. Thank you, and enjoy!</p>
+<table class="form-table install-success">
+	<tr>
+		<th>Username</th>
+		<td>{{.UserName}}</td>
+	</tr>
+	<tr>
+		<th>Password</th>
+		<td><p><em>Your chosen password.</em></p></td>
+	</tr>
+</table>
+<p class="step"><a href="/wp-login" class="button button-large">Log In</a></p>
+{{else if .NeedToken}}
+<h1>Pursae Install</h1>
+<p>To keep strangers from installing this site before you do, the installer asks for the setup token.</p>
+<p>Open the install link printed in the server log when Pursae started, or enter the token below: it is the <code>PURSAE_SETUP_TOKEN</code> setting if you set one, otherwise run <code>pursae setup-token</code> on the server to print a new link.</p>
+{{if .Error}}<p class="message" role="alert">{{.Error}}</p>{{end}}
+<form id="setup" method="get" action="/wp-admin/install">
+	<table class="form-table" role="presentation">
+		<tr>
+			<th scope="row"><label for="setup_token">Setup token</label></th>
+			<td><input name="token" type="password" id="setup_token" size="40" autocomplete="off" spellcheck="false" required /></td>
+		</tr>
+	</table>
+	<p class="step"><input type="submit" id="submit" class="button button-large" value="Continue" /></p>
+</form>
+{{else if .ChooseLanguage}}
+<h1 class="screen-reader-text">Select a default language</h1>
+{{if or .Error .ErrorHTML}}<p class="message" id="install-error" role="alert">{{if .ErrorHTML}}{{.ErrorHTML}}{{else}}{{.Error}}{{end}}</p>{{end}}
+<form id="setup" method="get" action="/wp-admin/install">
+	<p><label for="language">Select a default language</label></p>
+	<p><select name="language" id="language" size="1">
+		<option value="en_US" lang="en" translate="no" selected="selected">English (United States)</option>
+		{{range .Languages}}<option value="{{.Locale}}" lang="{{.Lang}}" translate="no">{{.Name}}</option>{{end}}
+	</select></p>
+	<p class="step"><input type="submit" id="submit" class="button button-large" value="Continue" /></p>
+</form>
+{{else}}
+<h1>Welcome</h1>
+<p>Welcome to the famous five-minute Pursae installation process! Just fill in the information below and you&#8217;ll be on your way to using the most extendable and powerful personal publishing platform in the world.</p>
+<h2>Information needed</h2>
+<p>Please provide the following information. Do not worry, you can always change these settings later.</p>
+{{if or .Error .ErrorHTML}}<p class="message" id="install-error" role="alert">{{if .ErrorHTML}}{{.ErrorHTML}}{{else}}{{.Error}}{{end}}</p>{{end}}
+<form id="setup" method="post" action="/wp-admin/install?step=2" novalidate="novalidate">
+	<input type="hidden" name="language" value="{{.Language}}" />
+	<table class="form-table" role="presentation">
+		<tr>
+			<th scope="row"><label for="weblog_title">Site Title</label></th>
+			<td><input name="weblog_title" type="text" id="weblog_title" size="25" value="{{.SiteTitle}}" /></td>
+		</tr>
+		<tr>
+			<th scope="row"><label for="user_login">Username</label></th>
+			<td>
+				<input name="user_name" type="text" id="user_login" size="25" {{if eq .ErrorField "user_login"}}aria-invalid="true" autofocus {{end}}aria-describedby="{{if eq .ErrorField "user_login"}}install-error {{end}}user-name-desc" value="{{.UserName}}" />
+				<p id="user-name-desc">Usernames can have only alphanumeric characters, spaces, underscores, hyphens, periods, and the @ symbol.</p>
+			</td>
+		</tr>
+		<tr class="form-field form-required user-pass1-wrap">
+			<th scope="row">
+				<label for="pass1">
+					Password
+				</label>
+			</th>
+			<td>
+				<div class="wp-pwd">
+					<div class="password-input-wrapper">
+						<input type="password" name="admin_password" id="pass1" class="regular-text" autocomplete="new-password" spellcheck="false" data-reveal="1" data-pw="{{.Password}}" {{if eq .ErrorField "pass1"}}aria-invalid="true" autofocus {{end}}aria-describedby="{{if eq .ErrorField "pass1"}}install-error {{end}}pass-strength-result admin-password-desc" />
+						<div id="pass-strength-result" aria-live="polite"></div>
+					</div>
+					<button type="button" class="button wp-hide-pw user-new-password-toggle hide-if-no-js" data-start-masked="{{if .Submitted}}1{{else}}0{{end}}" data-toggle="0" aria-label="Hide password">
+						<span class="dashicons dashicons-hidden"></span>
+						<span class="text">Hide</span>
+					</button>
+				</div>
+				<p id="admin-password-desc"><span class="description important hide-if-no-js">
+				<strong>Important:</strong>
+								You will need this password to log&nbsp;in. Please store it in a secure location.</span></p>
+			</td>
+		</tr>
+		<tr class="form-field form-required user-pass2-wrap hide-if-js">
+			<th scope="row">
+				<label for="pass2">Repeat Password					<span class="description">(required)</span>
+				</label>
+			</th>
+			<td>
+				<input type="password" name="admin_password2" id="pass2" autocomplete="new-password" spellcheck="false" />
+			</td>
+		</tr>
+		<tr class="pw-weak">
+			<th scope="row">Confirm Password</th>
+			<td>
+				<label>
+					<input type="checkbox" name="pw_weak" class="pw-checkbox" />
+					Confirm use of weak password				</label>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row"><label for="admin_email">Your Email</label></th>
+			<td><input name="admin_email" type="email" id="admin_email" size="25" {{if eq .ErrorField "admin_email"}}aria-invalid="true" autofocus {{end}}aria-describedby="{{if eq .ErrorField "admin_email"}}install-error {{end}}admin-email-desc" value="{{.Email}}" />
+			<p id="admin-email-desc">Double-check your email address before continuing.</p></td>
+		</tr>
+		{{if .HubAvailable}}<tr>
+			<th scope="row">Pursae Hub</th>
+			<td>
+				<fieldset>
+					<legend class="screen-reader-text"><span>Pursae Hub</span></legend>
+					<input type="hidden" name="pursae_hub_shown" value="1" />
+					<label for="pursae_hub"><input name="pursae_hub" type="checkbox" id="pursae_hub" aria-describedby="pursae-hub-desc" value="1" {{if .HubConnect}}checked="checked"{{end}} />
+					Connect to Pursae Hub</label>
+					<p id="pursae-hub-desc" class="description">Used only for security updates and plugin and theme updates. Without it this site gets none. You can change this later in Settings &rsaquo; License.</p>
+					<p><label for="pursae_update_emails"><input name="pursae_update_emails" type="checkbox" id="pursae_update_emails" aria-describedby="pursae-update-emails-desc" value="1" {{if .UpdateEmails}}checked="checked"{{end}}{{if not .HubConnect}} disabled="disabled"{{end}} />
+					Email me about these updates</label></p>
+					<p id="pursae-update-emails-desc" class="description">Only about security, plugin and theme updates. Pursae Hub keeps your email address only if you tick this box. You can change this later in your user profile.</p>
+				</fieldset>
+			</td>
+		</tr>{{end}}
+		<tr>
+			<th scope="row">Search engine visibility</th>
+			<td>
+				<fieldset>
+					<legend class="screen-reader-text"><span>Search engine visibility</span></legend>
+					<label for="blog_public"><input name="blog_public" type="checkbox" id="blog_public" aria-describedby="privacy-desc" value="0" {{if .Discourage}}checked="checked"{{end}} />
+					Discourage search engines from indexing this site</label>
+					<p id="privacy-desc" class="description">It is up to search engines to honor this request.</p>
+				</fieldset>
+			</td>
+		</tr>
+	</table>
+	<p class="step"><input type="submit" name="Submit" id="submit" class="button button-large" value="Install Pursae" /></p>
+</form>
+<script {{cspNonce}} id="pursae-hub-choice">
+( function () {
+	var hub = document.getElementById( 'pursae_hub' ), mail = document.getElementById( 'pursae_update_emails' );
+	if ( ! hub || ! mail ) { return; }
+	hub.addEventListener( 'change', function () {
+		mail.disabled = ! hub.checked; // the e-mails come through Pursae Hub
+		if ( ! hub.checked ) { mail.checked = false; }
+	} );
+} )();
+</script>
+<script {{cspNonce}} src="/wp-includes/js/clipboard.min.js?ver=2.0.11" id="clipboard-js"></script>
+<script {{cspNonce}} src="/wp-includes/js/jquery/jquery.min.js?ver=3.7.1" id="jquery-core-js"></script>
+<script {{cspNonce}} src="/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1" id="jquery-migrate-js"></script>
+<script {{cspNonce}} id="zxcvbn-async-js-extra">
+var _zxcvbnSettings = {"src":"/wp-includes/js/zxcvbn.min.js"};
+</script>
+<script {{cspNonce}} src="/wp-includes/js/zxcvbn-async.min.js?ver=1.0" id="zxcvbn-async-js"></script>
+<script {{cspNonce}} src="/wp-includes/js/dist/hooks.min.js" id="wp-hooks-js"></script>
+<script {{cspNonce}} src="/wp-includes/js/dist/i18n.min.js" id="wp-i18n-js"></script>
+<script {{cspNonce}} id="wp-i18n-js-after">
+wp.i18n.setLocaleData( { 'text direction\u0004ltr': [ 'ltr' ] } );
+</script>
+<script {{cspNonce}} id="password-strength-meter-js-extra">
+var pwsL10n = {"unknown":"Password strength unknown","short":"Very weak","bad":"Weak","good":"Medium","strong":"Strong","mismatch":"Mismatch"};
+</script>
+<script {{cspNonce}} src="/wp-admin/js/password-strength-meter.min.js" id="password-strength-meter-js"></script>
+<script {{cspNonce}} src="/wp-includes/js/underscore.min.js?ver=1.13.8" id="underscore-js"></script>
+<script {{cspNonce}} id="wp-util-js-extra">
+var _wpUtilSettings = {"ajax":{"url":"\/wp-admin\/admin-ajax"}};
+</script>
+<script {{cspNonce}} src="/wp-includes/js/wp-util.min.js" id="wp-util-js"></script>
+<script {{cspNonce}} src="/wp-includes/js/dist/dom-ready.min.js" id="wp-dom-ready-js"></script>
+<script {{cspNonce}} src="/wp-includes/js/dist/a11y.min.js" id="wp-a11y-js"></script>
+<script {{cspNonce}} id="user-profile-js-extra">
+var userProfileL10n = {"user_id":"0","nonce":""};
+</script>
+<script {{cspNonce}} src="/wp-admin/js/user-profile.min.js" id="user-profile-js"></script>
+{{end}}
+</body>
+</html>
+{{end}}

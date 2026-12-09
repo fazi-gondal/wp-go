@@ -1,0 +1,29 @@
+	{{template "wrap-close" .}}
+	<footer id="colophon" class="site-footer">
+		<div class="aa-footcta">
+			<div class="aa-footcta__inner">
+				<p class="aa-footcta__title">{{with .Data.Settings.cta_title}}{{.}}{{else}}Start learning today{{end}}</p>
+				{{with .Data.Settings.enroll_label}}<a class="button" href="{{$.Data.Settings.enroll_link}}">{{.}}</a>{{end}}
+			</div>
+		</div>
+		<div class="site-footer__inner">
+			<div class="aa-footer__grid">
+				<div class="aa-footer__brand">
+					<p class="aa-footer__name"><span class="aa-mark aa-mark--small" aria-hidden="true"><span class="aa-mark__globe"></span></span>{{.SiteName}}</p>
+					{{with .Description}}<p class="aa-footer__desc">{{.}}</p>{{end}}
+					{{if has_nav_menu . "social"}}<nav class="social-navigation" aria-label="Social links">{{nav_menu . "social"}}</nav>{{end}}
+				</div>
+				{{if is_active_sidebar . "footer-1"}}<div class="footer-widgets">{{dynamic_sidebar . "footer-1"}}</div>{{end}}
+			</div>
+			<div class="aa-footer__bottom">
+				{{if has_nav_menu . "footer"}}<nav class="footer-navigation" aria-label="Footer menu">{{nav_menu . "footer"}}</nav>{{end}}
+				<div class="site-info">
+					<span class="site-info__text">{{with theme_mod . "footer_text"}}{{.}}{{else}}&copy; {{$.SiteName}}{{end}}</span>
+					{{.PrivacyLink}}
+					<span class="site-info__credit">Powered by <a href="https://github.com/pursae">Pursae</a></span>
+				</div><!-- .site-info -->
+			</div>
+		</div>
+	</footer><!-- #colophon -->
+</div><!-- #page -->
+{{template "foot" .}}

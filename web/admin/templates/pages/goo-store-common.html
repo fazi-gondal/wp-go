@@ -1,0 +1,8 @@
+{{define "goo-store-assets"}}<link rel="stylesheet" href="/wp-content/plugins/goocommerce/assets/css/admin-store.css?ver={{version}}">
+<script {{cspNonce}} src="/wp-content/plugins/goocommerce/assets/js/admin/store.js?ver={{version}}" defer></script>{{end}}
+
+{{define "goo-store-views"}}{{if .}}<ul class="subsubsub">{{range $i, $v := .}}<li class="view-{{$i}}">{{if $i}} | {{end}}<a href="{{$v.URL}}"{{if $v.Current}} class="current" aria-current="page"{{end}}>{{$v.Label}} <span class="count">({{$v.Count}})</span></a></li>{{end}}</ul>{{end}}{{end}}
+
+{{define "goo-store-options"}}{{$sel := .Sel}}{{range .Opts}}<option value="{{.Value}}"{{if eq .Value $sel}} selected="selected"{{end}}>{{.Label}}</option>{{end}}{{end}}
+
+{{define "goo-store-status-mark"}}<mark class="order-status status-{{.Status}} tips"><span>{{.StatusLabel}}</span></mark>{{end}}

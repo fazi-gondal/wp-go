@@ -1,0 +1,1446 @@
+{
+ "format": "web-builder-theme",
+ "version": 1,
+ "templates": [
+  {
+   "key": "header",
+   "type": "header",
+   "title": "Header",
+   "conditions": [
+    "include/general"
+   ],
+   "priority": 0,
+   "doc": {
+    "site": {
+     "brand": "#EE5A3C",
+     "fontPair": "plain",
+     "corners": "round",
+     "headingFont": "Outfit",
+     "headingWeight": 700,
+     "bodyFont": "Figtree",
+     "bodyWeight": 400
+    },
+    "sections": [
+     {
+      "id": "s_xmxvabv",
+      "kind": "banner",
+      "name": "Announcement bar",
+      "hidden": false,
+      "content": {
+       "text": "Free shipping on orders over €40 · gift wrapping is on us",
+       "link": ""
+      },
+      "items": [],
+      "style": {
+       "palette": "dark",
+       "align": "center",
+       "padding": 0,
+       "titleSize": 16,
+       "hideOn": [],
+       "bg": "#1E2033"
+      }
+     },
+     {
+      "id": "s_tp33xqy",
+      "kind": "nav",
+      "name": "Header",
+      "hidden": false,
+      "content": {
+       "logo": "P",
+       "brand": "Pursae",
+       "primary": "Shop",
+       "menu": "primary",
+       "logoSource": "site",
+       "primaryHref": "/shop/"
+      },
+      "items": [],
+      "style": {
+       "palette": "light",
+       "align": "left",
+       "padding": 0,
+       "titleSize": 20,
+       "hideOn": [],
+       "bg": "#FFFFFF",
+       "titleColor": "#26283B"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "footer",
+   "type": "footer",
+   "title": "Footer",
+   "conditions": [
+    "include/general"
+   ],
+   "priority": 0,
+   "doc": {
+    "site": {
+     "brand": "#EE5A3C",
+     "fontPair": "plain",
+     "corners": "round",
+     "headingFont": "Outfit",
+     "headingWeight": 700,
+     "bodyFont": "Figtree",
+     "bodyWeight": 400
+    },
+    "sections": [
+     {
+      "id": "s_fu00tzy",
+      "kind": "footer",
+      "name": "Footer",
+      "hidden": false,
+      "content": {
+       "logo": "P",
+       "brand": "Pursae",
+       "note": "© Kite & Crayon · Toys for curious minds",
+       "menu": "footer",
+       "logoSource": "site"
+      },
+      "items": [],
+      "style": {
+       "palette": "dark",
+       "align": "left",
+       "padding": 0,
+       "titleSize": 18,
+       "hideOn": [],
+       "bg": "#1E2033"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "front-page",
+   "type": "front-page",
+   "title": "Front page",
+   "conditions": [
+    "include/singular/front_page"
+   ],
+   "priority": 0,
+   "doc": {
+    "site": {
+     "brand": "#EE5A3C",
+     "fontPair": "plain",
+     "corners": "round",
+     "headingFont": "Outfit",
+     "headingWeight": 700,
+     "bodyFont": "Figtree",
+     "bodyWeight": 400
+    },
+    "sections": [
+     {
+      "id": "s_5u3uf5e",
+      "kind": "hero",
+      "name": "Hero",
+      "hidden": false,
+      "content": {
+       "eyebrow": "Toys for curious minds",
+       "title": "Play that grows",
+       "accent": "with every child.",
+       "body": "Wooden toys, games, art supplies and room decor chosen by parents, tested by kids and packed with care.",
+       "primary": "Shop all toys",
+       "secondary": "Our promise",
+       "visual": "image",
+       "image": "{{media:hero}}",
+       "termTitle": "~/site",
+       "terminal": "$ docker compose up -d\n✓ db       postgres:17 · healthy\n✓ pursae   one binary · started\n\n$ pursae serve\n› schema migrations  up to date\n› task runner        running\n› wasm plugins       3 loaded, signatures ok\n› http://localhost:8080  *ready*",
+       "card1Label": "PLUGIN SANDBOX",
+       "card1Value": "Signature verified",
+       "card2Label": "PAGE CACHE",
+       "card2Value": "On",
+       "card2Sub": "hit rate 94%",
+       "html": "<div class=\"card\">\n  <span class=\"tag\">Live</span>\n  <h3>Write your own HTML here</h3>\n  <p>This area runs real HTML and CSS: badges, tables, embed codes…</p>\n  <details class=\"try\"><summary><span class=\"off\">Try it</span><span class=\"on\">Clicked ✓</span></summary></details>\n</div>\n<style>\n  .card { font-family: Inter, sans-serif; padding: 28px; border-radius: 16px;\n          background: linear-gradient(135deg, #1b1d22, #262a33); color: #eef0f3; }\n  .tag  { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;\n          color: #4ade80; }\n  h3    { margin: 10px 0 6px; font-size: 22px; }\n  p     { margin: 0 0 18px; color: #a3a8b2; line-height: 1.6; }\n  summary{ display: inline-block; list-style: none; font: 600 14px Inter, sans-serif; padding: 10px 16px;\n          border-radius: 8px; background: #5b7cfa; color: #fff; cursor: pointer; }\n  summary::-webkit-details-marker { display: none; }\n  .try[open] .off, .try:not([open]) .on { display: none; }\n</style>",
+       "primaryHref": "/shop/",
+       "secondaryHref": "/about/"
+      },
+      "items": [],
+      "style": {
+       "palette": "light",
+       "align": "left",
+       "padding": 96,
+       "titleSize": 92,
+       "hideOn": [],
+       "bg": "#FFF8EE",
+       "titleColor": "#26283B"
+      }
+     },
+     {
+      "id": "s_u0e3m60",
+      "kind": "features",
+      "name": "Features",
+      "hidden": false,
+      "content": {
+       "eyebrow": "Shop by category",
+       "title": "Find the right kind of fun.",
+       "body": ""
+      },
+      "items": [
+       {
+        "id": "i_y1h31xw",
+        "title": "Toys",
+        "text": "Stackers, blocks and pull-alongs.",
+        "icon": "shield",
+        "href": "/product-category/toys/"
+       },
+       {
+        "id": "i_4ikag2a",
+        "title": "Games & Puzzles",
+        "text": "Family game night, sorted.",
+        "icon": "box",
+        "href": "/product-category/games/"
+       },
+       {
+        "id": "i_yjrcvsz",
+        "title": "Arts & Crafts",
+        "text": "Crayons, paint and sketchbooks.",
+        "icon": "puzzle",
+        "href": "/product-category/art/"
+       },
+       {
+        "id": "i_2w71usk",
+        "title": "Kids' Room",
+        "text": "Night lights, backpacks and more.",
+        "icon": "zap",
+        "href": "/product-category/room/"
+       }
+      ],
+      "style": {
+       "palette": "light",
+       "align": "left",
+       "padding": 112,
+       "titleSize": 56,
+       "hideOn": [],
+       "bg": "#FFFFFF",
+       "titleColor": "#26283B"
+      }
+     },
+     {
+      "id": "s_l0wivkd",
+      "kind": "features",
+      "name": "Features",
+      "hidden": false,
+      "content": {
+       "eyebrow": "Why families pick us",
+       "title": "Made to be played with, again and again.",
+       "body": "Every toy goes through a play test before it reaches our shelves."
+      },
+      "items": [
+       {
+        "id": "i_zcjcyql",
+        "title": "Safe by design",
+        "text": "Non-toxic paints, rounded edges and certified materials.",
+        "icon": "shield"
+       },
+       {
+        "id": "i_gthfc5x",
+        "title": "Built to last",
+        "text": "Solid wood and sturdy stitching that survive siblings.",
+        "icon": "box"
+       },
+       {
+        "id": "i_nqesyhr",
+        "title": "Gift ready",
+        "text": "Free wrapping and a handwritten card on request.",
+        "icon": "puzzle"
+       },
+       {
+        "id": "i_dm44mmz",
+        "title": "Easy returns",
+        "text": "Thirty days to change your mind, no questions.",
+        "icon": "zap"
+       }
+      ],
+      "style": {
+       "palette": "light",
+       "align": "left",
+       "padding": 112,
+       "titleSize": 56,
+       "hideOn": [],
+       "bg": "#FFF8EE",
+       "titleColor": "#26283B"
+      }
+     },
+     {
+      "id": "s_7pq4gm3",
+      "kind": "media",
+      "name": "Image and text",
+      "hidden": false,
+      "content": {
+       "eyebrow": "Our promise",
+       "title": "Toys we would give our own kids.",
+       "body": "We are a small team of parents and teachers. If we would not put it in our own playroom, it does not go in the shop.",
+       "primary": "Read our promise",
+       "image": "{{media:about}}",
+       "imageSide": "left",
+       "primaryHref": "/about/"
+      },
+      "items": [],
+      "style": {
+       "palette": "light",
+       "align": "left",
+       "padding": 112,
+       "titleSize": 48,
+       "hideOn": [],
+       "bg": "#FFFFFF",
+       "titleColor": "#26283B"
+      }
+     },
+     {
+      "id": "s_vxcy8qz",
+      "kind": "quote",
+      "name": "Testimonial",
+      "hidden": false,
+      "content": {
+       "quote": "The wooden stacker has survived two toddlers and a dog. Worth every cent.",
+       "author": "Mara L.",
+       "role": "Parent of two"
+      },
+      "items": [],
+      "style": {
+       "palette": "light",
+       "align": "center",
+       "padding": 112,
+       "titleSize": 40,
+       "hideOn": [],
+       "bg": "#FFF8EE",
+       "titleColor": "#26283B"
+      }
+     },
+     {
+      "id": "s_bvdas1p",
+      "kind": "cta",
+      "name": "Call to action",
+      "hidden": false,
+      "content": {
+       "title": "Birthday coming up?",
+       "body": "Our birthday bundle comes wrapped, with a card, ready to give.",
+       "primary": "See the bundle",
+       "secondary": "Browse everything",
+       "primaryHref": "/shop/",
+       "secondaryHref": "/shop/"
+      },
+      "items": [],
+      "style": {
+       "palette": "brand",
+       "align": "center",
+       "padding": 120,
+       "titleSize": 64,
+       "hideOn": [],
+       "bg": "#26283B",
+       "titleColor": "#26283B"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "single-post",
+   "type": "single-post",
+   "title": "Single post",
+   "conditions": [
+    "include/singular/post"
+   ],
+   "priority": 0,
+   "doc": {
+    "site": {
+     "brand": "#EE5A3C",
+     "fontPair": "plain",
+     "corners": "round",
+     "headingFont": "Outfit",
+     "headingWeight": 700,
+     "bodyFont": "Figtree",
+     "bodyWeight": 400
+    },
+    "sections": [
+     {
+      "id": "s_038o11x",
+      "kind": "layout",
+      "name": "Post header",
+      "hidden": false,
+      "content": {
+       "type": "grid",
+       "structure": "g3r"
+      },
+      "items": [
+       {
+        "id": "c_hh4rsaq",
+        "title": "post-title",
+        "text": "",
+        "dyn": {
+         "tag": "h1",
+         "link": false
+        }
+       },
+       {
+        "id": "c_qpcjsnp",
+        "title": "post-meta",
+        "text": "",
+        "dyn": {
+         "fields": [
+          "date",
+          "author",
+          "comments"
+         ],
+         "sep": "·"
+        }
+       }
+      ],
+      "style": {
+       "palette": "light",
+       "align": "left",
+       "padding": 72,
+       "titleSize": 36,
+       "hideOn": [],
+       "bg": "#FFFFFF",
+       "titleColor": "#26283B"
+      },
+      "box": {
+       "contentWidth": "boxed",
+       "width": 760,
+       "widthUnit": "px",
+       "minHeight": 0,
+       "minHeightUnit": "px",
+       "direction": "row",
+       "justify": "start",
+       "align": "stretch",
+       "wrap": true,
+       "stackMobile": true,
+       "gapX": 16,
+       "gapY": 12,
+       "gridCols": 1,
+       "gridRows": 2,
+       "margin": {
+        "t": 0,
+        "r": 0,
+        "b": 0,
+        "l": 0
+       },
+       "padding": {
+        "t": 64,
+        "r": 40,
+        "b": 32,
+        "l": 40
+       },
+       "borderStyle": "none",
+       "borderWidth": 1,
+       "borderColor": "#d0d4db",
+       "radius": 0,
+       "shadow": "none",
+       "zIndex": 0
+      }
+     },
+     {
+      "id": "s_iq3azi5",
+      "kind": "layout",
+      "name": "Content",
+      "hidden": false,
+      "content": {
+       "type": "grid",
+       "structure": "g3r"
+      },
+      "items": [
+       {
+        "id": "c_5cvf6mr",
+        "title": "post-image",
+        "text": "",
+        "dyn": {
+         "size": "large",
+         "ratio": 1.78,
+         "link": false
+        }
+       },
+       {
+        "id": "c_akd5t67",
+        "title": "post-content",
+        "text": "",
+        "dyn": {}
+       },
+       {
+        "id": "c_2scsxle",
+        "title": "post-terms",
+        "text": "",
+        "dyn": {
+         "tax": "category",
+         "sep": ", ",
+         "prefix": "Filed under"
+        }
+       },
+       {
+        "id": "c_fhiv8dr",
+        "title": "author-box",
+        "text": "",
+        "dyn": {}
+       },
+       {
+        "id": "c_mi6n0nm",
+        "title": "post-nav",
+        "text": "",
+        "dyn": {}
+       },
+       {
+        "id": "c_ez7xssf",
+        "title": "post-comments",
+        "text": "",
+        "dyn": {}
+       }
+      ],
+      "style": {
+       "palette": "light",
+       "align": "left",
+       "padding": 72,
+       "titleSize": 36,
+       "hideOn": [],
+       "bg": "#FFFFFF",
+       "titleColor": "#26283B"
+      },
+      "box": {
+       "contentWidth": "boxed",
+       "width": 760,
+       "widthUnit": "px",
+       "minHeight": 0,
+       "minHeightUnit": "px",
+       "direction": "row",
+       "justify": "start",
+       "align": "stretch",
+       "wrap": true,
+       "stackMobile": true,
+       "gapX": 16,
+       "gapY": 32,
+       "gridCols": 1,
+       "gridRows": 6,
+       "margin": {
+        "t": 0,
+        "r": 0,
+        "b": 0,
+        "l": 0
+       },
+       "padding": {
+        "t": 0,
+        "r": 40,
+        "b": 64,
+        "l": 40
+       },
+       "borderStyle": "none",
+       "borderWidth": 1,
+       "borderColor": "#d0d4db",
+       "radius": 0,
+       "shadow": "none",
+       "zIndex": 0
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "single-page",
+   "type": "single-page",
+   "title": "Single page",
+   "conditions": [
+    "include/singular/page"
+   ],
+   "priority": 0,
+   "doc": {
+    "site": {
+     "brand": "#EE5A3C",
+     "fontPair": "plain",
+     "corners": "round",
+     "headingFont": "Outfit",
+     "headingWeight": 700,
+     "bodyFont": "Figtree",
+     "bodyWeight": 400
+    },
+    "sections": [
+     {
+      "id": "s_j6ps35u",
+      "kind": "layout",
+      "name": "Post header",
+      "hidden": false,
+      "content": {
+       "type": "grid",
+       "structure": "g3r"
+      },
+      "items": [
+       {
+        "id": "c_6bxh8e8",
+        "title": "post-title",
+        "text": "",
+        "dyn": {
+         "tag": "h1",
+         "link": false
+        }
+       }
+      ],
+      "style": {
+       "palette": "light",
+       "align": "left",
+       "padding": 72,
+       "titleSize": 36,
+       "hideOn": [],
+       "bg": "#FFFFFF",
+       "titleColor": "#26283B"
+      },
+      "box": {
+       "contentWidth": "boxed",
+       "width": 760,
+       "widthUnit": "px",
+       "minHeight": 0,
+       "minHeightUnit": "px",
+       "direction": "row",
+       "justify": "start",
+       "align": "stretch",
+       "wrap": true,
+       "stackMobile": true,
+       "gapX": 16,
+       "gapY": 12,
+       "gridCols": 1,
+       "gridRows": 1,
+       "margin": {
+        "t": 0,
+        "r": 0,
+        "b": 0,
+        "l": 0
+       },
+       "padding": {
+        "t": 64,
+        "r": 40,
+        "b": 32,
+        "l": 40
+       },
+       "borderStyle": "none",
+       "borderWidth": 1,
+       "borderColor": "#d0d4db",
+       "radius": 0,
+       "shadow": "none",
+       "zIndex": 0
+      }
+     },
+     {
+      "id": "s_hmlm5l6",
+      "kind": "layout",
+      "name": "Content",
+      "hidden": false,
+      "content": {
+       "type": "grid",
+       "structure": "g3r"
+      },
+      "items": [
+       {
+        "id": "c_08l5426",
+        "title": "post-image",
+        "text": "",
+        "dyn": {
+         "size": "large",
+         "ratio": 1.78,
+         "link": false
+        }
+       },
+       {
+        "id": "c_7pnt00n",
+        "title": "post-content",
+        "text": "",
+        "dyn": {}
+       },
+       {
+        "id": "c_2czjrp2",
+        "title": "post-comments",
+        "text": "",
+        "dyn": {}
+       }
+      ],
+      "style": {
+       "palette": "light",
+       "align": "left",
+       "padding": 72,
+       "titleSize": 36,
+       "hideOn": [],
+       "bg": "#FFFFFF",
+       "titleColor": "#26283B"
+      },
+      "box": {
+       "contentWidth": "boxed",
+       "width": 760,
+       "widthUnit": "px",
+       "minHeight": 0,
+       "minHeightUnit": "px",
+       "direction": "row",
+       "justify": "start",
+       "align": "stretch",
+       "wrap": true,
+       "stackMobile": true,
+       "gapX": 16,
+       "gapY": 32,
+       "gridCols": 1,
+       "gridRows": 3,
+       "margin": {
+        "t": 0,
+        "r": 0,
+        "b": 0,
+        "l": 0
+       },
+       "padding": {
+        "t": 0,
+        "r": 40,
+        "b": 64,
+        "l": 40
+       },
+       "borderStyle": "none",
+       "borderWidth": 1,
+       "borderColor": "#d0d4db",
+       "radius": 0,
+       "shadow": "none",
+       "zIndex": 0
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "archive",
+   "type": "archive",
+   "title": "Archive",
+   "conditions": [
+    "include/archive"
+   ],
+   "priority": 0,
+   "doc": {
+    "site": {
+     "brand": "#EE5A3C",
+     "fontPair": "plain",
+     "corners": "round",
+     "headingFont": "Outfit",
+     "headingWeight": 700,
+     "bodyFont": "Figtree",
+     "bodyWeight": 400
+    },
+    "sections": [
+     {
+      "id": "s_ewe2iq7",
+      "kind": "layout",
+      "name": "Content",
+      "hidden": false,
+      "content": {
+       "type": "grid",
+       "structure": "g3r"
+      },
+      "items": [
+       {
+        "id": "c_620letc",
+        "title": "archive-title",
+        "text": "",
+        "dyn": {
+         "tag": "h1"
+        }
+       },
+       {
+        "id": "c_b725q8y",
+        "title": "archive-desc",
+        "text": "",
+        "dyn": {}
+       }
+      ],
+      "style": {
+       "palette": "light",
+       "align": "left",
+       "padding": 72,
+       "titleSize": 36,
+       "hideOn": [],
+       "bg": "#FFFFFF",
+       "titleColor": "#26283B"
+      },
+      "box": {
+       "contentWidth": "boxed",
+       "width": 1160,
+       "widthUnit": "px",
+       "minHeight": 0,
+       "minHeightUnit": "px",
+       "direction": "row",
+       "justify": "start",
+       "align": "stretch",
+       "wrap": true,
+       "stackMobile": true,
+       "gapX": 16,
+       "gapY": 12,
+       "gridCols": 1,
+       "gridRows": 2,
+       "margin": {
+        "t": 0,
+        "r": 0,
+        "b": 0,
+        "l": 0
+       },
+       "padding": {
+        "t": 64,
+        "r": 40,
+        "b": 24,
+        "l": 40
+       },
+       "borderStyle": "none",
+       "borderWidth": 1,
+       "borderColor": "#d0d4db",
+       "radius": 0,
+       "shadow": "none",
+       "zIndex": 0
+      }
+     },
+     {
+      "id": "s_bhiku3o",
+      "kind": "loop",
+      "name": "Post loop",
+      "hidden": false,
+      "content": {
+       "source": "main",
+       "postType": "post",
+       "perPage": "6",
+       "orderBy": "date",
+       "order": "desc",
+       "terms": "",
+       "author": "",
+       "exclude": "",
+       "offset": "0",
+       "pagination": "numbers",
+       "empty": "No posts yet."
+      },
+      "items": [
+       {
+        "id": "c_7a6a9nh",
+        "title": "layout",
+        "text": "",
+        "sub": {
+         "id": "s_dsfj2me",
+         "kind": "layout",
+         "name": "Post card",
+         "hidden": false,
+         "content": {
+          "type": "grid",
+          "structure": "g3r"
+         },
+         "items": [
+          {
+           "id": "c_yo21tmc",
+           "title": "post-image",
+           "text": "",
+           "dyn": {
+            "size": "medium",
+            "ratio": 1.5,
+            "link": true
+           }
+          },
+          {
+           "id": "c_7v2mmcm",
+           "title": "post-meta",
+           "text": "",
+           "dyn": {
+            "fields": [
+             "date"
+            ],
+            "sep": "·"
+           }
+          },
+          {
+           "id": "c_7oawh4f",
+           "title": "post-title",
+           "text": "",
+           "dyn": {
+            "tag": "h3",
+            "link": true
+           }
+          },
+          {
+           "id": "c_mdemylh",
+           "title": "post-excerpt",
+           "text": "",
+           "dyn": {
+            "words": 20
+           }
+          }
+         ],
+         "style": {
+          "palette": "light",
+          "align": "left",
+          "padding": 72,
+          "titleSize": 22,
+          "hideOn": []
+         },
+         "box": {
+          "contentWidth": "full",
+          "width": 100,
+          "widthUnit": "%",
+          "minHeight": 0,
+          "minHeightUnit": "px",
+          "direction": "row",
+          "justify": "start",
+          "align": "stretch",
+          "wrap": true,
+          "stackMobile": true,
+          "gapX": 12,
+          "gapY": 12,
+          "gridCols": 1,
+          "gridRows": 4,
+          "margin": {
+           "t": 0,
+           "r": 0,
+           "b": 0,
+           "l": 0
+          },
+          "padding": {
+           "t": 0,
+           "r": 0,
+           "b": 0,
+           "l": 0
+          },
+          "borderStyle": "none",
+          "borderWidth": 1,
+          "borderColor": "#d0d4db",
+          "radius": 0,
+          "shadow": "none",
+          "zIndex": 0
+         }
+        }
+       }
+      ],
+      "style": {
+       "palette": "light",
+       "align": "left",
+       "padding": 72,
+       "titleSize": 22,
+       "hideOn": [],
+       "bg": "#FFFFFF",
+       "titleColor": "#26283B"
+      },
+      "box": {
+       "contentWidth": "full",
+       "width": 100,
+       "widthUnit": "%",
+       "minHeight": 0,
+       "minHeightUnit": "px",
+       "direction": "row",
+       "justify": "start",
+       "align": "stretch",
+       "wrap": true,
+       "stackMobile": true,
+       "gapX": 32,
+       "gapY": 32,
+       "gridCols": 2,
+       "gridRows": 1,
+       "margin": {
+        "t": 0,
+        "r": 0,
+        "b": 0,
+        "l": 0
+       },
+       "padding": {
+        "t": 16,
+        "r": 0,
+        "b": 96,
+        "l": 0
+       },
+       "borderStyle": "none",
+       "borderWidth": 1,
+       "borderColor": "#d0d4db",
+       "radius": 0,
+       "shadow": "none",
+       "zIndex": 0
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "search-results",
+   "type": "search-results",
+   "title": "Search results",
+   "conditions": [
+    "include/archive/search"
+   ],
+   "priority": 0,
+   "doc": {
+    "site": {
+     "brand": "#EE5A3C",
+     "fontPair": "plain",
+     "corners": "round",
+     "headingFont": "Outfit",
+     "headingWeight": 700,
+     "bodyFont": "Figtree",
+     "bodyWeight": 400
+    },
+    "sections": [
+     {
+      "id": "s_to1bj4k",
+      "kind": "layout",
+      "name": "Content",
+      "hidden": false,
+      "content": {
+       "type": "grid",
+       "structure": "g3r"
+      },
+      "items": [
+       {
+        "id": "c_ongx1ti",
+        "title": "search-query",
+        "text": "",
+        "dyn": {
+         "tag": "h1",
+         "prefix": "Search results for:"
+        }
+       },
+       {
+        "id": "c_03kn277",
+        "title": "search-form",
+        "text": "",
+        "dyn": {
+         "placeholder": "Search…",
+         "button": "Search"
+        }
+       }
+      ],
+      "style": {
+       "palette": "light",
+       "align": "left",
+       "padding": 72,
+       "titleSize": 36,
+       "hideOn": [],
+       "bg": "#FFFFFF",
+       "titleColor": "#26283B"
+      },
+      "box": {
+       "contentWidth": "boxed",
+       "width": 1160,
+       "widthUnit": "px",
+       "minHeight": 0,
+       "minHeightUnit": "px",
+       "direction": "row",
+       "justify": "start",
+       "align": "stretch",
+       "wrap": true,
+       "stackMobile": true,
+       "gapX": 16,
+       "gapY": 16,
+       "gridCols": 1,
+       "gridRows": 2,
+       "margin": {
+        "t": 0,
+        "r": 0,
+        "b": 0,
+        "l": 0
+       },
+       "padding": {
+        "t": 64,
+        "r": 40,
+        "b": 24,
+        "l": 40
+       },
+       "borderStyle": "none",
+       "borderWidth": 1,
+       "borderColor": "#d0d4db",
+       "radius": 0,
+       "shadow": "none",
+       "zIndex": 0
+      }
+     },
+     {
+      "id": "s_xo52al4",
+      "kind": "loop",
+      "name": "Post loop",
+      "hidden": false,
+      "content": {
+       "source": "main",
+       "postType": "post",
+       "perPage": "6",
+       "orderBy": "date",
+       "order": "desc",
+       "terms": "",
+       "author": "",
+       "exclude": "",
+       "offset": "0",
+       "pagination": "numbers",
+       "empty": "Nothing matched your search. Try different words."
+      },
+      "items": [
+       {
+        "id": "c_73n8emf",
+        "title": "layout",
+        "text": "",
+        "sub": {
+         "id": "s_3gtng7q",
+         "kind": "layout",
+         "name": "Post card",
+         "hidden": false,
+         "content": {
+          "type": "grid",
+          "structure": "g3r"
+         },
+         "items": [
+          {
+           "id": "c_5vinr35",
+           "title": "post-image",
+           "text": "",
+           "dyn": {
+            "size": "medium",
+            "ratio": 1.5,
+            "link": true
+           }
+          },
+          {
+           "id": "c_lgffwat",
+           "title": "post-meta",
+           "text": "",
+           "dyn": {
+            "fields": [
+             "date"
+            ],
+            "sep": "·"
+           }
+          },
+          {
+           "id": "c_ha31qfr",
+           "title": "post-title",
+           "text": "",
+           "dyn": {
+            "tag": "h3",
+            "link": true
+           }
+          },
+          {
+           "id": "c_7yg2g61",
+           "title": "post-excerpt",
+           "text": "",
+           "dyn": {
+            "words": 20
+           }
+          }
+         ],
+         "style": {
+          "palette": "light",
+          "align": "left",
+          "padding": 72,
+          "titleSize": 22,
+          "hideOn": []
+         },
+         "box": {
+          "contentWidth": "full",
+          "width": 100,
+          "widthUnit": "%",
+          "minHeight": 0,
+          "minHeightUnit": "px",
+          "direction": "row",
+          "justify": "start",
+          "align": "stretch",
+          "wrap": true,
+          "stackMobile": true,
+          "gapX": 12,
+          "gapY": 12,
+          "gridCols": 1,
+          "gridRows": 4,
+          "margin": {
+           "t": 0,
+           "r": 0,
+           "b": 0,
+           "l": 0
+          },
+          "padding": {
+           "t": 0,
+           "r": 0,
+           "b": 0,
+           "l": 0
+          },
+          "borderStyle": "none",
+          "borderWidth": 1,
+          "borderColor": "#d0d4db",
+          "radius": 0,
+          "shadow": "none",
+          "zIndex": 0
+         }
+        }
+       }
+      ],
+      "style": {
+       "palette": "light",
+       "align": "left",
+       "padding": 72,
+       "titleSize": 22,
+       "hideOn": [],
+       "bg": "#FFFFFF",
+       "titleColor": "#26283B"
+      },
+      "box": {
+       "contentWidth": "full",
+       "width": 100,
+       "widthUnit": "%",
+       "minHeight": 0,
+       "minHeightUnit": "px",
+       "direction": "row",
+       "justify": "start",
+       "align": "stretch",
+       "wrap": true,
+       "stackMobile": true,
+       "gapX": 32,
+       "gapY": 32,
+       "gridCols": 2,
+       "gridRows": 1,
+       "margin": {
+        "t": 0,
+        "r": 0,
+        "b": 0,
+        "l": 0
+       },
+       "padding": {
+        "t": 16,
+        "r": 0,
+        "b": 96,
+        "l": 0
+       },
+       "borderStyle": "none",
+       "borderWidth": 1,
+       "borderColor": "#d0d4db",
+       "radius": 0,
+       "shadow": "none",
+       "zIndex": 0
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "error-404",
+   "type": "error-404",
+   "title": "404 page",
+   "conditions": [
+    "include/404"
+   ],
+   "priority": 0,
+   "doc": {
+    "site": {
+     "brand": "#EE5A3C",
+     "fontPair": "plain",
+     "corners": "round",
+     "headingFont": "Outfit",
+     "headingWeight": 700,
+     "bodyFont": "Figtree",
+     "bodyWeight": 400
+    },
+    "sections": [
+     {
+      "id": "s_295pr9t",
+      "kind": "text",
+      "name": "Text block",
+      "hidden": false,
+      "content": {
+       "title": "This page wandered off",
+       "body": "We could not find what you were looking for. Maybe a toy knows where it went."
+      },
+      "items": [],
+      "style": {
+       "palette": "light",
+       "align": "center",
+       "padding": 88,
+       "titleSize": 44,
+       "hideOn": [],
+       "bg": "#FFFFFF",
+       "titleColor": "#26283B"
+      }
+     },
+     {
+      "id": "s_6m2o3y3",
+      "kind": "cta",
+      "name": "Call to action",
+      "hidden": false,
+      "content": {
+       "title": "Keep exploring",
+       "body": "The shop is only a click away.",
+       "primary": "Go to the shop",
+       "secondary": "Back to the home page",
+       "primaryHref": "/shop/",
+       "secondaryHref": "/"
+      },
+      "items": [],
+      "style": {
+       "palette": "brand",
+       "align": "center",
+       "padding": 120,
+       "titleSize": 64,
+       "hideOn": [],
+       "bg": "#26283B",
+       "titleColor": "#26283B"
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "pages": [
+  {
+   "key": "about",
+   "slug": "about",
+   "title": "Our promise",
+   "doc": {
+    "site": {
+     "brand": "#EE5A3C",
+     "fontPair": "plain",
+     "corners": "round",
+     "headingFont": "Outfit",
+     "headingWeight": 700,
+     "bodyFont": "Figtree",
+     "bodyWeight": 400
+    },
+    "sections": [
+     {
+      "id": "s_9m2catf",
+      "kind": "text",
+      "name": "Text block",
+      "hidden": false,
+      "content": {
+       "title": "Our promise",
+       "body": "Every toy in the shop is tested by real children and checked by real parents before we sell it."
+      },
+      "items": [],
+      "style": {
+       "palette": "light",
+       "align": "left",
+       "padding": 88,
+       "titleSize": 44,
+       "hideOn": [],
+       "bg": "#FFF8EE",
+       "titleColor": "#26283B"
+      }
+     },
+     {
+      "id": "s_9cgxpmx",
+      "kind": "features",
+      "name": "Features",
+      "hidden": false,
+      "content": {
+       "eyebrow": "",
+       "title": "",
+       "body": ""
+      },
+      "items": [
+       {
+        "id": "i_3i4m2w6",
+        "title": "Tested by kids",
+        "text": "A toy that is not played with does not make the shelf.",
+        "icon": "shield"
+       },
+       {
+        "id": "i_i1imlps",
+        "title": "Checked by parents",
+        "text": "We read the labels so you do not have to.",
+        "icon": "box"
+       },
+       {
+        "id": "i_p38c0gi",
+        "title": "Packed with care",
+        "text": "Plastic-free packaging, always.",
+        "icon": "puzzle"
+       }
+      ],
+      "style": {
+       "palette": "light",
+       "align": "left",
+       "padding": 112,
+       "titleSize": 56,
+       "hideOn": [],
+       "bg": "#FFFFFF",
+       "titleColor": "#26283B"
+      }
+     },
+     {
+      "id": "s_dryog8s",
+      "kind": "media",
+      "name": "Image and text",
+      "hidden": false,
+      "content": {
+       "eyebrow": "",
+       "title": "Toys we would give our own kids.",
+       "body": "We are a small team of parents and teachers. If we would not put it in our own playroom, it does not go in the shop.",
+       "primary": "",
+       "image": "{{media:about}}",
+       "imageSide": "right"
+      },
+      "items": [],
+      "style": {
+       "palette": "light",
+       "align": "left",
+       "padding": 112,
+       "titleSize": 48,
+       "hideOn": [],
+       "bg": "#FFF8EE",
+       "titleColor": "#26283B"
+      }
+     },
+     {
+      "id": "s_xailgdc",
+      "kind": "cta",
+      "name": "Call to action",
+      "hidden": false,
+      "content": {
+       "title": "Birthday coming up?",
+       "body": "Our birthday bundle comes wrapped, with a card, ready to give.",
+       "primary": "See the bundle",
+       "secondary": "Browse everything",
+       "primaryHref": "/shop/",
+       "secondaryHref": "/shop/"
+      },
+      "items": [],
+      "style": {
+       "palette": "brand",
+       "align": "center",
+       "padding": 120,
+       "titleSize": 64,
+       "hideOn": [],
+       "bg": "#26283B",
+       "titleColor": "#26283B"
+      }
+     }
+    ]
+   },
+   "page": {
+    "layout": "site"
+   }
+  },
+  {
+   "key": "contact",
+   "slug": "contact",
+   "title": "Say hello",
+   "doc": {
+    "site": {
+     "brand": "#EE5A3C",
+     "fontPair": "plain",
+     "corners": "round",
+     "headingFont": "Outfit",
+     "headingWeight": 700,
+     "bodyFont": "Figtree",
+     "bodyWeight": 400
+    },
+    "sections": [
+     {
+      "id": "s_e0onofp",
+      "kind": "form",
+      "name": "Contact form",
+      "hidden": false,
+      "content": {
+       "eyebrow": "Contact",
+       "title": "Say hello",
+       "body": "Questions about an order or a gift idea? Write to us and we answer within one working day.",
+       "primary": "Send message"
+      },
+      "items": [],
+      "style": {
+       "palette": "light",
+       "align": "left",
+       "padding": 104,
+       "titleSize": 52,
+       "hideOn": [],
+       "bg": "#FFF8EE",
+       "titleColor": "#26283B"
+      }
+     }
+    ]
+   },
+   "page": {
+    "layout": "site"
+   }
+  }
+ ]
+}

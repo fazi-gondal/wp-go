@@ -1,0 +1,10 @@
+{
+  "slug": "probe",
+  "name": "Probe",
+  "version": "0.0.1",
+  "permissions": ["options:read", "options:write", "storage", "content:filter", "rest:routes", "posts:read", "posts:write", "users:read", "cron", "admin:settings", "content:html"],
+  "hooks": ["probe_update_option", "probe_storage", "probe_loop", "probe_panic", "probe_exit", "probe_echo",
+            "probe_posts", "probe_user", "probe_cron", "cron_probe", "probe_settings", "probe_transient",
+            "the_excerpt", "probe_slow", "probe_conditional"],
+  "shortcodes": ["probe"]
+}

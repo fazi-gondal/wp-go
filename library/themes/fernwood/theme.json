@@ -1,0 +1,122 @@
+{
+  "slug": "fernwood",
+  "name": "Fernwood",
+  "version": "1.1.0",
+  "description": "A leafy plant shop: a split header with the language switcher and the cart, an editorial hero, category tiles, featured and new plants, and calm store pages in forest green and terracotta. Fraunces and Albert Sans, self-hosted. Ships a complete store demo: houseplants in three sizes, planters, care tools and a gift box.",
+  "author": "Pursae",
+  "author_url": "https://github.com/pursae",
+  "theme_url": "https://github.com/pursae/pursae-dev/tree/main/library/themes/fernwood",
+  "tags": [
+    "E-Commerce",
+    "Home & Garden",
+    "Custom Colors",
+    "Custom Menu",
+    "Translation Ready",
+    "Full Width Template"
+  ],
+  "requires_core": "0.1.0",
+  "screenshot": "assets/screenshot.png",
+  "category": "home",
+  "style": "Botanical plant shop, forest green and terracotta",
+  "demo": "demo/demo.json",
+  "web_builder": "web-builder/parts.json",
+  "menu_locations": [
+    {
+      "id": "primary",
+      "name": "Primary Menu"
+    },
+    {
+      "id": "footer",
+      "name": "Footer Menu"
+    }
+  ],
+  "styles": [
+    {
+      "handle": "fernwood-style",
+      "src": "assets/style.css",
+      "deps": [],
+      "media": "all"
+    }
+  ],
+  "preload_fonts": [
+    "assets/fonts/fraunces.woff2"
+  ],
+  "palette": [
+    {
+      "name": "Forest",
+      "slug": "primary",
+      "color": "#1F3D2B"
+    },
+    {
+      "name": "Moss",
+      "slug": "secondary",
+      "color": "#5B7F4A"
+    },
+    {
+      "name": "Bark",
+      "slug": "text",
+      "color": "#3C4A40"
+    },
+    {
+      "name": "Terracotta",
+      "slug": "accent",
+      "color": "#C2613F"
+    },
+    {
+      "name": "Paper",
+      "slug": "paper",
+      "color": "#FFFDF8"
+    },
+    {
+      "name": "Cream",
+      "slug": "cream",
+      "color": "#F6F1E7"
+    },
+    {
+      "name": "Sand",
+      "slug": "sand",
+      "color": "#ECE4D4"
+    },
+    {
+      "name": "Line",
+      "slug": "line",
+      "color": "#DDD3C0"
+    },
+    {
+      "name": "Muted",
+      "slug": "muted",
+      "color": "#7A857C"
+    },
+    {
+      "name": "Deep forest",
+      "slug": "deep",
+      "color": "#132A1D"
+    },
+    {
+      "name": "Mint",
+      "slug": "mint",
+      "color": "#DCE8D5"
+    },
+    {
+      "name": "Pale on dark",
+      "slug": "pale",
+      "color": "#C9D6C8"
+    }
+  ],
+  "supports": {
+    "post-thumbnails": true,
+    "title-tag": true,
+    "align-wide": true,
+    "responsive-embeds": true,
+    "woocommerce": true,
+    "html5": [
+      "search-form",
+      "comment-form",
+      "comment-list",
+      "gallery",
+      "caption",
+      "script",
+      "style"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+		</main><!-- #main -->
+	</div><!-- #content -->
+
+	<footer id="colophon" class="site-footer">
+		<div class="de-wrap">
+			<div class="de-footer-top">
+				<span class="de-footer-icon">{{template "icon-book"}}</span>
+				<p class="de-footer-title"><a href="{{.HomeURL}}" rel="home">{{.SiteName}}</a></p>
+				{{with .Description}}<p class="de-footer-tagline">{{.}}</p>{{end}}
+			</div>
+			{{if is_active_sidebar . "footer-1"}}<aside class="footer-widgets" aria-label="Footer">
+				{{dynamic_sidebar . "footer-1"}}
+			</aside>{{end}}
+			<div class="site-footer__bar">
+				{{if has_nav_menu . "footer"}}<nav class="footer-navigation" aria-label="Footer menu">{{nav_menu . "footer"}}</nav>{{end}}
+				<div class="site-info">
+					{{.PrivacyLink}}
+					<span class="site-info__text">{{with theme_mod . "footer_text"}}{{.}}{{else}}&copy; {{$.SiteName}}. Set in Playfair Display &amp; Crimson Pro.{{end}}</span>
+					<span class="site-info__credit">Powered by <a href="https://github.com/pursae">Pursae</a> &amp; Pursae Commerce</span>
+				</div>
+			</div>
+		</div>
+	</footer><!-- #colophon -->
+</div><!-- #page -->
+
+{{.Footer}}{{.AdminBar}}
+</body>
+</html>

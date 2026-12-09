@@ -1,0 +1,5 @@
+<form role="search" method="get" class="search-form" action="{{.SearchAction}}">{{.SearchHidden}}
+	<label for="search-field-{{.Template}}" class="screen-reader-text">Search for:</label>
+	<input type="search" id="search-field-{{.Template}}" class="search-field" placeholder="Search pet-care advice&hellip;" value="{{.SearchQuery}}" name="s" />
+	<button type="submit" class="search-submit">Search</button>
+</form>

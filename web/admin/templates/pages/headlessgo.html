@@ -1,0 +1,435 @@
+{{define "admin/headlessgo"}}{{template "admin-header" .}}{{with .Data}}
+<div class="wrap hg-wrap">
+<h1 class="wp-heading-inline"><span class="dashicons dashicons-rest-api hg-h1-icon" aria-hidden="true"></span>Pursae Headless &rsaquo; {{if .Type}}<span translate="no">{{.Type.DisplayName}}</span>{{else}}{{.Title}}{{end}}</h1>
+{{if and (eq .Page "entries") .Type}}<a href="/wp-admin/headlessgo?page=entry&amp;type={{.Type.UID}}{{if .Locale}}&amp;locale={{.Locale}}{{end}}" class="page-title-action">Create new entry</a>{{end}}
+{{if eq .Page "tokens"}}<a href="/wp-admin/headlessgo?page=tokens&amp;new=1" class="page-title-action">Create new API token</a>{{end}}
+{{if eq .Page "webhooks"}}<a href="/wp-admin/headlessgo?page=webhooks&amp;new=1" class="page-title-action">Create new webhook</a>{{end}}
+<hr class="wp-header-end">
+{{template "notices" $}}
+
+{{/* ============================== Content Manager ============================== */}}
+{{if or (eq .Page "") (eq .Page "entries") (eq .Page "entry") (eq .Page "history")}}
+<div class="hg-cm">
+<nav class="hg-side" aria-label="Content types">
+	<h2>Collection types</h2>
+	<ul>{{range .Types}}{{if .IsCollection}}<li><a href="/wp-admin/headlessgo?page=entries&amp;type={{.UID}}"{{if and $.Data.Type (eq $.Data.Type.UID .UID)}} class="current" aria-current="page"{{end}} translate="no">{{.DisplayName}}</a></li>{{end}}{{end}}</ul>
+	<h2>Single types</h2>
+	<ul>{{range .Types}}{{if .IsSingle}}<li><a href="/wp-admin/headlessgo?page=entry&amp;type={{.UID}}"{{if and $.Data.Type (eq $.Data.Type.UID .UID)}} class="current" aria-current="page"{{end}} translate="no">{{.DisplayName}}</a></li>{{end}}{{end}}</ul>
+	{{if .CanAdmin}}<p class="hg-side-foot"><a href="/wp-admin/headlessgo?page=builder"><span class="dashicons dashicons-layout" aria-hidden="true"></span>Content-Type Builder</a></p>{{end}}
+</nav>
+<div class="hg-main">
+
+{{if eq .Page ""}}
+{{if not .Types}}
+<div class="hg-empty">
+	<span class="dashicons dashicons-database-add" aria-hidden="true"></span>
+	<h2>No content types yet</h2>
+	<p>Create your first collection type (articles, products…) or single type (homepage, global settings) in the Content-Type Builder. Their entries are served by the REST API at <code>{{.APIBase}}</code>.</p>
+	{{if .CanAdmin}}<p><a class="button button-primary" href="/wp-admin/headlessgo?page=builder&amp;new=collectionType">Create a collection type</a> <a class="button" href="/wp-admin/headlessgo?page=builder&amp;new=singleType">Create a single type</a></p>{{end}}
+</div>
+{{else}}
+<div class="hg-cards">
+{{range .Types}}<a class="hg-card" href="/wp-admin/headlessgo?page={{if .IsSingle}}entry{{else}}entries{{end}}&amp;type={{.UID}}">
+	<span class="hg-kind">{{if .IsSingle}}Single type{{else}}Collection type{{end}}{{if .Localized}} &middot; i18n{{end}}</span>
+	<strong translate="no">{{.DisplayName}}</strong>
+	<span class="hg-count">{{index $.Data.Counts .UID}} {{if .IsSingle}}entry{{else}}entries{{end}}</span>
+	<code translate="no">{{$.Data.Route .}}</code>
+</a>{{end}}
+</div>
+{{end}}
+{{end}}
+
+{{if eq .Page "entries"}}
+<form method="get" action="/wp-admin/headlessgo" class="hg-filters">
+	<input type="hidden" name="page" value="entries"><input type="hidden" name="type" value="{{.Type.UID}}">
+	<ul class="subsubsub">
+		<li><a href="/wp-admin/headlessgo?page=entries&amp;type={{.Type.UID}}{{if .Locale}}&amp;locale={{.Locale}}{{end}}"{{if eq .Status ""}} class="current"{{end}}>All</a>{{if .Type.DraftAndPublish}} |{{end}}</li>
+		{{if .Type.DraftAndPublish}}
+		<li><a href="/wp-admin/headlessgo?page=entries&amp;type={{.Type.UID}}&amp;status=draft{{if .Locale}}&amp;locale={{.Locale}}{{end}}"{{if eq .Status "draft"}} class="current"{{end}}>Draft</a> |</li>
+		<li><a href="/wp-admin/headlessgo?page=entries&amp;type={{.Type.UID}}&amp;status=published{{if .Locale}}&amp;locale={{.Locale}}{{end}}"{{if eq .Status "published"}} class="current"{{end}}>Published</a> |</li>
+		<li><a href="/wp-admin/headlessgo?page=entries&amp;type={{.Type.UID}}&amp;status=modified{{if .Locale}}&amp;locale={{.Locale}}{{end}}"{{if eq .Status "modified"}} class="current"{{end}}>Modified</a></li>
+		{{end}}
+	</ul>
+	<p class="search-box">
+		{{if .Type.Localized}}<label class="screen-reader-text" for="hg-locale">Locale</label><select id="hg-locale" name="locale" data-autosubmit>{{range .Locales}}<option value="{{.Code}}"{{if eq .Code $.Data.Locale}} selected{{end}}>{{.Name}} ({{.Code}})</option>{{end}}</select>{{end}}
+		{{if .Status}}<input type="hidden" name="status" value="{{.Status}}">{{end}}
+		<label class="screen-reader-text" for="hg-search">Search entries</label>
+		<input type="search" id="hg-search" name="s" value="{{.Search}}">
+		<input type="submit" class="button" value="Search entries">
+	</p>
+</form>
+<form method="post" action="/wp-admin/headlessgo" id="hg-bulk-form">
+<input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="entries"><input type="hidden" name="do" value="bulk_entries">
+<input type="hidden" name="type" value="{{.Type.UID}}"><input type="hidden" name="locale" value="{{.Locale}}"><input type="hidden" name="status" value="{{.Status}}">
+<div class="tablenav top"><div class="alignleft actions bulkactions">
+	<label for="hg-bulk-action" class="screen-reader-text">Select bulk action</label>
+	<select name="bulk_action" id="hg-bulk-action"><option value="">Bulk actions</option>{{if .Type.DraftAndPublish}}<option value="publish">Publish</option><option value="unpublish">Unpublish</option>{{end}}<option value="delete">Delete</option></select>
+	{{if .Type.Localized}}<label class="hg-check-inline"><input type="checkbox" name="all_locales" value="1"> in every locale</label>{{end}}
+	<input type="submit" class="button action" value="Apply">
+</div></div>
+<table class="wp-list-table widefat fixed striped table-view-list hg-table">
+<thead><tr>
+	<td class="manage-column column-cb check-column"><label class="screen-reader-text" for="hg-check-all">Select all</label><input type="checkbox" id="hg-check-all"></td>
+	<th scope="col" class="manage-column column-primary sortable"><a href="{{.SortLink .Type.TitleField}}">{{if .Type.TitleField}}<span translate="no">{{.Type.TitleField}}</span>{{else}}Entry{{end}}</a></th>
+	{{range .Columns}}<th scope="col" class="manage-column"><a href="{{$.Data.SortLink .Name}}" translate="no">{{.Name}}</a></th>{{end}}
+	{{if .Type.DraftAndPublish}}<th scope="col" class="manage-column hg-col-status">Status</th>{{end}}
+	<th scope="col" class="manage-column hg-col-date"><a href="{{.SortLink "updatedAt"}}">Updated</a></th>
+</tr></thead>
+<tbody>
+{{range .Rows}}<tr>
+	<th scope="row" class="check-column"><label class="screen-reader-text" for="hg-cb-{{.E.DocumentID}}">Select entry</label><input type="checkbox" id="hg-cb-{{.E.DocumentID}}" name="docs[]" value="{{.E.DocumentID}}"></th>
+	<td class="column-primary has-row-actions"><strong><a class="row-title" href="{{.Edit}}" translate="no">{{.Title}}</a></strong>
+		<div class="row-actions"><span class="edit"><a href="{{.Edit}}">Edit</a></span> | <span class="hg-docid">ID <code translate="no">{{.E.DocumentID}}</code></span></div></td>
+	{{range .Cells}}<td translate="no">{{.}}</td>{{end}}
+	{{if $.Data.Type.DraftAndPublish}}<td><span class="hg-status hg-status-{{.Status}}">{{if eq .Status "draft"}}Draft{{else if eq .Status "modified"}}Modified{{else}}Published{{end}}</span>{{if .Schedule}}<br><span class="hg-scheduled">{{.Schedule}}</span>{{end}}</td>{{end}}
+	<td>{{.E.UpdatedAt.Format "2006-01-02 15:04"}}</td>
+</tr>{{else}}<tr class="no-items"><td colspan="7">No entries found.</td></tr>{{end}}
+</tbody>
+</table>
+</form>
+<script {{cspNonce}}>
+(function () {
+	var all = document.getElementById('hg-check-all'), form = document.getElementById('hg-bulk-form');
+	if (all) { all.addEventListener('change', function () { form.querySelectorAll('input[name="docs[]"]').forEach(function (b) { b.checked = all.checked; }); }); }
+	form.addEventListener('submit', function (e) {
+		var a = form.querySelector('[name=bulk_action]').value;
+		if (!a || !form.querySelector('input[name="docs[]"]:checked')) { e.preventDefault(); window.alert('Select entries and a bulk action first.'); return; }
+		if (a === 'delete' && !window.confirm('Delete the selected entries? This cannot be undone.')) { e.preventDefault(); }
+	});
+}());
+</script>
+<div class="tablenav bottom"><div class="tablenav-pages"><span class="displaying-num">{{.Total}} items</span>
+{{if gt .NumPages 1}}<span class="pagination-links">
+	{{if gt .PageNum 1}}<a class="prev-page button" href="{{.PageLink (sub .PageNum 1)}}">&lsaquo;</a>{{end}}
+	<span class="paging-input">{{.PageNum}} of {{.NumPages}}</span>
+	{{if lt .PageNum .NumPages}}<a class="next-page button" href="{{.PageLink (add .PageNum 1)}}">&rsaquo;</a>{{end}}
+</span>{{end}}
+</div></div>
+{{end}}
+
+{{if eq .Page "entry"}}
+<header class="hg-entry-head">
+	{{if .Type.IsCollection}}<a class="hg-back" href="/wp-admin/headlessgo?page=entries&amp;type={{.Type.UID}}{{if .Locale}}&amp;locale={{.Locale}}{{end}}"><span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span>Back to <span translate="no">{{.Type.DisplayName}}</span></a>{{end}}
+	<div class="hg-entry-title-row">
+		{{if .Type.IsSingle}}<h2 class="hg-entry-title" translate="no">{{.Type.DisplayName}}</h2>{{else}}<h2 class="hg-entry-title" id="hg-entry-title" data-field="{{.Type.TitleField}}" data-empty="{{if .Entry}}Untitled{{else}}Create an entry{{end}}"{{if .EntryTitle}} translate="no"{{end}}>{{if .EntryTitle}}{{.EntryTitle}}{{else if .Entry}}Untitled{{else}}Create an entry{{end}}</h2>{{end}}
+		{{if .Type.DraftAndPublish}}{{if .Entry}}<span class="hg-status hg-status-{{.EntryStatus}}">{{if eq .EntryStatus "draft"}}Draft{{else if eq .EntryStatus "modified"}}Modified{{else}}Published{{end}}</span>{{else}}<span class="hg-status hg-status-draft">New</span>{{end}}{{end}}
+	</div>
+	<p class="hg-entry-sub">{{if .Type.IsSingle}}Single type{{else}}Collection type{{end}} &middot; API ID <code translate="no">{{.Type.UID}}</code>{{if .Locale}} &middot; Locale <code translate="no">{{.Locale}}</code>{{end}}</p>
+</header>
+{{if .Lock}}<div class="notice notice-warning hg-lock" id="hg-lock-data" data-by="{{.Lock.Name}}"><p><strong translate="no">{{.Lock.Name}}</strong> is currently editing this entry. You can read it, but saving is switched off so nothing is overwritten.</p>
+<form method="post" action="/wp-admin/headlessgo" class="hg-inline"><input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="entry"><input type="hidden" name="do" value="lock_takeover"><input type="hidden" name="type" value="{{.Type.UID}}"><input type="hidden" name="doc" value="{{.Doc}}"><input type="hidden" name="locale" value="{{.Locale}}"><button class="button button-primary">Take over editing</button></form>
+{{if .Type.IsCollection}}<a class="button" href="/wp-admin/headlessgo?page=entries&amp;type={{.Type.UID}}{{if .Locale}}&amp;locale={{.Locale}}{{end}}">Go back</a>{{end}}</div>{{else if .Entry}}<span id="hg-lock-data" data-beat="{{.LockBeat}}" hidden></span>{{end}}
+{{if .Errors}}<div class="notice notice-error"><p><strong>The entry was not saved:</strong></p><ul class="hg-errlist">{{range .Errors}}<li><code translate="no">{{range $i, $p := .Path}}{{if $i}}.{{end}}{{$p}}{{end}}</code> {{.Message}}</li>{{end}}</ul></div>{{end}}
+<form method="post" action="/wp-admin/headlessgo" id="hg-entry-form" class="hg-entry">
+<input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="entry"><input type="hidden" name="do" value="save_entry">
+<input type="hidden" name="type" value="{{.Type.UID}}"><input type="hidden" name="doc" value="{{.Doc}}"><input type="hidden" name="locale" value="{{.Locale}}">
+{{if .Entry}}<input type="hidden" name="base" value="{{.BaseStamp}}">{{end}}<input type="hidden" name="payload" id="hg-payload" value=""><input type="hidden" name="publish" id="hg-publish" value="">
+<div class="hg-entry-grid">
+	<div class="hg-fields" id="hg-editor"><p class="description">Loading the form…</p><noscript><p>The entry form needs JavaScript.</p></noscript></div>
+	<aside class="hg-entry-side">
+		<div class="postbox"><h2 class="hndle">Entry</h2><div class="inside">
+			{{if and .Entry .Type.ReviewWorkflow}}<p>Review: <span class="hg-status hg-status-{{if .ReviewState}}{{.ReviewState}}{{else}}draft{{end}}">{{if eq .ReviewState "pending"}}Waiting for review{{else if eq .ReviewState "approved"}}Approved{{else if eq .ReviewState "rejected"}}Rejected{{else}}Not submitted{{end}}</span>
+				{{if and .Entry.ReviewNote (or (eq .ReviewState "approved") (eq .ReviewState "rejected"))}}<br><em translate="no">{{.Entry.ReviewNote}}</em>{{end}}</p>
+			{{else if and .Type.ReviewWorkflow (not .Entry)}}<p class="description">This type is reviewed: save the draft, submit it for review, and publish it once it is approved.</p>{{end}}
+			{{if not .Lock}}<p class="hg-actions">
+				{{if .Type.DraftAndPublish}}<button type="submit" class="button" data-hg-publish="0">Save draft</button>
+				<button type="submit" class="button button-primary" data-hg-publish="1">Publish</button>
+				{{else}}<button type="submit" class="button button-primary" data-hg-publish="1">Save</button>{{end}}
+			</p>{{end}}
+			{{if .PreviewURL}}<p><a class="button" href="{{.PreviewURL}}" target="_blank" rel="noopener" id="hg-preview">Open preview</a></p>{{end}}
+			{{if .Entry}}{{if .Entry.ScheduleError}}<div class="notice notice-error inline"><p>{{.Entry.ScheduleError}}</p></div>{{end}}
+			<p class="hg-meta">Document ID <code translate="no">{{.Entry.DocumentID}}</code><br>Created {{.Entry.CreatedAt.Format "2006-01-02 15:04"}}<br>Updated {{.Entry.UpdatedAt.Format "2006-01-02 15:04"}}{{if .Entry.PublishedAt}}<br>Published {{.Entry.PublishedAt.Format "2006-01-02 15:04"}}{{end}}</p>
+			{{end}}
+		</div></div>
+		{{if and .Entry .Type.DraftAndPublish}}<div class="postbox hg-schedule"><h2 class="hndle">Schedule</h2><div class="inside">
+			<p><label for="hg-pub-at">Publish on</label><br><input type="datetime-local" id="hg-pub-at" name="publish_at" form="hg-schedule-form" value="{{.PublishAt}}"></p>
+			<p><label for="hg-unpub-at">Unpublish on</label><br><input type="datetime-local" id="hg-unpub-at" name="unpublish_at" form="hg-schedule-form" value="{{.UnpublishAt}}"></p>
+			<p class="description">Time zone: <span translate="no">{{.TimeZone}}</span>. The draft as it is then is published.</p>
+			<p><button type="submit" class="button" form="hg-schedule-form">Save schedule</button>{{if or .PublishAt .UnpublishAt}} <button type="submit" class="button-link" form="hg-schedule-form" name="clear" value="1">Clear</button>{{end}}</p>
+		</div></div>{{end}}
+		{{if .History}}<div class="postbox hg-history"><h2 class="hndle">History</h2><div class="inside"><ul>
+			{{range .History}}<li><a href="/wp-admin/headlessgo?page=history&amp;type={{$.Data.Type.UID}}&amp;doc={{$.Data.Doc}}{{if $.Data.Locale}}&amp;locale={{$.Data.Locale}}{{end}}&amp;v={{.ID}}">{{.CreatedAt.Format "2006-01-02 15:04"}}</a> &middot; {{.ActionLabel}}{{if .Author}} &middot; <span translate="no">{{.Author}}</span>{{end}}</li>{{end}}
+		</ul><p><a href="/wp-admin/headlessgo?page=history&amp;type={{.Type.UID}}&amp;doc={{.Doc}}{{if .Locale}}&amp;locale={{.Locale}}{{end}}">Compare and restore versions</a></p></div></div>{{end}}
+		{{if .Type.Localized}}<div class="postbox"><h2 class="hndle">Locales</h2><div class="inside"><ul class="hg-locales">
+			{{range .Locales}}<li>{{if eq .Code $.Data.Locale}}<strong>{{.Name}} ({{.Code}})</strong> &middot; editing{{else if index $.Data.Versions .Code}}<a href="/wp-admin/headlessgo?page=entry&amp;type={{$.Data.Type.UID}}&amp;doc={{$.Data.Doc}}&amp;locale={{.Code}}">{{.Name}} ({{.Code}})</a>{{else if $.Data.Doc}}{{.Name}} ({{.Code}}) &middot; <a href="/wp-admin/headlessgo?page=entry&amp;type={{$.Data.Type.UID}}&amp;doc={{$.Data.Doc}}&amp;locale={{.Code}}&amp;copy={{$.Data.Locale}}">create from {{$.Data.Locale}}</a> &middot; <a href="/wp-admin/headlessgo?page=entry&amp;type={{$.Data.Type.UID}}&amp;doc={{$.Data.Doc}}&amp;locale={{.Code}}">empty</a>{{else}}{{.Name}} ({{.Code}}){{end}}</li>{{end}}
+		</ul>{{if not .GolylangOn}}<p class="description">Activate Pursae Multi Language to translate entries into more languages.</p>{{end}}</div></div>{{end}}
+	</aside>
+</div>
+</form>
+{{if .Entry}}<form method="post" action="/wp-admin/headlessgo" id="hg-schedule-form"><input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="entry"><input type="hidden" name="do" value="schedule_entry"><input type="hidden" name="type" value="{{.Type.UID}}"><input type="hidden" name="doc" value="{{.Doc}}"><input type="hidden" name="locale" value="{{.Locale}}"></form>{{end}}
+{{if and .Entry (not .Lock)}}<div class="hg-entry-more">
+	{{if .Type.ReviewWorkflow}}
+	{{if or (eq .ReviewState "") (eq .ReviewState "rejected")}}<form method="post" action="/wp-admin/headlessgo" class="hg-inline"><input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="entry"><input type="hidden" name="type" value="{{.Type.UID}}"><input type="hidden" name="doc" value="{{.Doc}}"><input type="hidden" name="locale" value="{{.Locale}}"><input type="hidden" name="do" value="submit_review"><button class="button">Submit for review</button></form>{{end}}
+	{{if and .CanReview (eq .ReviewState "pending")}}<form method="post" action="/wp-admin/headlessgo" class="hg-inline"><input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="entry"><input type="hidden" name="type" value="{{.Type.UID}}"><input type="hidden" name="doc" value="{{.Doc}}"><input type="hidden" name="locale" value="{{.Locale}}"><input type="text" name="note" placeholder="Note (optional)" class="regular-text"> <button class="button button-primary" name="do" value="approve_review">Approve</button> <button class="button" name="do" value="reject_review">Reject</button></form>{{end}}
+	{{end}}
+	{{if and .Type.DraftAndPublish (ne .EntryStatus "draft")}}<form method="post" action="/wp-admin/headlessgo" class="hg-inline"><input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="entry"><input type="hidden" name="type" value="{{.Type.UID}}"><input type="hidden" name="doc" value="{{.Doc}}"><input type="hidden" name="locale" value="{{.Locale}}"><input type="hidden" name="do" value="unpublish_entry"><button class="button">Unpublish</button></form>{{end}}
+	{{if eq .EntryStatus "modified"}}<form method="post" action="/wp-admin/headlessgo" class="hg-inline" data-confirm="Discard the changes made since the last publication?"><input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="entry"><input type="hidden" name="type" value="{{.Type.UID}}"><input type="hidden" name="doc" value="{{.Doc}}"><input type="hidden" name="locale" value="{{.Locale}}"><input type="hidden" name="do" value="discard_entry"><button class="button">Discard changes</button></form>{{end}}
+	<form method="post" action="/wp-admin/headlessgo" class="hg-inline" data-confirm="Delete this entry? This cannot be undone."><input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="entry"><input type="hidden" name="type" value="{{.Type.UID}}"><input type="hidden" name="doc" value="{{.Doc}}"><input type="hidden" name="locale" value="{{.Locale}}"><input type="hidden" name="do" value="delete_entry">{{if .Type.Localized}}<label><input type="checkbox" name="all_locales" value="1"> all locales</label> {{end}}<button class="button button-link-delete">Delete</button></form>
+</div>{{end}}
+<script type="application/json" id="hg-editor-model">{{.EditorJSON}}</script>
+{{end}}
+
+{{if eq .Page "history"}}
+<p><a href="/wp-admin/headlessgo?page=entry&amp;type={{.Type.UID}}&amp;doc={{.Doc}}{{if .Locale}}&amp;locale={{.Locale}}{{end}}">&larr; Back to the entry</a>{{if .Locale}} &middot; <span translate="no">{{.Locale}}</span>{{end}}</p>
+<div class="hg-history-grid">
+<ul class="hg-history-list">{{range .History}}<li{{if and $.Data.Version (eq $.Data.Version.ID .ID)}} class="current"{{end}}><a href="/wp-admin/headlessgo?page=history&amp;type={{$.Data.Type.UID}}&amp;doc={{$.Data.Doc}}{{if $.Data.Locale}}&amp;locale={{$.Data.Locale}}{{end}}&amp;v={{.ID}}"><strong>{{.CreatedAt.Format "2006-01-02 15:04:05"}}</strong><br>{{.ActionLabel}}{{if .Published}} &middot; live{{end}}{{if .Author}} &middot; <span translate="no">{{.Author}}</span>{{end}}</a>{{if .Note}}<br><em translate="no">{{.Note}}</em>{{end}}</li>{{else}}<li>No versions yet.</li>{{end}}</ul>
+<div class="hg-history-main">
+{{if .Version}}
+<h2>Version of {{.Version.CreatedAt.Format "2006-01-02 15:04:05"}} &middot; {{.Version.ActionLabel}}</h2>
+<p class="description">The version on the left, the current draft on the right. Changed fields are marked.</p>
+<table class="widefat hg-diff"><thead><tr><th>Field</th><th>This version</th><th>Current draft</th></tr></thead><tbody>
+{{range .Diff}}<tr{{if .Changed}} class="hg-changed"{{end}}><th scope="row" translate="no">{{.Name}}{{if .Changed}} <span class="hg-status hg-status-modified">changed</span>{{end}}</th><td><pre translate="no">{{.Old}}</pre></td><td><pre translate="no">{{.New}}</pre></td></tr>{{end}}
+</tbody></table>
+<form method="post" action="/wp-admin/headlessgo" class="hg-restore" data-confirm="Replace the current draft with this version?">
+	<input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="entry"><input type="hidden" name="do" value="restore_version">
+	<input type="hidden" name="type" value="{{.Type.UID}}"><input type="hidden" name="doc" value="{{.Doc}}"><input type="hidden" name="locale" value="{{.Locale}}"><input type="hidden" name="version" value="{{.Version.ID}}">
+	{{if .RestoreDropped}}<div class="notice notice-info inline"><p>This version has values of fields the content type no longer has; they are left out when it is restored: {{range $i, $f := .RestoreDropped}}{{if $i}}, {{end}}<code translate="no">{{$f}}</code>{{end}}</p></div>{{end}}
+	{{if .RestoreErrs}}<div class="notice notice-warning inline"><p><strong>Some values of this version no longer fit the content type:</strong></p><ul class="hg-errlist">{{range .RestoreErrs}}<li><code translate="no">{{range $i, $p := .Path}}{{if $i}}.{{end}}{{$p}}{{end}}</code> {{.Message}}</li>{{end}}</ul>
+	<p class="description">Restoring the whole version is refused. You can restore the other fields: these keep their current values.</p></div>
+	<p><button type="submit" class="button button-primary" name="partial" value="1">Restore the fields that still fit</button></p>
+	{{else}}<p><button type="submit" class="button button-primary">Restore this version</button> <span class="description">It becomes the draft{{if .Type.DraftAndPublish}}; publish it to make it live{{end}}.</span></p>{{end}}
+</form>
+{{end}}
+</div></div>
+{{end}}
+
+</div>
+</div>
+{{end}}
+
+{{/* ============================== Builder ============================== */}}
+{{if eq .Page "builder"}}
+<div class="hg-cm">
+<nav class="hg-side" aria-label="Schemas">
+	<h2>Collection types</h2>
+	<ul>{{range .Types}}{{if .IsCollection}}<li><a href="/wp-admin/headlessgo?page=builder&amp;type={{.UID}}"{{if and $.Data.Type (eq $.Data.Type.UID .UID)}} class="current"{{end}} translate="no">{{.DisplayName}}</a></li>{{end}}{{end}}</ul>
+	<p><a href="/wp-admin/headlessgo?page=builder&amp;new=collectionType" class="button button-small">+ Create new collection type</a></p>
+	<h2>Single types</h2>
+	<ul>{{range .Types}}{{if .IsSingle}}<li><a href="/wp-admin/headlessgo?page=builder&amp;type={{.UID}}"{{if and $.Data.Type (eq $.Data.Type.UID .UID)}} class="current"{{end}} translate="no">{{.DisplayName}}</a></li>{{end}}{{end}}</ul>
+	<p><a href="/wp-admin/headlessgo?page=builder&amp;new=singleType" class="button button-small">+ Create new single type</a></p>
+	<h2>Components</h2>
+	<ul>{{range .Components}}<li><a href="/wp-admin/headlessgo?page=builder&amp;type={{.UID}}"{{if and $.Data.Type (eq $.Data.Type.UID .UID)}} class="current"{{end}}><span translate="no">{{.DisplayName}}</span> <code translate="no">{{.Category}}</code></a></li>{{end}}</ul>
+	<p><a href="/wp-admin/headlessgo?page=builder&amp;new=component" class="button button-small">+ Create new component</a></p>
+	<p class="hg-side-tools"><a href="/wp-admin/headlessgo?action=export&amp;_wpnonce={{.Nonce}}">Export schemas (JSON)</a> &middot; <a href="/wp-admin/headlessgo?page=settings#hg-import">Import</a></p>
+</nav>
+<div class="hg-main">
+{{if or .Type .NewKind}}
+<form method="post" action="/wp-admin/headlessgo" id="hg-builder-form">
+	<input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="builder"><input type="hidden" name="do" value="save_schema">
+	<input type="hidden" name="is_new" value="{{if .Type}}0{{else}}1{{end}}"><input type="hidden" name="schema" id="hg-schema" value="">
+	<div id="hg-builder"><p class="description">Loading the builder…</p><noscript><p>The Content-Type Builder needs JavaScript.</p></noscript></div>
+</form>
+{{if .Type}}<form method="post" action="/wp-admin/headlessgo" class="hg-danger" data-confirm="Delete this {{if .Type.IsComponent}}component{{else}}content type and all its entries{{end}}? This cannot be undone.">
+	<input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="builder"><input type="hidden" name="do" value="delete_schema"><input type="hidden" name="uid" value="{{.Type.UID}}">
+	<button type="submit" class="button button-link-delete">Delete this {{if .Type.IsComponent}}component{{else}}content type{{end}}</button>
+	{{if not .Type.IsComponent}}<span class="description">API: <code translate="no">{{.Route .Type}}</code></span>{{end}}
+</form>{{end}}
+<script type="application/json" id="hg-builder-model">{{.BuilderJSON}}</script>
+{{else}}
+<div class="hg-empty"><span class="dashicons dashicons-database-add" aria-hidden="true"></span><h2>Build your content model</h2>
+<p>Collection types hold many entries (articles, products), single types one (a homepage, global settings), and components are groups of fields reused in types and dynamic zones.</p>
+<p><a class="button button-primary" href="/wp-admin/headlessgo?page=builder&amp;new=collectionType">Create a collection type</a> <a class="button" href="/wp-admin/headlessgo?page=builder&amp;new=singleType">Create a single type</a> <a class="button" href="/wp-admin/headlessgo?page=builder&amp;new=component">Create a component</a></p></div>
+{{end}}
+</div>
+</div>
+{{end}}
+
+{{/* ============================== API tokens ============================== */}}
+{{if eq .Page "tokens"}}
+{{if .NewToken}}<div class="hg-newtoken"><label for="hg-token-value"><strong>Your new API token</strong></label>
+	<input type="text" readonly id="hg-token-value" class="large-text code" value="{{.NewToken}}" data-select-on-focus>
+	<p class="description">Send it as <code>Authorization: Bearer &lt;token&gt;</code>. Only a hash is stored: copy it now, it will not be shown again.</p></div>{{end}}
+{{if .Token}}
+<form method="post" action="/wp-admin/headlessgo" class="hg-panel">
+	<input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="tokens"><input type="hidden" name="do" value="save_token"><input type="hidden" name="id" value="{{.Token.ID}}">
+	<h2>{{if .Token.ID}}Edit token{{else}}Create a new API token{{end}}</h2>
+	<table class="form-table" role="presentation">
+	<tr><th scope="row"><label for="hg-t-name">Name</label></th><td><input type="text" id="hg-t-name" name="name" class="regular-text" required value="{{.Token.Name}}" translate="no"></td></tr>
+	<tr><th scope="row"><label for="hg-t-desc">Description</label></th><td><textarea id="hg-t-desc" name="description" class="large-text" rows="2" translate="no">{{.Token.Description}}</textarea></td></tr>
+	{{if not .Token.ID}}<tr><th scope="row"><label for="hg-t-dur">Token duration</label></th><td><select id="hg-t-dur" name="duration">{{range .Durations}}<option value="{{.Key}}"{{if eq .Key "30"}} selected{{end}}>{{.Label}}</option>{{end}}</select></td></tr>{{end}}
+	<tr><th scope="row"><label for="hg-t-kind">Token type</label></th><td><select id="hg-t-kind" name="kind" data-hg-toggle="hg-t-custom">
+		<option value="read-only"{{if eq .Token.Kind "read-only"}} selected{{end}}>Read-only</option>
+		<option value="full-access"{{if eq .Token.Kind "full-access"}} selected{{end}}>Full access</option>
+		<option value="custom"{{if eq .Token.Kind "custom"}} selected{{end}}>Custom</option></select>
+		<p class="description">Read-only: find and findOne on every type. Full access: every action, drafts included. Custom: choose below.</p></td></tr>
+	<tr><th scope="row">Drafts</th><td><label><input type="checkbox" name="drafts" value="1"{{if .Token.Drafts}} checked{{end}}> <span>May read drafts (<code>status=draft</code>)</span></label></td></tr>
+	<tr><th scope="row">Media</th><td><label><input type="checkbox" name="upload" value="1"{{if .Token.Upload}} checked{{end}}> <span>May upload media (<code>POST /upload</code>)</span></label><p class="description">Custom tokens only; full-access tokens always may, read-only tokens never.</p></td></tr>
+	</table>
+	<div id="hg-t-custom" class="hg-matrix-wrap"{{if ne .Token.Kind "custom"}} hidden{{end}}>
+	<h3>Permissions</h3>
+	<table class="widefat striped hg-matrix"><thead><tr><th>Content type</th>{{range $.Data.Actions}}<th>{{.}}</th>{{end}}</tr></thead><tbody>
+	{{range .Types}}{{$t := .}}<tr><td translate="no">{{.DisplayName}}</td>{{range $.Data.Actions}}<td><input type="checkbox" aria-label="{{.}}" name="perm[{{$t.UID}}][{{.}}]" value="1"{{if $.Data.TokenCan $t.UID .}} checked{{end}}></td>{{end}}</tr>{{else}}<tr><td colspan="6">No content types yet.</td></tr>{{end}}
+	</tbody></table></div>
+	<p class="submit"><button type="submit" class="button button-primary">{{if .Token.ID}}Save{{else}}Create token{{end}}</button> <a class="button" href="/wp-admin/headlessgo?page=tokens">Cancel</a></p>
+</form>
+{{if .Token.ID}}<div class="hg-entry-more">
+	<form method="post" action="/wp-admin/headlessgo" class="hg-inline" data-confirm="Regenerate the token? Clients using the current one will lose access."><input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="tokens"><input type="hidden" name="do" value="regenerate_token"><input type="hidden" name="id" value="{{.Token.ID}}"><button class="button">Regenerate</button></form>
+	<form method="post" action="/wp-admin/headlessgo" class="hg-inline" data-confirm="Delete this token?"><input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="tokens"><input type="hidden" name="do" value="delete_token"><input type="hidden" name="id" value="{{.Token.ID}}"><button class="button button-link-delete">Delete</button></form>
+</div>{{end}}
+{{end}}
+<table class="wp-list-table widefat fixed striped hg-table">
+<thead><tr><th class="column-primary">Name</th><th>Type</th><th>Token</th><th>Created</th><th>Last used</th><th>Expires</th></tr></thead>
+<tbody>{{range .Tokens}}<tr>
+	<td class="column-primary"><strong><a href="/wp-admin/headlessgo?page=tokens&amp;id={{.ID}}" translate="no">{{.Name}}</a></strong>{{if .Description}}<br><span class="description" translate="no">{{.Description}}</span>{{end}}</td>
+	<td>{{.KindLabel}}{{if and .Drafts (ne .Kind "full-access")}} + drafts{{end}}{{if and .Upload (ne .Kind "full-access")}} + upload{{end}}</td>
+	<td><code>hg_…{{.Hint}}</code></td>
+	<td>{{.CreatedAt.Format "2006-01-02"}}</td>
+	<td>{{if .LastUsedAt}}{{.LastUsedAt.Format "2006-01-02 15:04"}}{{else}}Never{{end}}</td>
+	<td>{{if .ExpiresAt}}{{if .Expired}}<span class="hg-status hg-status-draft">Expired</span>{{else}}{{.ExpiresAt.Format "2006-01-02"}}{{end}}{{else}}Unlimited{{end}}</td>
+</tr>{{else}}<tr class="no-items"><td colspan="6">No API tokens yet. Create one to give an app access to the API.</td></tr>{{end}}</tbody>
+</table>
+{{end}}
+
+{{/* ============================== Webhooks ============================== */}}
+{{if eq .Page "webhooks"}}
+{{if .Webhook}}
+<form method="post" action="/wp-admin/headlessgo" class="hg-panel">
+	<input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="webhooks"><input type="hidden" name="do" value="save_webhook"><input type="hidden" name="id" value="{{.Webhook.ID}}">
+	<h2>{{if .Webhook.ID}}Edit webhook{{else}}Create a webhook{{end}}</h2>
+	<table class="form-table" role="presentation">
+	<tr><th scope="row"><label for="hg-w-name">Name</label></th><td><input type="text" id="hg-w-name" name="name" class="regular-text" required value="{{.Webhook.Name}}" translate="no"></td></tr>
+	<tr><th scope="row"><label for="hg-w-url">URL</label></th><td><input type="url" id="hg-w-url" name="url" class="large-text code" required value="{{.Webhook.URL}}" placeholder="https://app.example.com/api/revalidate"></td></tr>
+	<tr><th scope="row">Events</th><td><fieldset>{{range .Events}}<label class="hg-check"><input type="checkbox" name="events[]" value="{{.Key}}"{{if $.Data.HasEvent .Key}} checked{{end}}> {{.Label}} <code>{{.Key}}</code></label>{{end}}</fieldset></td></tr>
+	<tr><th scope="row"><label for="hg-w-headers">Headers</label></th><td><textarea id="hg-w-headers" name="headers" class="large-text code" rows="3" placeholder="Authorization: Bearer …">{{.HeaderText}}</textarea><p class="description">One <code>Name: value</code> per line.</p></td></tr>
+	<tr><th scope="row"><label for="hg-w-secret">Signing secret</label></th><td><input type="text" id="hg-w-secret" name="secret" class="regular-text code" value="{{.Webhook.Secret}}" autocomplete="off"><p class="description">When set, every request carries <code>X-HeadlessGo-Signature: sha256=&lt;HMAC-SHA256 of the body&gt;</code>.</p></td></tr>
+	<tr><th scope="row">Status</th><td><label><input type="checkbox" name="enabled" value="1"{{if .Webhook.Enabled}} checked{{end}}> Enabled</label></td></tr>
+	</table>
+	<p class="submit"><button type="submit" class="button button-primary">Save</button> <a class="button" href="/wp-admin/headlessgo?page=webhooks">Cancel</a></p>
+</form>
+{{if .Webhook.ID}}<div class="hg-entry-more">
+	<form method="post" action="/wp-admin/headlessgo" class="hg-inline"><input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="webhooks"><input type="hidden" name="do" value="test_webhook"><input type="hidden" name="id" value="{{.Webhook.ID}}"><button class="button">Send test</button></form>
+	<form method="post" action="/wp-admin/headlessgo" class="hg-inline" data-confirm="Delete this webhook?"><input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="webhooks"><input type="hidden" name="do" value="delete_webhook"><input type="hidden" name="id" value="{{.Webhook.ID}}"><button class="button button-link-delete">Delete</button></form>
+</div>{{end}}
+{{else}}
+<table class="wp-list-table widefat fixed striped hg-table">
+<thead><tr><th class="column-primary">Name</th><th>URL</th><th>Events</th><th>Status</th></tr></thead>
+<tbody>{{range .Webhooks}}<tr>
+	<td class="column-primary"><strong><a href="/wp-admin/headlessgo?page=webhooks&amp;id={{.ID}}" translate="no">{{.Name}}</a></strong></td>
+	<td><code translate="no">{{.URL}}</code></td><td>{{range .Events}}<code>{{.}}</code> {{end}}</td>
+	<td>{{if .Enabled}}<span class="hg-status hg-status-published">Enabled</span>{{else}}<span class="hg-status hg-status-draft">Disabled</span>{{end}}</td>
+</tr>{{else}}<tr class="no-items"><td colspan="4">No webhooks yet. Webhooks tell other apps (a front-end rebuild, a search index…) when content changes.</td></tr>{{end}}</tbody>
+</table>
+{{end}}
+<h2>{{if .Webhook}}Deliveries{{else}}Recent deliveries{{end}}</h2>
+<table class="wp-list-table widefat fixed striped hg-table hg-deliveries">
+<thead><tr><th>Date</th><th>Event</th><th>Attempt</th><th>Status</th><th>Duration</th><th>Response</th></tr></thead>
+<tbody>{{range .Deliveries}}<tr>
+	<td>{{.CreatedAt.Format "2006-01-02 15:04:05"}}</td><td><code>{{.Event}}</code></td><td>{{.Attempt}}</td>
+	<td>{{if .Success}}<span class="hg-status hg-status-published">{{.StatusCode}}</span>{{else}}<span class="hg-status hg-status-draft">{{if .StatusCode}}{{.StatusCode}}{{else}}Failed{{end}}</span>{{end}}</td>
+	<td>{{.DurationMS}} ms</td><td><code class="hg-snippet" translate="no">{{if .Error}}{{.Error}}{{else}}{{.Response}}{{end}}</code></td>
+</tr>{{else}}<tr class="no-items"><td colspan="6">No deliveries yet.</td></tr>{{end}}</tbody>
+</table>
+{{if .Queue}}<h2>Waiting and failed deliveries</h2>
+<p class="description">Failed deliveries are retried with a growing delay (10 s, 40 s, 160 s…) up to {{.Settings.WebhookAttempts}} attempts, also after a restart.</p>
+<table class="wp-list-table widefat fixed striped hg-table hg-queue">
+<thead><tr><th>Event</th><th>Status</th><th>Attempts</th><th>Next attempt</th><th>Last error</th><th></th></tr></thead>
+<tbody>{{range .Queue}}<tr>
+	<td><code>{{.Event}}</code></td><td>{{if eq .Status "failed"}}<span class="hg-status hg-status-draft">Failed</span>{{else if eq .Status "running"}}Sending{{else}}<span class="hg-status hg-status-modified">Waiting</span>{{end}}</td>
+	<td>{{.Attempts}} / {{.MaxTries}}</td><td>{{if eq .Status "pending"}}{{.NextAt.Format "2006-01-02 15:04:05"}}{{end}}</td><td><code class="hg-snippet" translate="no">{{.LastError}}</code></td>
+	<td>{{if ne .Status "running"}}<form method="post" action="/wp-admin/headlessgo" class="hg-inline"><input type="hidden" name="_wpnonce" value="{{$.Data.Nonce}}"><input type="hidden" name="page" value="webhooks"><input type="hidden" name="do" value="retry_delivery"><input type="hidden" name="id" value="{{.ID}}">{{if $.Data.Webhook}}<input type="hidden" name="webhook" value="{{$.Data.Webhook.ID}}">{{end}}<button class="button button-small">Retry now</button></form>{{end}}</td>
+</tr>{{end}}</tbody></table>{{end}}
+{{end}}
+
+{{/* ============================== GraphQL ============================== */}}
+{{if eq .Page "graphql"}}
+{{if not .Settings.GraphQL}}<div class="notice notice-warning inline"><p>The public endpoint is switched off under Settings; the playground still runs your queries here.</p></div>{{end}}
+<div class="hg-gql">
+<form id="hg-gql-form" data-endpoint="{{.APIBase}}/graphql" data-nonce="{{.Nonce}}">
+	<p><label for="hg-gql-query"><strong>Query</strong></label><br><textarea id="hg-gql-query" class="large-text code" rows="14" spellcheck="false" translate="no">{{"{"}}
+  __schema {{"{"}} queryType {{"{"}} name {{"}"}} {{"}"}}
+{{"}"}}</textarea></p>
+	<p><label for="hg-gql-vars">Variables (JSON)</label><br><textarea id="hg-gql-vars" class="large-text code" rows="3" spellcheck="false" translate="no"></textarea></p>
+	<p><label for="hg-gql-token">API token (optional)</label><br><input type="password" id="hg-gql-token" class="regular-text code" autocomplete="off">
+		<span class="description">Empty: the query runs as you, with full access. With a token: it is sent to the public endpoint with that token's permissions.</span></p>
+	<p><button type="submit" class="button button-primary">Run</button> <span class="description">Ctrl/⌘ + Enter</span></p>
+</form>
+<h2>Result</h2>
+<pre id="hg-gql-result" class="hg-gql-result" translate="no" aria-live="polite"></pre>
+<h2>Reference</h2>
+<div class="hg-gql-ref"><div><h3>Queries</h3><ul>{{range .GQLQueries}}<li><code translate="no">{{.}}</code></li>{{end}}</ul></div>
+<div><h3>Mutations</h3><ul>{{range .GQLMutations}}<li><code translate="no">{{.}}</code></li>{{else}}<li>No content types yet.</li>{{end}}</ul></div></div>
+<p class="description">Fragments (<code>fragment Card on Article {…}</code>), variables, <code>@include</code> / <code>@skip</code> and introspection work, so GraphiQL-type tools can be pointed at <code>{{.APIBase}}/graphql</code> with an API token.</p>
+</div>
+{{end}}
+
+{{/* ============================== Settings ============================== */}}
+{{if eq .Page "settings"}}
+<form method="post" action="/wp-admin/headlessgo" class="hg-panel">
+<input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="settings"><input type="hidden" name="do" value="save_settings">
+<h2>Headless mode</h2>
+<table class="form-table" role="presentation">
+<tr><th scope="row">Front end</th><td><fieldset>
+	<label class="hg-check"><input type="radio" name="front_mode" value="json"{{if eq .Settings.FrontMode "json"}} checked{{end}}> Answer visitors with a JSON 404</label>
+	<label class="hg-check"><input type="radio" name="front_mode" value="plain"{{if eq .Settings.FrontMode "plain"}} checked{{end}}> Answer visitors with a plain 404</label>
+	<label class="hg-check"><input type="radio" name="front_mode" value="redirect"{{if eq .Settings.FrontMode "redirect"}} checked{{end}}> Redirect visitors to the front-end app</label>
+	<label class="hg-check"><input type="radio" name="front_mode" value="off"{{if eq .Settings.FrontMode "off"}} checked{{end}}> Keep the site's own front end</label>
+	<p class="description">wp-admin, the login screen, the REST API (<code>/wp-json</code>), uploads and assets always keep working.</p></fieldset></td></tr>
+<tr><th scope="row"><label for="hg-redirect">Redirect URL</label></th><td><input type="url" id="hg-redirect" name="redirect_url" class="regular-text code" value="{{.Settings.RedirectURL}}" placeholder="https://app.example.com">
+	<p><label><input type="checkbox" name="redirect_keep_path" value="1"{{if .Settings.RedirectKeepPath}} checked{{end}}> Keep the requested path and query</label></p></td></tr>
+<tr><th scope="row">Editors</th><td><label><input type="checkbox" name="allow_editors" value="1"{{if .Settings.AllowEditors}} checked{{end}}> Logged-in users who can edit posts still see the site's front end</label></td></tr>
+</table>
+<h2>API</h2>
+<table class="form-table" role="presentation">
+<tr><th scope="row">Endpoint</th><td><code>{{.APIBase}}</code></td></tr>
+<tr><th scope="row"><label for="hg-cors">CORS allowed origins</label></th><td><textarea id="hg-cors" name="cors_origins" class="large-text code" rows="3" placeholder="https://app.example.com">{{.Origins}}</textarea>
+	<p class="description">One origin per line (<code>https://app.example.com</code>), or <code>*</code> for any. Browsers on other origins cannot call the API.</p></td></tr>
+<tr><th scope="row">Page size</th><td><label>Default <input type="number" name="default_page_size" min="1" max="1000" value="{{.Settings.DefaultPageSize}}" class="small-text"></label> <label>Maximum <input type="number" name="max_page_size" min="1" max="1000" value="{{.Settings.MaxPageSize}}" class="small-text"></label></td></tr>
+<tr><th scope="row">GraphQL</th><td><label><input type="checkbox" name="graphql" value="1"{{if .Settings.GraphQL}} checked{{end}}> <span>GraphQL endpoint: queries, mutations and introspection</span></label> <code>{{.APIBase}}/graphql</code> &middot; <a href="/wp-admin/headlessgo?page=graphql">Open the playground</a></td></tr>
+<tr><th scope="row">Webhooks</th><td><label><input type="checkbox" name="schema_webhooks" value="1"{{if .Settings.SchemaWebhooks}} checked{{end}}> <span>Send <code>schema.update</code> when a content type or component changes</span></label>
+	<p><label for="hg-attempts">Attempts per delivery</label> <input type="number" id="hg-attempts" name="webhook_attempts" min="1" max="10" value="{{.Settings.WebhookAttempts}}" class="small-text"></p></td></tr>
+<tr><th scope="row">Limits and caching</th><td><p><label for="hg-rate">Requests per minute</label> <input type="number" id="hg-rate" name="rate_limit" min="0" value="{{.Settings.RateLimit}}" class="small-text"> <span class="description">per token (or per address without one); 0 means unlimited.</span></p>
+	<p><label for="hg-cache">Public cache lifetime (seconds)</label> <input type="number" id="hg-cache" name="cache_max_age" min="0" value="{{.Settings.CacheMaxAge}}" class="small-text"> <span class="description">Sent as <code>s-maxage</code> on token-less reads; responses always carry an <code>ETag</code> and answer <code>If-None-Match</code> with 304.</span></p>
+	<p><label><input type="checkbox" name="no_public_introspection" value="1"{{if .Settings.NoPublicIntro}} checked{{end}}> <span>Disable GraphQL introspection for callers without a token</span></label></p></td></tr>
+{{if not .GolylangOn}}<tr><th scope="row"><label for="hg-loc">Default locale</label></th><td><input type="text" id="hg-loc" name="default_locale" value="{{.Settings.DefaultLocale}}" class="small-text"><p class="description">The locale of entries of translatable types while Pursae Multi Language is off. With Pursae Multi Language active, its languages are the locales.</p></td></tr>{{else}}<input type="hidden" name="default_locale" value="{{.Settings.DefaultLocale}}">{{end}}
+</table>
+<h2>Public access</h2>
+<p class="description">What anyone may do without a token. By default nothing is public: tick <em>find</em> and <em>findOne</em> to publish a type's published entries.</p>
+<table class="widefat striped hg-matrix"><thead><tr><th>Content type</th>{{range .Actions}}<th>{{.}}</th>{{end}}</tr></thead><tbody>
+{{range .Types}}{{$t := .}}<tr><td translate="no">{{.DisplayName}}</td>{{range $.Data.Actions}}<td><input type="checkbox" aria-label="{{.}}" name="public[{{$t.UID}}][{{.}}]" value="1"{{if $.Data.Allowed $t.UID .}} checked{{end}}></td>{{end}}</tr>{{else}}<tr><td colspan="6">No content types yet.</td></tr>{{end}}
+</tbody></table>
+<h2>Signed-in users</h2>
+<p class="description">Front-end users with a WordPress account. They sign in with <code>POST {{.APIBase}}/auth/local</code> (<code>identifier</code> and <code>password</code>) and send the returned token as a Bearer token. Their access is this matrix plus the public role; their WordPress role gives them nothing here.</p>
+<table class="form-table" role="presentation">
+<tr><th scope="row">Accounts</th><td><label><input type="checkbox" name="user_auth" value="1"{{if .Settings.UserAuth}} checked{{end}}> <span>Let users sign in to the API</span></label><br>
+	<label><input type="checkbox" name="user_register" value="1"{{if .Settings.UserRegister}} checked{{end}}> <span>Let visitors register (<code>POST {{.APIBase}}/auth/local/register</code>), even when Settings › General › Membership is closed</span></label></td></tr>
+<tr><th scope="row"><label for="hg-utl">Token lifetime</label></th><td><input type="number" id="hg-utl" name="user_token_ttl" min="1" max="10080" value="{{.Settings.UserTokenTTL}}" class="small-text"> minutes</td></tr>
+</table>
+<table class="widefat striped hg-matrix"><thead><tr><th>Content type</th>{{range .Actions}}<th>{{.}}</th>{{end}}<th>update and delete: own entries only</th></tr></thead><tbody>
+{{range .Types}}{{$t := .}}<tr><td translate="no">{{.DisplayName}}</td>{{range $.Data.Actions}}<td><input type="checkbox" aria-label="{{.}}" name="authd[{{$t.UID}}][{{.}}]" value="1"{{if $.Data.AuthAllowed $t.UID .}} checked{{end}}></td>{{end}}<td><label><input type="checkbox" name="owner[{{$t.UID}}][update]" value="1"{{if $.Data.OwnerOnlyOn $t.UID "update"}} checked{{end}}> update</label> <label><input type="checkbox" name="owner[{{$t.UID}}][delete]" value="1"{{if $.Data.OwnerOnlyOn $t.UID "delete"}} checked{{end}}> delete</label></td></tr>{{else}}<tr><td colspan="7">No content types yet.</td></tr>{{end}}
+</tbody></table>
+<h2>Preview</h2>
+<table class="form-table" role="presentation">
+<tr><th scope="row">Preview secret</th><td><code class="hg-secret" translate="no">{{.Settings.PreviewSecret}}</code> <label><input type="checkbox" name="regenerate_secret" value="1"> Regenerate</label>
+	<p class="description">Used as <code>{secret}</code> in preview URL templates (set per content type in the builder), and to sign preview tokens (<code>{previewToken}</code>) that read one draft.</p></td></tr>
+<tr><th scope="row"><label for="hg-ttl">Preview token lifetime</label></th><td><input type="number" id="hg-ttl" name="preview_ttl" min="1" max="10080" value="{{.Settings.PreviewTTL}}" class="small-text"> minutes</td></tr>
+</table>
+<p class="submit"><button type="submit" class="button button-primary">Save Changes</button></p>
+</form>
+<div class="hg-panel" id="hg-import">
+<h2>Export and import schemas</h2>
+<p><a class="button" href="/wp-admin/headlessgo?action=export&amp;_wpnonce={{.Nonce}}">Download the schemas (JSON)</a></p>
+<p><a class="button" href="/wp-admin/headlessgo?action=types&amp;_wpnonce={{.Nonce}}">Download TypeScript types</a> <span class="description">The OpenAPI document is at <code>/headlessgo/v1/openapi.json</code>.</span></p>
+<h2>Export and import entries</h2>
+<p><a class="button" href="/wp-admin/headlessgo?action=export_entries&amp;_wpnonce={{.Nonce}}">Download all entries (NDJSON)</a> <span class="description">Or from a shell: <code>wpgo headless export</code>. Import the schemas first.</span></p>
+<form method="post" action="/wp-admin/headlessgo" enctype="multipart/form-data">
+	<input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="settings"><input type="hidden" name="do" value="import_entries">
+	<p><label for="hg-import-entries">Import an entry export:</label> <input type="file" id="hg-import-entries" name="file" accept=".ndjson,.jsonl,application/x-ndjson,application/json"></p>
+	<p><label><input type="checkbox" name="overwrite" value="1"> Overwrite entries that already exist</label></p>
+	<p><button type="submit" class="button">Import entries</button></p>
+</form>
+<form method="post" action="/wp-admin/headlessgo" enctype="multipart/form-data">
+	<input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="settings"><input type="hidden" name="do" value="import_schemas">
+	<p><label for="hg-import-file">Import a schema export:</label> <input type="file" id="hg-import-file" name="file" accept="application/json,.json"></p>
+	<p><label for="hg-import-json">or paste it:</label><br><textarea id="hg-import-json" name="json" class="large-text code" rows="4"></textarea></p>
+	<p class="description">New components and types are created; existing ones are updated (fields missing from the import are removed with their data).</p>
+	<p><button type="submit" class="button">Import</button></p>
+</form>
+</div>
+{{end}}
+</div>
+<script {{cspNonce}}>
+document.querySelectorAll('[data-hg-toggle]').forEach(function (sel) {
+	sel.addEventListener('change', function () { var el = document.getElementById(sel.dataset.hgToggle); if (el) { el.hidden = sel.value !== 'custom'; } });
+});
+</script>
+{{end}}{{template "admin-footer" .}}{{end}}

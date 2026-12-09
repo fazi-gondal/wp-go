@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>{{.DocumentTitle}}</title>
+{{.Head}}</head>
+
+<body class="{{.BodyClass}}">
+{{.BodyOpen}}<div id="page" class="site">
+	<a class="skip-link screen-reader-text" href="#main">Skip to content</a>
+	{{if theme_mod . "show_announcement"}}{{with theme_mod . "announcement"}}<div class="kl-marketline" role="note"><p class="kl-wrap">{{.}}</p></div>{{end}}{{end}}
+
+	<header id="masthead" class="site-header">
+		<div class="kl-wrap kl-header">
+			{{if has_nav_menu . "primary"}}<button type="button" class="kl-menu-toggle" aria-controls="site-navigation" aria-expanded="false"><span class="kl-menu-toggle__lines" aria-hidden="true"></span><span class="kl-menu-toggle__label">Menu</span></button>{{end}}
+			<div class="site-branding">
+				{{with .CustomLogo}}<div class="site-logo">{{.}}</div>{{end}}
+				{{if .TitleIsH1}}<h1 class="site-title"><a href="{{.HomeURL}}" rel="home">{{.SiteName}}</a></h1>{{else}}<p class="site-title"><a href="{{.HomeURL}}" rel="home">{{.SiteName}}</a></p>{{end}}
+				{{with .Description}}<p class="site-description">{{.}}</p>{{end}}
+			</div><!-- .site-branding -->
+			<div class="kl-tools">
+				<button type="button" class="kl-tool kl-search-toggle" aria-controls="kl-search" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="kl-tool__label">Search</span></button>
+				{{goo_language_switcher .}}
+				{{if goo_on}}<a class="kl-tool kl-account" href="{{goo_url . "myaccount"}}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg><span class="kl-tool__label">Account</span></a>
+				<div class="kl-cart site-header-cart">
+					<a class="kl-tool kl-cart-toggle" href="{{goo_url . "cart"}}" aria-controls="kl-mini-cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16l-1.6 9.2a1 1 0 0 1-1 .8H6.6a1 1 0 0 1-1-.8z"/><path d="M8 10c0-3 1.8-5.5 4-5.5s4 2.5 4 5.5"/></svg><span class="kl-tool__label">Basket</span><span class="kl-cart-count" data-goo-cart-count>{{goo_cart_count .}}</span></a>
+					<div id="kl-mini-cart" class="kl-mini-cart widget_shopping_cart" hidden>
+						<p class="kl-mini-cart__title">Your basket</p>
+						{{goo_mini_cart .}}
+					</div>
+				</div>{{end}}
+			</div>
+		</div>
+		{{if has_nav_menu . "primary"}}<nav id="site-navigation" class="main-navigation" aria-label="Primary menu">
+			<div class="kl-wrap">{{nav_menu . "primary"}}</div>
+		</nav><!-- #site-navigation -->{{end}}
+		<div id="kl-search" class="kl-search-panel" hidden><div class="kl-wrap">{{if goo_on}}{{goo_product_search .}}{{else}}{{template "searchform" .}}{{end}}</div></div>
+	</header><!-- #masthead -->
+	<div class="kl-scrim" hidden></div>
+
+	<div id="content" class="site-content">
+		<main id="main" class="site-main" tabindex="-1">

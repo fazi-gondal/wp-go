@@ -1,0 +1,101 @@
+{{define "admin/plugins"}}{{template "admin-header" .}}{{with .Data}}
+<div class="wrap">
+<h1 class="wp-heading-inline">Plugins</h1>
+{{if $.User.Can "install_plugins" nil}}<a href="/wp-admin/plugin-install" class="page-title-action">{{.AddLabel}}</a> <a href="/wp-admin/plugin-build" class="page-title-action">Build your own plugin</a>{{end}}
+<hr class="wp-header-end">
+{{template "notices" $}}
+{{if .RuntimeErr}}<div class="notice notice-error"><p>The WebAssembly plugin runtime could not start: {{.RuntimeErr}}</p></div>{{end}}
+
+{{with .Consent}}
+<div class="card" style="max-width:720px;margin:16px 0 24px;border-left:4px solid #2271b1">
+	<h2 class="title">Activate &#8220;{{.Name}}&#8221;?</h2>
+	<p>This plugin runs in a WebAssembly sandbox. It can only do what you allow below; anything else is refused by Pursae. You can deactivate it at any time.</p>
+	<form method="post" action="/wp-admin/plugins">
+		<input type="hidden" name="action" value="activate" />
+		<input type="hidden" name="plugin" value="{{.Slug}}" />
+		<input type="hidden" name="_wpnonce" value="{{$.Data.ConsentNonce}}" />
+		<fieldset><legend class="screen-reader-text">Permissions</legend>
+		{{range .Permissions}}<p><label><input type="checkbox" name="permissions[]" value="{{.Name}}"{{if not .Danger}} checked{{end}} /> <code>{{.Name}}</code> &mdash; {{if .Danger}}<strong>{{.Description}}</strong>{{else}}{{.Description}}{{end}}</label></p>{{else}}<p><em>This plugin asks for no permissions.</em></p>{{end}}
+		</fieldset>
+		<p><input type="submit" class="button button-primary" value="Allow and Activate" /> <a class="button" href="/wp-admin/plugins">Cancel</a></p>
+	</form>
+</div>
+{{end}}
+
+<ul class="subsubsub">
+	<li class="all"><a href="/wp-admin/plugins"{{if eq .Status "all"}} class="current" aria-current="page"{{end}}>All <span class="count">({{add .Active .Inactive}})</span></a> |</li>
+	<li class="active"><a href="/wp-admin/plugins?plugin_status=active"{{if eq .Status "active"}} class="current" aria-current="page"{{end}}>Active <span class="count">({{.Active}})</span></a> |</li>
+	<li class="inactive"><a href="/wp-admin/plugins?plugin_status=inactive"{{if eq .Status "inactive"}} class="current" aria-current="page"{{end}}>Inactive <span class="count">({{.Inactive}})</span></a></li>
+</ul>
+<form class="search-form search-plugins" method="get" action="/wp-admin/plugins">
+	{{if ne .Status "all"}}<input type="hidden" name="plugin_status" value="{{.Status}}" />{{end}}
+	<p class="search-box">
+		<label for="plugin-search-input">Search installed plugins</label>
+		<input type="search" id="plugin-search-input" class="wp-filter-search" name="s" value="{{.Search}}" />
+		<input type="submit" id="search-submit" class="button button-compact hide-if-js" value="Search Installed Plugins" />
+	</p>
+</form>
+<form method="post" id="bulk-action-form" action="/wp-admin/plugins" data-confirm="You are about to remove the selected plugins and their packages.&#10;'Cancel' to stop, 'OK' to delete." data-confirm-if-action="delete-selected">
+<input type="hidden" name="_wpnonce" value="{{.BulkNonce}}" />
+<div class="tablenav top">
+	<div class="alignleft actions bulkactions">
+		<label for="bulk-action-selector-top" class="screen-reader-text">Select bulk action</label>
+		<select name="action" id="bulk-action-selector-top">
+			<option value="-1">Bulk actions</option>
+			<option value="activate-selected">Activate</option>
+			<option value="deactivate-selected">Deactivate</option>
+			{{if .CanDelete}}<option value="delete-selected">Delete</option>{{end}}
+		</select>
+		<input type="submit" id="doaction" class="button action" value="Apply" />
+	</div>
+	<div class="tablenav-pages one-page"><span class="displaying-num">{{len .Rows}} item{{if ne (len .Rows) 1}}s{{end}}</span></div>
+	<br class="clear" />
+</div>
+<h2 class="screen-reader-text">Plugins list</h2>
+<table class="wp-list-table widefat plugins">
+<thead>{{template "plugins-head" true}}</thead>
+<tbody id="the-list">
+{{range $row := .Rows}}
+<tr class="{{if .Active}}active{{else}}inactive{{end}}{{if .Update}} update{{end}}" data-slug="{{.Slug}}" data-plugin="{{.Slug}}">
+	<th scope="row" class="check-column"><input type="checkbox" name="checked[]" value="{{.Slug}}" id="checkbox_{{.Slug}}" /><label for="checkbox_{{.Slug}}"><span class="screen-reader-text">Select {{.Name}}</span></label></th>
+	<td class="plugin-title column-primary"><strong>{{.Name}}</strong>
+		<div class="row-actions visible">
+		{{if .Active}}{{if .SettingsURL}}<span class="settings"><a href="{{.SettingsURL}}">Settings</a> | </span>{{end}}{{if .SetupURL}}<span class="setup"><a href="{{.SetupURL}}" aria-label="Setup guide for {{.Name}}">Setup guide</a> | </span>{{end}}<span class="deactivate"><a href="{{.DeactivateURL}}" aria-label="Deactivate {{.Name}}">Deactivate</a></span>
+		{{else}}<span class="activate"><a href="{{.ActivateURL}}" class="edit" aria-label="Activate {{.Name}}">Activate</a></span>{{if .DeleteURL}} | <span class="delete"><a href="{{.DeleteURL}}" class="delete" aria-label="Delete {{.Name}}" data-confirm="Are you sure you want to delete {{.Name}} and its data?">Delete</a></span>{{end}}{{end}}
+		</div>
+		{{if .AutoUpdateURL}}<div class="row-actions visible"><span class="autoupdate"><a href="{{.AutoUpdateURL}}" class="toggle-auto-update">{{if .AutoUpdate}}Disable auto-updates{{else}}Enable auto-updates{{end}}</a></span></div>{{end}}
+	</td>
+	<td class="column-description desc">
+		<div class="plugin-description"><p>{{safe .Description}}</p></div>
+		<div class="active second plugin-version-author-uri"><span>Version {{.Version}}</span> | <span>By {{if .AuthorURI}}<a href="{{.AuthorURI}}">{{.Author}}</a>{{else}}{{.Author}}{{end}}</span>{{if .Native}} | <span style="color:#2271b1">Built-in</span>{{if .Like}} | <span style="color:#50575e;font-weight:600">Like {{.Like}}</span>{{end}}{{else}} | <span style="color:#8c8f94">WebAssembly sandbox</span>{{end}}{{if .PluginURI}} | <a href="{{.PluginURI}}">Visit plugin site</a>{{end}}</div>
+		{{if .Permissions}}<p class="description" style="margin-top:6px"><span>Permissions:</span> {{range $i, $p := .Permissions}}{{if $i}}, {{end}}<code title="{{$p.Description}}">{{$p.Name}}</code>{{end}}</p>{{end}}
+		{{if .Disabled}}<div class="notice inline notice-error notice-alt"><p>{{if .LoadFailed}}This plugin is active but is not running: {{.DisabledWhy}}{{else}}Stopped by the sandbox: {{.DisabledWhy}}{{end}}</p></div>{{end}}
+		{{if .MissingPerms}}<div class="notice inline notice-warning notice-alt"><p>This version asks for new permissions that were not granted: {{range $i, $p := .MissingPerms}}{{if $i}}, {{end}}<code>{{$p}}</code>{{end}}. Calls that need them are refused. <a href="{{.DeactivateURL}}">Deactivate</a> and activate it again to review them.</p></div>{{end}}
+		{{if .Logs}}<details style="margin-top:6px"><summary>Recent log</summary><pre style="white-space:pre-wrap;font-size:12px">{{range .Logs}}{{.Time.Format "15:04:05"}} [{{.Level}}] {{.Message}}
+{{end}}</pre></details>{{end}}
+	</td>
+</tr>
+{{with .Update}}<tr class="plugin-update-tr {{if $row.Active}}active{{else}}inactive{{end}}" id="{{$row.Slug}}-update" data-slug="{{$row.Slug}}" data-plugin="{{$row.Slug}}"><td colspan="3" class="plugin-update colspanchange"><div class="update-message notice inline notice-warning notice-alt"><p>There is a new version of {{$row.Name}} available.{{if .Homepage}} <a href="{{.Homepage}}" class="thickbox open-plugin-details-modal" aria-label="View {{$row.Name}} version {{.Version}} details">View version {{.Version}} details</a> or{{end}} <a href="{{.URL}}" class="update-link" aria-label="Update {{$row.Name}} now">{{if .Homepage}}update now{{else}}Update now{{end}}</a>.</p>{{if .Changelog}}<p class="wpgo-plugin-changelog"><strong>What's new in {{.Version}}:</strong> {{.Changelog}}</p>{{end}}</div></td></tr>{{end}}
+{{else}}<tr class="no-items"><td class="colspanchange" colspan="3">No plugins found.</td></tr>{{end}}
+</tbody>
+<tfoot>{{template "plugins-head" false}}</tfoot>
+</table>
+<div class="tablenav bottom">
+	<div class="alignleft actions bulkactions">
+		<label for="bulk-action-selector-bottom" class="screen-reader-text">Select bulk action</label>
+		<select name="action2" id="bulk-action-selector-bottom">
+			<option value="-1">Bulk actions</option>
+			<option value="activate-selected">Activate</option>
+			<option value="deactivate-selected">Deactivate</option>
+			{{if .CanDelete}}<option value="delete-selected">Delete</option>{{end}}
+		</select>
+		<input type="submit" id="doaction2" class="button action" value="Apply" />
+	</div>
+	<div class="tablenav-pages one-page"><span class="displaying-num">{{len .Rows}} item{{if ne (len .Rows) 1}}s{{end}}</span></div>
+	<br class="clear" />
+</div>
+</form>
+</div>
+{{end}}{{template "admin-footer" .}}{{end}}
+
+{{define "plugins-head"}}<tr><td{{if .}} id="cb"{{end}} class="manage-column column-cb check-column"><input id="cb-select-all-{{if .}}1{{else}}2{{end}}" type="checkbox" /><label for="cb-select-all-{{if .}}1{{else}}2{{end}}"><span class="screen-reader-text">Select All</span></label></td><th scope="col"{{if .}} id="name"{{end}} class="manage-column column-name column-primary">Plugin</th><th scope="col"{{if .}} id="description"{{end}} class="manage-column column-description">Description</th></tr>{{end}}

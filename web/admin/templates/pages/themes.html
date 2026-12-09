@@ -1,0 +1,165 @@
+{{define "admin/themes"}}{{template "admin-header" .}}{{with .Data}}
+<script {{cspNonce}}>var _wpThemeSettings = {{.Settings}};
+// Confirm before removing demo content or deleting a theme (cards and the wp.template overlay).
+document.addEventListener('click', function (e) {
+	var a = e.target && e.target.nodeType === 1 && e.target.closest ? e.target.closest('.wpgo-remove-demo, .wpgo-delete-theme') : null;
+	if (!a) { return; }
+	var s = _wpThemeSettings.settings;
+	if (!window.confirm(a.classList.contains('wpgo-delete-theme') ? s.confirmDelete : s.confirmRemoveDemo)) {
+		e.preventDefault();
+		e.stopImmediatePropagation();
+	}
+}, true);
+</script>
+<div class="wrap">
+	<h1 class="wp-heading-inline">Themes <span class="title-count theme-count">{{.Count}}</span></h1>
+	{{if $.User.Can "install_themes" nil}}<a href="/wp-admin/theme-install" class="hide-if-no-js page-title-action">Add Theme</a> <a href="/wp-admin/theme-build" class="hide-if-no-js page-title-action">Build your own theme</a>{{end}}
+	<hr class="wp-header-end">
+	<form class="search-form search-themes"><p class="search-box"></p></form>
+{{template "notices" $}}
+<div class="theme-browser">
+	<div class="themes wp-clearfix">
+{{range .Themes}}
+<div class="theme{{if .Active}} active{{end}}" data-slug="{{.Slug}}">
+	<div class="theme-screenshot">
+		<img src="{{.ScreenshotURL}}" alt="" />
+	</div>
+	{{if .UpdateURL}}<div class="update-message notice inline notice-warning notice-alt"><p>New version available. <a class="button-link" href="{{.UpdateURL}}" aria-label="Update {{.Name}} to version {{.NewVersion}}">Update now</a></p></div>{{end}}
+	<button type="button" class="more-details" id="{{.Slug}}-action" aria-label="View Theme Details for {{.Name}}">Theme Details</button>
+	<div class="theme-author">By {{.Author}}</div>
+	<div class="theme-id-container">
+		{{if .Active}}<h2 class="theme-name" id="{{.Slug}}-name" title="{{.Name}}"><span>Active:</span> {{.Name}}</h2>{{else}}<h2 class="theme-name" id="{{.Slug}}-name" title="{{.Name}}">{{.Name}}</h2>{{end}}
+		<div class="theme-actions">
+			{{if .Active}}<a class="button button-compact button-primary customize load-customize hide-if-no-customize" href="{{customizeURL}}" aria-label="Customize {{.Name}}">Customize</a>
+			{{else}}<a class="button button-compact activate" href="{{.ActivateURL}}" aria-label="Activate {{.Name}}">Activate</a>
+			<a class="button button-compact button-primary load-customize hide-if-no-customize" href="{{.PreviewURL}}" aria-label="Live Preview {{.Name}}">Live Preview</a>{{end}}
+		</div>
+	</div>
+</div>
+{{end}}
+	</div>
+</div>
+<div class="theme-overlay" tabindex="0" role="dialog" aria-label="Theme Details"></div>
+{{/* Delete link of uploaded theme packages: WordPress's .delete-theme styles, without theme.js's ajax handler */}}
+<style>
+.theme-overlay .theme-actions .wpgo-delete-theme{color:#b32d2e;text-decoration:none;border-color:transparent;box-shadow:none;background:transparent;position:absolute;right:10px;bottom:5px}
+.theme-overlay .theme-actions .wpgo-delete-theme:hover,.theme-overlay .theme-actions .wpgo-delete-theme:focus{background:#b32d2e;color:#fff;border-color:#b32d2e;box-shadow:0 0 0 1px #b32d2e}
+@media only screen and (max-width:1080px){.theme-overlay .theme-actions .wpgo-delete-theme{position:relative;right:auto;bottom:auto}}
+/* Cards: one footer row of the same height on every card. The name keeps the row and is cut with an
+   ellipsis (full name in its title); the Activate / Live Preview buttons take their own place at the
+   right on hover instead of covering the name, and the active card shows only Customize (demo content
+   is in Theme Details), so it is as tall as the others. */
+.theme-browser .theme:not(.active) .theme-id-container{display:flex;align-items:center;gap:8px;border-top:1px solid rgb(0 0 0 / 10%);background:#fff}
+.theme-browser .theme:not(.active) .theme-name{flex:1 1 auto;min-width:0;border-top:0;background:transparent}
+.theme-browser .theme:not(.active) .theme-actions{position:static;transform:none;flex:none;display:none;gap:6px;padding:0 12px 0 0;background:transparent;border:0}
+.theme-browser .theme:not(.active):is(:hover,.focus,:focus-within) .theme-actions{display:flex;opacity:1}
+.theme-browser .theme:not(.active):is(:hover,.focus,:focus-within) .theme-name{padding-right:0}
+.theme-browser .theme .theme-actions .button{margin:0}
+.theme-browser .theme.active .theme-name{padding-right:118px}
+@media (hover:none){.theme-browser .theme:not(.active) .theme-actions{display:flex}.theme-browser .theme:not(.active) .theme-name{padding-right:0}}
+</style>
+<p class="no-themes">No themes found. Try a different search.</p>
+</div><!-- .wrap -->
+{{safe `<script id="tmpl-theme" type="text/template">
+	<# if ( data.screenshot[0] ) { #>
+		<div class="theme-screenshot">
+			<img src="{{ data.screenshot[0] }}?ver={{ data.version }}" alt="" />
+		</div>
+	<# } else { #>
+		<div class="theme-screenshot blank"></div>
+	<# } #>
+	<# if ( data.hasUpdate ) { #>
+		<div class="update-message notice inline notice-warning notice-alt"><p>
+		<# if ( data.wpgoUpdate ) { #>
+			New version available. <a class="button-link" href="{{{ data.wpgoUpdate }}}" aria-label="Update {{ data.name }} now">Update now</a>
+		<# } else { #>
+			New version available.
+		<# } #>
+		</p></div>
+	<# } #>
+	<button type="button" class="more-details" id="{{ data.id }}-action" aria-label="View Theme Details for {{ data.name }}">Theme Details</button>
+	<div class="theme-author">By {{{ data.author }}}</div>
+	<div class="theme-id-container">
+		<# if ( data.active ) { #>
+			<h2 class="theme-name" id="{{ data.id }}-name"><span>Active:</span> {{{ data.name }}}</h2>
+		<# } else { #>
+			<h2 class="theme-name" id="{{ data.id }}-name">{{{ data.name }}}</h2>
+		<# } #>
+		<div class="theme-actions">
+		<# if ( data.active ) { #>
+			<# if ( data.actions.customize ) { #>
+				<a class="button button-compact button-primary customize load-customize hide-if-no-customize" href="{{{ data.actions.customize }}}" aria-label="Customize {{ data.name }}">Customize</a>
+			<# } #>
+		<# } else { #>
+			<a class="button button-compact activate" href="{{{ data.actions.activate }}}" aria-label="Activate {{ data.name }}">Activate</a>
+			<a class="button button-compact button-primary load-customize hide-if-no-customize" href="{{{ data.actions.customize }}}" aria-label="Live Preview {{ data.name }}">Live Preview</a>
+		<# } #>
+		</div>
+	</div>
+</script>
+<script id="tmpl-theme-single" type="text/template">
+	<div class="theme-backdrop"></div>
+	<div class="theme-wrap wp-clearfix" role="document">
+		<div class="theme-header">
+			<button class="left dashicons dashicons-no"><span class="screen-reader-text">Show previous theme</span></button>
+			<button class="right dashicons dashicons-no"><span class="screen-reader-text">Show next theme</span></button>
+			<button class="close dashicons dashicons-no"><span class="screen-reader-text">Close details dialog</span></button>
+		</div>
+		<div class="theme-about wp-clearfix">
+			<div class="theme-screenshots">
+			<# if ( data.screenshot[0] ) { #>
+				<div class="screenshot"><img src="{{ data.screenshot[0] }}?ver={{ data.version }}" alt="" /></div>
+			<# } else { #>
+				<div class="screenshot blank"></div>
+			<# } #>
+			</div>
+			<div class="theme-info">
+				<# if ( data.active ) { #>
+					<span class="current-label">Active Theme</span>
+				<# } #>
+				<h2 class="theme-name">{{{ data.name }}}<span class="theme-version">Version: {{ data.version }}</span></h2>
+				<p class="theme-author">By {{{ data.authorAndUri }}}</p>
+				<# if ( data.hasUpdate ) { #>
+					<div class="notice notice-warning notice-alt notice-large" data-slug="{{ data.id }}">
+						<h3 class="notice-title">Update Available</h3>
+						{{{ data.update }}}
+					</div>
+				<# } #>
+				<p class="theme-description">{{{ data.description }}}</p>
+				<# if ( data.parent ) { #>
+					<p class="parent-theme">This is a child theme of <strong>{{{ data.parent }}}</strong>.</p>
+				<# } #>
+				<# if ( data.tags ) { #>
+					<p class="theme-tags"><span>Tags:</span> {{{ data.tags }}}</p>
+				<# } #>
+			</div>
+		</div>
+		<div class="theme-actions">
+			<div class="active-theme">
+				<a class="button button-compact button-primary customize load-customize hide-if-no-customize" href="{{{ data.actions.customize }}}">Customize</a>
+				<a class="button button-compact" href="/wp-admin/widgets">Widgets</a> <a class="button button-compact" href="/wp-admin/nav-menus">Menus</a>
+				<# if ( data.wpgoDemoImport ) { #>
+					<a class="button button-compact wpgo-import-demo" href="{{{ data.wpgoDemoImport }}}">Import Demo Content</a>
+				<# } else if ( data.wpgoDemoRemove ) { #>
+					<a class="button button-compact wpgo-remove-demo" href="{{{ data.wpgoDemoRemove }}}">Remove Demo Content</a>
+				<# } #>
+				<# if ( data.wpgoDemoPreview ) { #>
+					<a class="button button-compact wpgo-demo-preview" href="{{{ data.wpgoDemoPreview }}}">Preview with demo content</a>
+				<# } #>
+			</div>
+			<div class="inactive-theme">
+				<a class="button button-compact button-primary load-customize hide-if-no-customize" href="{{{ data.actions.customize }}}" aria-label="Live Preview {{ data.name }}">Live Preview</a>
+				<# if ( data.wpgoDemoPreview ) { #>
+					<a class="button button-compact wpgo-demo-preview" href="{{{ data.wpgoDemoPreview }}}" aria-label="Preview {{ data.name }} with demo content">Preview with demo content</a>
+				<# } #>
+				<# if ( data.actions.activate ) { #>
+					<a class="button button-compact activate" href="{{{ data.actions.activate }}}" aria-label="Activate {{ data.name }}">Activate</a>
+				<# } #>
+				<# if ( data.actions['delete'] ) { #>
+					<a class="button button-compact wpgo-delete-theme" href="{{{ data.actions['delete'] }}}" aria-label="Delete {{ data.name }}">Delete</a>
+				<# } #>
+			</div>
+		</div>
+	</div>
+</script>`}}
+{{end}}{{template "admin-footer" .}}{{end}}

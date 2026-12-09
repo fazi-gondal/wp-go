@@ -1,0 +1,204 @@
+{{define "admin/pixelgo"}}{{template "admin-header" .}}{{with .Data}}{{$d := .}}
+<style>
+.pixelgo-wrap .px-h1-icon{font-size:28px;width:28px;height:28px;margin-right:6px;color:#7c3aed;vertical-align:-4px}
+.pixelgo-wrap .px-sub{color:#646970;margin:4px 0 14px}
+.pixelgo-wrap .px-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin:16px 0}
+.pixelgo-wrap .px-card{background:#fff;border:1px solid #c3c4c7;border-radius:4px;padding:16px 18px}
+.pixelgo-wrap .px-card .num{display:block;font-size:30px;font-weight:600;line-height:1.1;margin-top:6px}
+.pixelgo-wrap .px-card .lbl{color:#50575e;font-weight:600}.pixelgo-wrap .px-card .sub{color:#646970;font-size:12px}
+.pixelgo-wrap .px-card.good .num{color:#00a32a}.pixelgo-wrap .px-card.bad .num{color:#d63638}
+.pixelgo-wrap .px-grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:16px;align-items:start}
+.pixelgo-wrap .postbox{margin-bottom:16px}.pixelgo-wrap .postbox .inside{margin:0;padding:12px 16px 16px}
+.pixelgo-wrap .postbox h2.hndle{font-size:14px;padding:10px 16px;margin:0;border-bottom:1px solid #f0f0f1;display:flex;align-items:center;gap:8px}
+.pixelgo-wrap .px-list{margin:0}.pixelgo-wrap .px-list li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #f0f0f1;margin:0}
+.pixelgo-wrap .px-list li:last-child{border-bottom:0}
+.pixelgo-wrap .px-ok{color:#00a32a;font-weight:600}.pixelgo-wrap .px-no{color:#996800;font-weight:600}.pixelgo-wrap .px-err{color:#d63638;font-weight:600}
+.pixelgo-wrap .px-badge{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:#dcdcde;color:#1d2327}
+.pixelgo-wrap .px-badge.green{background:#00a32a;color:#fff}.pixelgo-wrap .px-badge.purple{background:#7c3aed;color:#fff}
+.pixelgo-wrap .form-table th{width:210px}
+.pixelgo-wrap textarea.code,.pixelgo-wrap input.code{font-family:Consolas,Monaco,monospace;font-size:12px}
+.pixelgo-wrap .px-inline{display:inline}.pixelgo-wrap .px-inline .button-link{color:#2271b1;text-decoration:underline;cursor:pointer}
+.pixelgo-wrap .px-inline .button-link-delete{color:#b32d2e}
+.pixelgo-wrap .px-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.pixelgo-wrap .px-checks label{display:inline-block;margin:0 14px 6px 0}
+.pixelgo-wrap .px-labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.pixelgo-wrap .px-labels span{display:block;font-size:12px;color:#50575e}
+@media (max-width:1100px){.pixelgo-wrap .px-grid2{grid-template-columns:1fr}}
+</style>
+<div class="wrap pixelgo-wrap">
+<h1 class="wp-heading-inline"><span class="dashicons dashicons-chart-area px-h1-icon" aria-hidden="true"></span>Pursae Pixel &rsaquo; {{.Title}}</h1>
+{{if eq .Page "custom"}}<a href="/wp-admin/pixelgo?page=custom&amp;new=1#px-custom-form" class="page-title-action">Add Custom Event</a>{{end}}
+<hr class="wp-header-end">
+{{template "notices" $}}
+
+{{/* ============================== Dashboard ============================== */}}
+{{if eq .Page ""}}
+<p class="px-sub">One event model for every ad platform, delivered from the browser and the server with the same event id.</p>
+<div class="px-cards">
+	<div class="px-card"><span class="lbl">Platforms enabled</span><span class="num">{{.ActiveCount}}</span><span class="sub">of {{len .Platforms}}</span></div>
+	<div class="px-card"><span class="lbl">Server-side ready</span><span class="num">{{.ServerCount}}</span><span class="sub">with an API token</span></div>
+	<div class="px-card good{{if not .Delivered}} is-zero{{end}}"><span class="lbl">Delivered (7 days)</span><span class="num">{{.Delivered}}</span><span class="sub">server-side events</span></div>
+	<div class="px-card bad{{if not .Failed}} is-zero{{end}}"><span class="lbl">Failed (7 days)</span><span class="num">{{.Failed}}</span><span class="sub">see the Delivery Log</span></div>
+</div>
+<div class="px-grid2">
+<div>
+<div class="postbox"><h2 class="hndle">Platforms</h2><div class="inside"><ul class="px-list">
+{{range .Platforms}}<li class="px-plat{{if .Active}} is-on{{end}}"><span class="px-plat-name"><a href="/wp-admin/pixelgo?page=pixels#ids_{{.Def.Key}}"><strong>{{.Def.Name}}</strong></a>{{if .Cfg.IDs}}<span class="px-plat-ids"> &mdash; {{range $i, $id := .Cfg.IDs}}{{if $i}}, {{end}}<code>{{$id}}</code>{{end}}</span>{{end}}</span>
+<span class="px-plat-meta">{{if .Active}}<span class="px-ok px-state">Active</span>{{else}}<span class="px-no px-state">Off</span>{{end}}<span class="px-sep"> &middot; </span><span class="px-srv">server-side {{if and .Active .Cfg.ServerSide}}<span class="px-ok">on</span>{{else}}<span class="px-no">off</span>{{end}}</span><span class="px-sep"> &middot; </span><span class="px-badge">{{.ConsentOn}}</span></span></li>{{end}}
+</ul></div></div>
+<div class="postbox"><h2 class="hndle">Latest server-side events</h2><div class="inside">
+{{if .Logs}}<table class="widefat striped"><thead><tr><th>Time</th><th>Platform</th><th>Event</th><th>Status</th></tr></thead><tbody>
+{{range .Logs}}<tr><td>{{.When}}</td><td>{{.Platform}}</td><td>{{.Event}}</td><td>{{if eq .Stat "ok"}}<span class="px-ok">ok</span>{{else if eq .Stat "error"}}<span class="px-err">error</span>{{else}}{{.Stat}}{{end}}</td></tr>{{end}}</tbody></table>
+<p><a href="/wp-admin/pixelgo?page=logs">Open the Delivery Log &rarr;</a></p>{{else}}<p>No server-side events yet. Browser events are not logged; add an API token under Pixels &amp; APIs to deliver server-side.</p>{{end}}
+</div></div>
+</div>
+<div class="postbox"><h2 class="hndle">Getting started</h2><div class="inside"><ul class="px-list">
+{{range .Checklist}}<li class="px-step{{if .Done}} is-done{{end}}"><span>{{.Label}}</span><span>{{if .Done}}<span class="px-ok">&#10003;</span>{{else}}<span class="px-no">&#9675;</span>{{end}}</span></li>{{end}}
+</ul></div></div>
+</div>
+
+{{/* ============================== Pixels & APIs ============================== */}}
+{{else if eq .Page "pixels"}}
+<p class="px-sub">Add one or more IDs per platform. Server-side delivery uses the platform's API with the same event id as the browser tag, so each event is counted once.</p>
+<form method="post" action="/wp-admin/pixelgo">
+<input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="pixels"><input type="hidden" name="do" value="save_pixels">
+{{range .Platforms}}{{$row := .}}
+<div class="postbox"><h2 class="hndle">{{.Def.Name}} {{if .Active}}<span class="px-badge green">Active</span>{{end}}<span class="px-badge purple">{{.Def.Category}}</span></h2><div class="inside">
+<table class="form-table" role="presentation">
+<tr><th scope="row">Enable</th><td><label><input type="checkbox" name="enabled_{{.Def.Key}}" value="1" {{if .Cfg.Enabled}}checked{{end}}> Load the {{.Def.Name}} and send events to it</label></td></tr>
+<tr><th scope="row"><label for="ids_{{.Def.Key}}">{{.Def.IDLabel}}s</label></th><td><textarea id="ids_{{.Def.Key}}" name="ids_{{.Def.Key}}" rows="2" cols="40" class="code" placeholder="{{.Def.IDExample}}">{{.IDsText}}</textarea><p class="description">One per line, for example <code>{{.Def.IDExample}}</code>. Several IDs fire every event on each of them.</p></td></tr>
+<tr><th scope="row">Consent category</th><td><code>{{.Def.Category}}</code> <span class="description">Pursae Cookie keeps this tag inert until the visitor accepts the category.</span></td></tr>
+{{if .Def.TokenLabel}}
+<tr><th scope="row">Server-side delivery</th><td><label><input type="checkbox" name="server_{{.Def.Key}}" value="1" {{if .Cfg.ServerSide}}checked{{end}}> Send events from the server too</label></td></tr>
+<tr><th scope="row"><label for="token_{{.Def.Key}}">{{.Def.TokenLabel}}</label></th><td><input type="password" id="token_{{.Def.Key}}" name="token_{{.Def.Key}}" class="regular-text code" autocomplete="new-password" placeholder="{{if .HasToken}}saved &mdash; leave blank to keep{{else}}paste the token{{end}}">
+{{if .HasToken}}<label style="margin-left:10px"><input type="checkbox" name="rm_token_{{.Def.Key}}" value="1"> Remove saved token</label>{{end}}<p class="description">{{.Def.TokenHelp}} It is stored on the server and never shown again.</p></td></tr>
+{{if .Def.TestLabel}}<tr><th scope="row"><label for="test_{{.Def.Key}}">{{.Def.TestLabel}}</label></th><td><input type="text" id="test_{{.Def.Key}}" name="test_{{.Def.Key}}" value="{{.Cfg.TestCode}}" class="regular-text code"><p class="description">While set, server events appear under Test Events in the platform. Clear it for production.</p></td></tr>{{end}}
+{{if .Def.AccountLabel}}<tr><th scope="row"><label for="account_{{.Def.Key}}">{{.Def.AccountLabel}}</label></th><td><input type="text" id="account_{{.Def.Key}}" name="account_{{.Def.Key}}" value="{{.Cfg.AccountID}}" class="regular-text code" inputmode="numeric"></td></tr>{{end}}
+{{end}}
+{{if eq .Def.Key "gads"}}<tr><th scope="row">Conversion labels</th><td><div class="px-labels">{{range $d.Canon}}<label><span>{{.}}</span><input type="text" name="label_{{.}}" value="{{index $row.Labels .}}" class="regular-text code" placeholder="AbC-D_efG-h12" style="width:100%"></label>{{end}}</div><p class="description">The label after the slash of <code>AW-123456789/<em>label</em></code>. Events without a label are sent as remarketing events only.</p></td></tr>{{end}}
+</table></div></div>
+{{end}}
+<p class="submit"><button type="submit" class="button button-primary">Save Changes</button></p>
+</form>
+<div class="postbox"><h2 class="hndle">Send a test event</h2><div class="inside">
+<p>Sends one test event to a platform's server-side API using the saved settings. Save first.</p>
+{{range .Platforms}}{{if and .Cfg.ServerSide .HasToken .Cfg.IDs}}<form method="post" action="/wp-admin/pixelgo" class="px-inline" style="margin-right:8px"><input type="hidden" name="_wpnonce" value="{{$d.Nonce}}"><input type="hidden" name="page" value="pixels"><input type="hidden" name="do" value="test"><input type="hidden" name="platform" value="{{.Def.Key}}"><button type="submit" class="button">Test {{.Def.Name}}</button></form>{{end}}{{end}}
+{{if eq .ServerCount 0}}<em>No platform has server-side delivery and a token yet.</em>{{end}}
+</div></div>
+
+{{/* ============================== Events ============================== */}}
+{{else if eq .Page "events"}}
+<form method="post" action="/wp-admin/pixelgo">
+<input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="events"><input type="hidden" name="do" value="save_events">
+<div class="postbox"><h2 class="hndle">General events</h2><div class="inside"><table class="form-table" role="presentation">
+{{range .General}}<tr><th scope="row">{{.Label}}</th><td><label><input type="checkbox" name="general_{{.Key}}" value="1" {{if .On}}checked{{end}}> Enabled</label>{{if .Help}}<p class="description">{{.Help}}</p>{{end}}</td></tr>{{end}}
+<tr><th scope="row"><label for="scroll_depths">Scroll depths (%)</label></th><td><input type="text" id="scroll_depths" name="scroll_depths" value="{{.S.ScrollDepths}}" class="regular-text code"><p class="description">Comma separated, 1&ndash;100.</p></td></tr>
+<tr><th scope="row"><label for="time_seconds">Time on page (seconds)</label></th><td><input type="text" id="time_seconds" name="time_seconds" value="{{.S.TimeSeconds}}" class="regular-text code"></td></tr>
+<tr><th scope="row"><label for="download_exts">Download extensions</label></th><td><input type="text" id="download_exts" name="download_exts" value="{{.S.DownloadExts}}" class="large-text code"></td></tr>
+</table></div></div>
+<div class="postbox"><h2 class="hndle">WooCommerce funnel</h2><div class="inside">
+{{if not .WooActive}}<div class="notice notice-info inline"><p>The store plugin (Pursae Commerce) is not active. These events start working as soon as it is.</p></div>{{end}}
+<table class="form-table" role="presentation">
+{{range .Woo}}<tr><th scope="row">{{.Label}}</th><td><label><input type="checkbox" name="woo_{{.Key}}" value="1" {{if .On}}checked{{end}}> Enabled</label>{{if .Help}}<p class="description">{{.Help}}</p>{{end}}</td></tr>{{end}}
+<tr><th scope="row"><label for="content_id">Product ID sent</label></th><td><select id="content_id" name="content_id"><option value="id" {{if eq .S.ContentID "id"}}selected{{end}}>Product ID</option><option value="sku" {{if eq .S.ContentID "sku"}}selected{{end}}>SKU</option></select>
+ <label>Prefix <input type="text" name="id_prefix" value="{{.S.IDPrefix}}" class="small-text"></label> <label>Suffix <input type="text" name="id_suffix" value="{{.S.IDSuffix}}" class="small-text"></label><p class="description">Must match the IDs of your catalog feed.</p>
+<p><label><input type="checkbox" name="variation_ids" value="1" {{if .S.VariationIDs}}checked{{end}}> Use the ID of the chosen variation for variable products (cart, checkout and purchase events and the catalog feed, which then lists every variation with <code>item_group_id</code>)</label></p></td></tr>
+<tr><th scope="row"><label for="value_mode">Purchase value</label></th><td><select id="value_mode" name="value_mode"><option value="total" {{if eq .S.ValueMode "total"}}selected{{end}}>Order total (tax and shipping included)</option><option value="subtotal" {{if eq .S.ValueMode "subtotal"}}selected{{end}}>Items subtotal (shipping excluded)</option><option value="net" {{if eq .S.ValueMode "net"}}selected{{end}}>Net of tax and shipping</option></select></td></tr>
+<tr><th scope="row">Purchase once</th><td><label><input type="checkbox" name="purchase_once" value="1" {{if .S.PurchaseOnce}}checked{{end}}> Fire Purchase once per order, even if the thank-you page is reloaded</label></td></tr>
+<tr><th scope="row">Advanced matching</th><td><label><input type="checkbox" name="advanced_matching" value="1" {{if .S.Advanced}}checked{{end}}> Send hashed e-mail, phone and name of the buyer for better matching</label><p class="description">Values are hashed with SHA-256 before they leave your server.</p></td></tr>
+</table></div></div>
+<div class="postbox"><h2 class="hndle">Attribution</h2><div class="inside"><table class="form-table" role="presentation">
+<tr><th scope="row">Track campaign data</th><td><label><input type="checkbox" name="attribution" value="1" {{if .S.Attribution}}checked{{end}}> Keep UTM parameters and click ids (fbclid, gclid, ttclid, epik, msclkid) in a first-party cookie and use them in server-side events</label></td></tr>
+<tr><th scope="row"><label for="cookie_days">Cookie lifetime (days)</label></th><td><input type="number" id="cookie_days" name="cookie_days" value="{{.S.CookieDays}}" min="1" max="400" class="small-text"></td></tr>
+</table></div></div>
+<p class="submit"><button type="submit" class="button button-primary">Save Changes</button></p>
+</form>
+
+{{/* ============================== Custom events ============================== */}}
+{{else if eq .Page "custom"}}
+{{if .Edit}}
+<div class="postbox" id="px-custom-form"><h2 class="hndle">{{if .Edit.ID}}Edit custom event{{else}}New custom event{{end}}</h2><div class="inside">
+<form method="post" action="/wp-admin/pixelgo">
+<input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="custom"><input type="hidden" name="do" value="save_custom"><input type="hidden" name="id" value="{{.Edit.ID}}">
+<table class="form-table" role="presentation">
+<tr><th scope="row"><label for="ce_name">Event name</label></th><td><input type="text" id="ce_name" name="name" value="{{.Edit.Name}}" class="regular-text" maxlength="40" required><p class="description">Standard names (Lead, Contact, Subscribe, CompleteRegistration&hellip;) map to each platform's own event; any other name is sent as a custom event.</p></td></tr>
+<tr><th scope="row"><label for="ce_trigger">Trigger</label></th><td><select id="ce_trigger" name="trigger">{{range .Triggers}}<option value="{{.Key}}" {{if eq .Key $d.Edit.Trigger}}selected{{end}}>{{.Label}}</option>{{end}}</select></td></tr>
+<tr><th scope="row"><label for="ce_selector">CSS selector</label></th><td><input type="text" id="ce_selector" name="selector" value="{{.Edit.Selector}}" class="regular-text code" placeholder=".buy-button, #signup-form"><p class="description">For the click and form submit triggers.</p></td></tr>
+<tr><th scope="row"><label for="ce_url">URL contains</label></th><td><input type="text" id="ce_url" name="url" value="{{.Edit.URL}}" class="regular-text code" placeholder="/pricing"><p class="description">The page-visit trigger fires on matching URLs; for other triggers it limits where they run. Empty: everywhere.</p></td></tr>
+<tr><th scope="row"><label for="ce_number">Scroll % / seconds</label></th><td><input type="number" id="ce_number" name="number" value="{{.Edit.Number}}" min="0" max="3600" class="small-text"></td></tr>
+<tr><th scope="row"><label for="ce_value">Value</label></th><td><input type="text" id="ce_value" name="value" value="{{.Edit.Value}}" class="small-text" placeholder="10.00"> <input type="text" name="currency" value="{{.Edit.Currency}}" class="small-text" maxlength="3" placeholder="USD"></td></tr>
+<tr><th scope="row"><label for="ce_params">Parameters</label></th><td><textarea id="ce_params" name="params" rows="4" cols="50" class="code" placeholder="plan=pro&#10;source=header">{{.EditParams}}</textarea><p class="description">One <code>key=value</code> per line.</p></td></tr>
+<tr><th scope="row">Platforms</th><td class="px-checks">{{range $d.Platforms}}<label><input type="checkbox" name="platforms" value="{{.Def.Key}}" {{if $d.Selected $d.Edit.Platforms .Def.Key}}checked{{end}}> {{.Def.Name}}</label>{{end}}<p class="description">None ticked: every enabled platform.</p></td></tr>
+<tr><th scope="row">Options</th><td><label><input type="checkbox" name="once" value="1" {{if .Edit.Once}}checked{{end}}> Once per visitor session</label><br><label><input type="checkbox" name="enabled" value="1" {{if .Edit.Enabled}}checked{{end}}> Enabled</label></td></tr>
+</table>
+<p class="submit"><button type="submit" class="button button-primary">Save Event</button> <a href="/wp-admin/pixelgo?page=custom" class="button">Cancel</a></p>
+</form></div></div>
+{{end}}
+<table class="wp-list-table widefat fixed striped"><thead><tr><th>Name</th><th>Trigger</th><th>Where</th><th>Platforms</th><th>Status</th></tr></thead><tbody>
+{{range .S.Custom}}<tr><td><strong><a href="/wp-admin/pixelgo?page=custom&amp;edit={{.ID}}#px-custom-form">{{.Name}}</a></strong>
+<div class="row-actions visible"><a href="/wp-admin/pixelgo?page=custom&amp;edit={{.ID}}#px-custom-form">Edit</a> |
+<form method="post" action="/wp-admin/pixelgo" class="px-inline"><input type="hidden" name="_wpnonce" value="{{$d.Nonce}}"><input type="hidden" name="page" value="custom"><input type="hidden" name="do" value="custom_toggle"><input type="hidden" name="id" value="{{.ID}}"><button type="submit" class="button-link">{{if .Enabled}}Disable{{else}}Enable{{end}}</button></form> |
+<form method="post" action="/wp-admin/pixelgo" class="px-inline" data-confirm="Delete this event?"><input type="hidden" name="_wpnonce" value="{{$d.Nonce}}"><input type="hidden" name="page" value="custom"><input type="hidden" name="do" value="custom_delete"><input type="hidden" name="id" value="{{.ID}}"><button type="submit" class="button-link button-link-delete">Delete</button></form></div></td>
+<td>{{index $d.TrigLabel .Trigger}}{{if .Selector}} <code>{{.Selector}}</code>{{end}}{{if .Number}} ({{.Number}}){{end}}</td><td>{{if .URL}}<code>{{.URL}}</code>{{else}}Everywhere{{end}}</td>
+<td>{{if .Platforms}}{{range .Platforms}}<span class="px-badge">{{.}}</span> {{end}}{{else}}All enabled{{end}}</td><td>{{if .Enabled}}<span class="px-ok">Enabled</span>{{else}}<span class="px-no">Disabled</span>{{end}}</td></tr>
+{{else}}<tr><td colspan="5">No custom events yet. <a href="/wp-admin/pixelgo?page=custom&amp;new=1#px-custom-form">Add the first one</a>.</td></tr>{{end}}
+</tbody></table>
+
+{{/* ============================== Product feed ============================== */}}
+{{else if eq .Page "feed"}}
+<p class="px-sub">A catalog feed (RSS 2.0 with Google Merchant fields) for Meta Commerce Manager, Google Merchant Center, Pinterest and TikTok catalogs. Currently {{.FeedCount}} published products.</p>
+<form method="post" action="/wp-admin/pixelgo">
+<input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="feed"><input type="hidden" name="do" value="save_feed">
+<div class="postbox"><h2 class="hndle">Feed</h2><div class="inside"><table class="form-table" role="presentation">
+<tr><th scope="row">Enable</th><td><label><input type="checkbox" name="feed_enabled" value="1" {{if .S.FeedEnabled}}checked{{end}}> Publish the product feed</label></td></tr>
+<tr><th scope="row"><label for="feed_brand">Brand</label></th><td><input type="text" id="feed_brand" name="feed_brand" value="{{.S.FeedBrand}}" class="regular-text" placeholder="Site title"></td></tr>
+<tr><th scope="row"><label for="feed_condition">Condition</label></th><td><select id="feed_condition" name="feed_condition"><option value="new" {{if eq .S.FeedCondition "new"}}selected{{end}}>New</option><option value="refurbished" {{if eq .S.FeedCondition "refurbished"}}selected{{end}}>Refurbished</option><option value="used" {{if eq .S.FeedCondition "used"}}selected{{end}}>Used</option></select></td></tr>
+<tr><th scope="row"><label for="feed_cat">Google product category</label></th><td><input type="text" id="feed_cat" name="feed_google_category" value="{{.S.FeedGoogleCat}}" class="large-text" placeholder="Apparel &amp; Accessories &gt; Clothing"></td></tr>
+<tr><th scope="row">Feed URL</th><td>{{if .FeedURL}}<input type="text" readonly class="large-text code" value="{{.FeedURL}}" data-select-on-focus>{{else}}<em>Enable the feed and save to get its URL.</em>{{end}}</td></tr>
+</table></div></div>
+<p class="submit"><button type="submit" class="button button-primary">Save Changes</button></p>
+</form>
+{{if .FeedURL}}<form method="post" action="/wp-admin/pixelgo" data-confirm="The old feed URL stops working. Continue?"><input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="feed"><input type="hidden" name="do" value="regen_token"><button type="submit" class="button">Regenerate feed URL</button></form>{{end}}
+<div class="postbox" style="margin-top:16px"><h2 class="hndle">How to use it</h2><div class="inside">
+<p><strong>Meta Commerce Manager:</strong> Catalog &rsaquo; Data sources &rsaquo; Add items &rsaquo; Data feed &rsaquo; Scheduled feed, paste the URL and pick a daily or hourly schedule.</p>
+<p><strong>Google Merchant Center:</strong> Products &rsaquo; Feeds &rsaquo; Add feed &rsaquo; Scheduled fetch, paste the URL.</p>
+<p>Product IDs in the feed follow the &ldquo;Product ID sent&rdquo; setting under Events, so catalog items and pixel events match.</p></div></div>
+
+{{/* ============================== Delivery log ============================== */}}
+{{else if eq .Page "logs"}}
+<form method="get" action="/wp-admin/pixelgo" class="px-filters"><input type="hidden" name="page" value="logs">
+<select name="platform"><option value="">All platforms</option>{{range .Platforms}}<option value="{{.Def.Key}}" {{if eq .Def.Key $d.FPlatform}}selected{{end}}>{{.Def.Name}}</option>{{end}}</select>
+<select name="status"><option value="">All statuses</option><option value="ok" {{if eq .FStatus "ok"}}selected{{end}}>ok</option><option value="error" {{if eq .FStatus "error"}}selected{{end}}>error</option><option value="skipped" {{if eq .FStatus "skipped"}}selected{{end}}>skipped</option></select>
+<input type="search" name="s" value="{{.FSearch}}" placeholder="Event or event id"><button type="submit" class="button">Filter</button></form>
+<table class="wp-list-table widefat fixed striped"><thead><tr><th style="width:150px">Time</th><th style="width:100px">Platform</th><th>Event</th><th>Event ID</th><th style="width:80px">Source</th><th style="width:80px">Status</th><th>Detail</th></tr></thead><tbody>
+{{range .Logs}}<tr><td>{{.When}}</td><td>{{.Platform}}</td><td>{{.Event}}</td><td><code>{{.EventID}}</code></td><td>{{.Source}}</td><td>{{if eq .Stat "ok"}}<span class="px-ok">ok</span>{{else if eq .Stat "error"}}<span class="px-err">error</span>{{else}}{{.Stat}}{{end}}{{if .Code}} <small>{{.Code}}</small>{{end}}</td><td>{{.Message}}{{if .CanRetry}}<form method="post" action="/wp-admin/pixelgo" style="margin-top:4px"><input type="hidden" name="_wpnonce" value="{{$.Nonce}}"><input type="hidden" name="page" value="logs"><input type="hidden" name="do" value="retry_purchase"><input type="hidden" name="order_id" value="{{.OrderID}}"><button type="submit" class="button button-small">Retry</button></form>{{end}}</td></tr>
+{{else}}<tr><td colspan="7">No entries.</td></tr>{{end}}</tbody></table>
+<div class="tablenav bottom"><div class="tablenav-pages"><span class="displaying-num">{{.Total}} items</span>
+{{if gt .PageNum 1}}<a class="button" href="/wp-admin/pixelgo?page=logs&amp;paged={{.Prev}}{{if .QS}}&amp;{{.QS}}{{end}}">&lsaquo; Newer</a>{{end}}
+<span class="paging-input">Page {{.PageNum}} of {{.NumPages}}</span>
+{{if lt .PageNum .NumPages}}<a class="button" href="/wp-admin/pixelgo?page=logs&amp;paged={{.Next}}{{if .QS}}&amp;{{.QS}}{{end}}">Older &rsaquo;</a>{{end}}</div></div>
+<form method="post" action="/wp-admin/pixelgo" data-confirm="Delete the whole delivery log?" style="margin-top:12px"><input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="logs"><input type="hidden" name="do" value="clear_log"><button type="submit" class="button">Clear log</button></form>
+
+{{/* ============================== Settings ============================== */}}
+{{else if eq .Page "settings"}}
+<form method="post" action="/wp-admin/pixelgo">
+<input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="settings"><input type="hidden" name="do" value="save_settings">
+<div class="postbox"><h2 class="hndle">General</h2><div class="inside"><table class="form-table" role="presentation">
+<tr><th scope="row">Consent</th><td><label><input type="checkbox" name="require_consent" value="1" {{if .S.RequireConsent}}checked{{end}}> Require consent through Pursae Cookie</label><p class="description">Tags stay inert until the visitor accepts their category. {{if not .CookieOn}}<strong>Pursae Cookie is not active</strong> &mdash; tags currently load for everyone.{{end}}</p></td></tr>
+<tr><th scope="row">Do not track these roles</th><td class="px-checks">{{range .Roles}}<label><input type="checkbox" name="exclude_roles" value="{{.Slug}}" {{if .Excluded}}checked{{end}}> {{.Name}}</label>{{end}}<p class="description">Logged-in users with these roles are never tracked.</p></td></tr>
+<tr><th scope="row">Delivery log</th><td><label><input type="checkbox" name="log_server" value="1" {{if .S.LogServer}}checked{{end}}> Log server-side events</label> &nbsp; <label>Keep for <input type="number" name="log_retention_days" value="{{.S.LogRetention}}" min="1" max="365" class="small-text"> days</label></td></tr>
+<tr><th scope="row">Debug mode</th><td><label><input type="checkbox" name="debug" value="1" {{if .S.Debug}}checked{{end}}> Print every event to the browser console</label></td></tr>
+</table></div></div>
+<p class="submit"><button type="submit" class="button button-primary">Save Changes</button></p>
+</form>
+<div class="px-grid2">
+<div class="postbox"><h2 class="hndle">Export &amp; import</h2><div class="inside">
+<p><a class="button" href="/wp-admin/pixelgo?action=export&amp;_wpnonce={{.Nonce}}">Download settings (JSON)</a> <span class="description">API tokens and the feed token are not included.</span></p>
+<form method="post" action="/wp-admin/pixelgo"><input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="settings"><input type="hidden" name="do" value="import">
+<p><textarea name="json" rows="6" class="large-text code" placeholder="Paste exported settings here"></textarea></p><p><button type="submit" class="button">Import</button> <span class="description">Stored tokens are kept.</span></p></form></div></div>
+<div class="postbox"><h2 class="hndle">Reset</h2><div class="inside"><form method="post" action="/wp-admin/pixelgo"><input type="hidden" name="_wpnonce" value="{{.Nonce}}"><input type="hidden" name="page" value="settings"><input type="hidden" name="do" value="reset">
+<p>Removes every ID, token and custom event. Type <code>reset</code> to confirm.</p><p><input type="text" name="confirm" class="regular-text" autocomplete="off"> <button type="submit" class="button button-link-delete">Reset to defaults</button></p></form></div></div>
+</div>
+{{end}}
+</div>
+{{end}}{{template "admin-footer" .}}{{end}}

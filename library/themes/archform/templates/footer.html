@@ -1,0 +1,25 @@
+	<footer id="colophon" class="site-footer">
+		<div class="wrap site-footer__statement">
+			<p class="site-footer__big">{{with theme_mod . "footer_statement"}}{{.}}{{else}}{{$.SiteName}}{{end}}</p>
+			{{with theme_mod . "cta_label"}}<a class="link-arrow" href="{{theme_mod $ "cta_url"}}">{{.}} <span aria-hidden="true">&#8599;</span></a>{{end}}
+		</div>
+		<div class="wrap site-footer__grid">
+			<div class="footer-brand">
+				<p class="footer-brand__name">{{.SiteName}}</p>
+				{{with .Description}}<p class="footer-brand__text">{{.}}</p>{{end}}
+				{{with theme_mod . "address"}}<p class="footer-brand__address">{{.}}</p>{{end}}
+			</div>
+			{{if is_active_sidebar . "footer-1"}}<div class="footer-widgets">
+				{{dynamic_sidebar . "footer-1"}}
+			</div>{{end}}
+		</div>
+		<div class="wrap site-info">
+			{{if has_nav_menu . "footer"}}<nav class="footer-navigation" aria-label="Footer menu">{{nav_menu . "footer"}}</nav>{{end}}
+			<p class="site-info__text">{{.PrivacyLink}}<span>{{with theme_mod . "footer_text"}}{{.}}{{else}}&copy; {{$.SiteName}}{{end}}</span><span class="site-info__credit">Powered by <a href="https://github.com/pursae">Pursae</a></span></p>
+		</div>
+	</footer><!-- #colophon -->
+</div><!-- #page -->
+
+{{.Footer}}{{.AdminBar}}
+</body>
+</html>

@@ -1,0 +1,65 @@
+{{define "admin/gontact-integration"}}{{template "admin-header" .}}{{with .Data}}
+<link rel="stylesheet" id="contact-form-7-admin-css" href="/wp-content/gontact-form/admin.css?ver=6.2.3" media="all" />
+<div class="wrap" id="wpcf7-integration">
+<h1>Integration with External API</h1>
+<hr class="wp-header-end">
+{{template "notices" $}}
+<p>You can expand the possibilities of your contact forms by integrating them with external services. For details, see <a href="https://pursae.com/docs/built-in-plugins/gontact-form/" target="_blank" rel="noopener">Integration with external APIs</a>.</p>
+
+<div class="card{{if .RecaptchaActive}} active{{end}}" id="recaptcha">
+	<h2 class="title">reCAPTCHA</h2>
+	<div class="infobox">reCAPTCHA protects you against spam and other types of automated abuse. With the reCAPTCHA (v3) integration module, you can block abusive form submissions by spam bots. For details, see <a href="https://pursae.com/docs/built-in-plugins/gontact-form/" target="_blank" rel="noopener">reCAPTCHA (v3)</a>.</div>
+	<br class="clear" />
+	<div class="inside">
+	{{if .RecaptchaActive}}<p class="dashicons-before dashicons-yes">reCAPTCHA is active on this site.</p>{{end}}
+	{{if or (eq .Service "recaptcha") (not .RecaptchaActive)}}
+	<form method="post" action="/wp-admin/admin?page=wpcf7-integration">
+		<input type="hidden" name="_wpnonce" value="{{.Nonce}}" /><input type="hidden" name="service" value="recaptcha" />
+		<table class="form-table"><tbody>
+			<tr><th scope="row"><label for="recaptcha-sitekey">Site Key</label></th><td><input type="text" aria-required="true" value="{{.RecaptchaSite}}" id="recaptcha-sitekey" name="sitekey" class="regular-text code" /></td></tr>
+			<tr><th scope="row"><label for="recaptcha-secret">Secret Key</label></th><td><input type="text" aria-required="true" value="" id="recaptcha-secret" name="secret" class="regular-text code" /></td></tr>
+		</tbody></table>
+		<p class="submit"><input type="submit" class="button button-primary" value="Save Changes" /></p>
+	</form>
+	{{else}}
+	<table class="form-table"><tbody>
+		<tr><th scope="row">Site Key</th><td class="code">{{.RecaptchaSite}}</td></tr>
+		<tr><th scope="row">Secret Key</th><td class="code">{{.RecaptchaSecret}}</td></tr>
+	</tbody></table>
+	<form method="post" action="/wp-admin/admin?page=wpcf7-integration">
+		<input type="hidden" name="_wpnonce" value="{{.Nonce}}" /><input type="hidden" name="service" value="recaptcha" /><input type="hidden" name="reset" value="1" />
+		<p class="submit"><input type="submit" class="button" value="Remove Keys" /></p>
+	</form>
+	{{end}}
+	</div>
+</div>
+
+<div class="card{{if .TurnstileActive}} active{{end}}" id="turnstile">
+	<h2 class="title">Turnstile</h2>
+	<div class="infobox">Cloudflare Turnstile is a CAPTCHA alternative that confirms web visitors are real and blocks unwanted bots without slowing down web experiences for real users. For details, see <a href="https://pursae.com/docs/built-in-plugins/gontact-form/" target="_blank" rel="noopener">Turnstile integration</a>.</div>
+	<br class="clear" />
+	<div class="inside">
+	{{if .TurnstileActive}}<p class="dashicons-before dashicons-yes">Turnstile is active on this site.</p>{{end}}
+	{{if or (eq .Service "turnstile") (not .TurnstileActive)}}
+	<form method="post" action="/wp-admin/admin?page=wpcf7-integration">
+		<input type="hidden" name="_wpnonce" value="{{.Nonce}}" /><input type="hidden" name="service" value="turnstile" />
+		<table class="form-table"><tbody>
+			<tr><th scope="row"><label for="turnstile-sitekey">Site Key</label></th><td><input type="text" aria-required="true" value="{{.TurnstileSite}}" id="turnstile-sitekey" name="sitekey" class="regular-text code" /></td></tr>
+			<tr><th scope="row"><label for="turnstile-secret">Secret Key</label></th><td><input type="text" aria-required="true" value="" id="turnstile-secret" name="secret" class="regular-text code" /></td></tr>
+		</tbody></table>
+		<p class="submit"><input type="submit" class="button button-primary" value="Save Changes" /></p>
+	</form>
+	{{else}}
+	<table class="form-table"><tbody>
+		<tr><th scope="row">Site Key</th><td class="code">{{.TurnstileSite}}</td></tr>
+		<tr><th scope="row">Secret Key</th><td class="code">{{.TurnstileSecret}}</td></tr>
+	</tbody></table>
+	<form method="post" action="/wp-admin/admin?page=wpcf7-integration">
+		<input type="hidden" name="_wpnonce" value="{{.Nonce}}" /><input type="hidden" name="service" value="turnstile" /><input type="hidden" name="reset" value="1" />
+		<p class="submit"><input type="submit" class="button" value="Remove Keys" /></p>
+	</form>
+	{{end}}
+	</div>
+</div>
+</div>
+{{end}}{{template "admin-footer" .}}{{end}}

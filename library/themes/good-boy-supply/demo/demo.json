@@ -1,0 +1,586 @@
+{
+ "version": 1,
+ "options": {
+  "blogname": "Good Boy Supply",
+  "blogdescription": "Gear and treats for very good pets"
+ },
+ "media": [
+  {
+   "id": "hero",
+   "file": "demo/images/good-boy-supply-hero.jpg",
+   "alt": "A happy dog with a rope toy on a sunny yellow background"
+  },
+  {
+   "id": "about",
+   "file": "demo/images/good-boy-supply-about.jpg",
+   "alt": "The office dogs on their beds"
+  },
+  {
+   "id": "cat-dogs",
+   "file": "demo/images/good-boy-supply-cat-dogs.jpg",
+   "alt": "Dogs"
+  },
+  {
+   "id": "cat-cats",
+   "file": "demo/images/good-boy-supply-cat-cats.jpg",
+   "alt": "Cats"
+  },
+  {
+   "id": "cat-toys",
+   "file": "demo/images/good-boy-supply-cat-toys.jpg",
+   "alt": "Toys"
+  },
+  {
+   "id": "cat-care",
+   "file": "demo/images/good-boy-supply-cat-care.jpg",
+   "alt": "Treats & Care"
+  },
+  {
+   "id": "p-orthopedic-dog-bed",
+   "file": "demo/images/good-boy-supply-p-orthopedic-dog-bed.jpg",
+   "alt": "Orthopedic Dog Bed"
+  },
+  {
+   "id": "p-leather-leash",
+   "file": "demo/images/good-boy-supply-p-leather-leash.jpg",
+   "alt": "Leather Leash"
+  },
+  {
+   "id": "p-reflective-harness",
+   "file": "demo/images/good-boy-supply-p-reflective-harness.jpg",
+   "alt": "Reflective Harness"
+  },
+  {
+   "id": "p-ceramic-bowl",
+   "file": "demo/images/good-boy-supply-p-ceramic-bowl.jpg",
+   "alt": "Ceramic Food Bowl"
+  },
+  {
+   "id": "p-cat-tree",
+   "file": "demo/images/good-boy-supply-p-cat-tree.jpg",
+   "alt": "Cat Tree Tower"
+  },
+  {
+   "id": "p-cat-scratcher",
+   "file": "demo/images/good-boy-supply-p-cat-scratcher.jpg",
+   "alt": "Cardboard Scratcher"
+  },
+  {
+   "id": "p-feather-wand",
+   "file": "demo/images/good-boy-supply-p-feather-wand.jpg",
+   "alt": "Feather Wand"
+  },
+  {
+   "id": "p-rope-tug",
+   "file": "demo/images/good-boy-supply-p-rope-tug.jpg",
+   "alt": "Cotton Rope Tug"
+  },
+  {
+   "id": "p-squeaky-bone",
+   "file": "demo/images/good-boy-supply-p-squeaky-bone.jpg",
+   "alt": "Squeaky Rubber Bone"
+  },
+  {
+   "id": "p-grooming-brush",
+   "file": "demo/images/good-boy-supply-p-grooming-brush.jpg",
+   "alt": "Grooming Brush"
+  },
+  {
+   "id": "p-salmon-treats",
+   "file": "demo/images/good-boy-supply-p-salmon-treats.jpg",
+   "alt": "Salmon Treats"
+  },
+  {
+   "id": "p-puppy-starter-kit",
+   "file": "demo/images/good-boy-supply-p-puppy-starter-kit.jpg",
+   "alt": "Puppy Starter Kit"
+  }
+ ],
+ "pages": [
+  {
+   "slug": "home",
+   "title": "Home",
+   "front_page": true,
+   "content": "<!-- wp:cover {\"url\":\"{{media:hero}}\",\"dimRatio\":40,\"minHeight\":560,\"align\":\"full\",\"className\":\"gs-hero\",\"id\":{{media_id:hero}}} --><div class=\"wp-block-cover alignfull gs-hero\" style=\"min-height:560px\"><span aria-hidden=\"true\" class=\"wp-block-cover__background has-background-dim-40 has-background-dim\"></span><img class=\"wp-block-cover__image-background wp-image-{{media_id:hero}}\" alt=\"\" src=\"{{media:hero}}\" data-object-fit=\"cover\"/><div class=\"wp-block-cover__inner-container\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">Spring collection</p><!-- /wp:paragraph --><!-- wp:heading {\"level\":1} --><h1 class=\"wp-block-heading\">Gear for very good pets.</h1><!-- /wp:heading --><!-- wp:paragraph --><p>Comfy beds, tough toys and honest treats. Everything tested by our office dogs, Biscuit and Juno, before it reaches you.</p><!-- /wp:paragraph --><!-- wp:group {\"className\":\"gs-row\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-row\"><!-- wp:buttons --><div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"/shop/\">Shop the collection</a></div><!-- /wp:button --></div><!-- /wp:buttons --><!-- wp:buttons --><div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"{{page:about}}\">Meet the testers</a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:group --></div><!-- /wp:group --></div></div><!-- /wp:cover --><!-- wp:group {\"className\":\"gs-section gs-bg-primary\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section gs-bg-primary\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:group {\"className\":\"gs-feature\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-feature\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Free delivery</h3><!-- /wp:heading --><!-- wp:paragraph --><p>On orders over $60</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-feature\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-feature\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Easy exchanges</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Wrong size? Swap it free</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-feature\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-feature\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Pet tested</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Approved by real dogs and cats</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-feature\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-feature\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">1% for shelters</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Of every order, every month</p><!-- /wp:paragraph --></div><!-- /wp:group --></div><!-- /wp:group --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:group {\"className\":\"gs-row\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-row\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">Shop by pet</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Everything for dogs, cats and their people</h2><!-- /wp:heading --></div><!-- /wp:group --><!-- wp:buttons --><div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"/shop/\">Browse the shop</a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:group --><!-- wp:shortcode -->[product_categories number=\"4\" columns=\"4\" hide_empty=\"1\"]<!-- /wp:shortcode --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">Bestsellers</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Tail-wag approved</h2><!-- /wp:heading --></div><!-- /wp:group --><!-- wp:shortcode -->[products limit=\"4\" columns=\"4\" visibility=\"featured\" orderby=\"menu_order\" order=\"ASC\"]<!-- /wp:shortcode --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section gs-bg-skyl\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section gs-bg-skyl\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:columns --><div class=\"wp-block-columns\"><!-- wp:column --><div class=\"wp-block-column\"><!-- wp:image {\"id\":{{media_id:about}},\"sizeSlug\":\"large\"} --><figure class=\"wp-block-image size-large\"><img src=\"{{media:about}}\" alt=\"The office dogs on their beds\" class=\"wp-image-{{media_id:about}}\"/></figure><!-- /wp:image --></div><!-- /wp:column --><!-- wp:column --><div class=\"wp-block-column\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">Our testers</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Nothing ships until Biscuit says yes</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Every bed is slept on, every toy is chewed and every treat is taste-tested by the dogs and cats of our team. If it doesn't survive a week in the office, it doesn't make the shop.</p><!-- /wp:paragraph --><!-- wp:buttons --><div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"{{page:about}}\">Our story</a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:column --></div><!-- /wp:columns --></div><!-- /wp:group --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">Good to go</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Just arrived</h2><!-- /wp:heading --></div><!-- /wp:group --><!-- wp:shortcode -->[products limit=\"8\" columns=\"4\" orderby=\"date\" order=\"DESC\"]<!-- /wp:shortcode --><!-- wp:buttons --><div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"/shop/\">See everything</a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">&ldquo;Juno has destroyed every toy she's owned. The rope tug is on week six and still in one piece.&rdquo;</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Sam, verified buyer</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section gs-bg-accent\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section gs-bg-accent\"><!-- wp:group {\"className\":\"gs-row\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-row\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:heading --><h2 class=\"wp-block-heading\">New here? Treat yourself.</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Take 10% off your first order with the code WELCOME10. Your pet will never know.</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:buttons --><div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"/shop/\">Get 10% off: WELCOME10</a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:group --></div><!-- /wp:group -->"
+  },
+  {
+   "slug": "about",
+   "title": "Our testers",
+   "content": "<!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">About Good Boy Supply</p><!-- /wp:paragraph --><!-- wp:heading {\"level\":1} --><h1 class=\"wp-block-heading\">A pet shop run by pet people (and their pets)</h1><!-- /wp:heading --><!-- wp:paragraph --><p>We are a small team of dog walkers, cat sitters and one former vet nurse who got tired of gear that didn't last.</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:columns --><div class=\"wp-block-columns\"><!-- wp:column --><div class=\"wp-block-column\"><!-- wp:image {\"id\":{{media_id:about}},\"sizeSlug\":\"large\"} --><figure class=\"wp-block-image size-large\"><img src=\"{{media:about}}\" alt=\"The office dogs on their beds\" class=\"wp-image-{{media_id:about}}\"/></figure><!-- /wp:image --></div><!-- /wp:column --><!-- wp:column --><div class=\"wp-block-column\"><!-- wp:heading --><h2 class=\"wp-block-heading\">Tested in real life</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Biscuit, a ten-year-old beagle, tests beds. Juno, a terrier with a jaw like a vice, tests toys. Pixel the cat tests whatever she likes. Products that fail don't make the shop.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>We choose durable materials, honest ingredients and makers who treat animals well, and we give 1% of every order to local shelters.</p><!-- /wp:paragraph --></div><!-- /wp:column --></div><!-- /wp:columns --></div><!-- /wp:group --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section gs-bg-sand\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section gs-bg-sand\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:group {\"className\":\"gs-feature\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-feature\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Pet tested</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Every product spends a week with our office pets.</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-feature\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-feature\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Honest treats</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Short ingredient lists you can actually read.</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-feature\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-feature\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Giving back</h3><!-- /wp:heading --><!-- wp:paragraph --><p>1% of every order goes to local shelters.</p><!-- /wp:paragraph --></div><!-- /wp:group --></div><!-- /wp:group --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:heading --><h2 class=\"wp-block-heading\">Find something your pet will love</h2><!-- /wp:heading --><!-- wp:buttons --><div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"/shop/\">Visit the shop</a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:group -->"
+  },
+  {
+   "slug": "contact",
+   "title": "Contact",
+   "content": "<!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:columns --><div class=\"wp-block-columns\"><!-- wp:column --><div class=\"wp-block-column\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">Say hello</p><!-- /wp:paragraph --><!-- wp:heading {\"level\":1} --><h1 class=\"wp-block-heading\">Questions about sizes? We're here.</h1><!-- /wp:heading --><!-- wp:paragraph --><p>Send us your pet's measurements and we'll tell you which size fits. Photos of good boys and girls always welcome.</p><!-- /wp:paragraph --><!-- wp:list {\"className\":\"gs-plain-list\"} --><ul class=\"wp-block-list gs-plain-list\"><!-- wp:list-item --><li>8 Barkley Square, Old Town</li><!-- /wp:list-item --><!-- wp:list-item --><li>woof@goodboy.example</li><!-- /wp:list-item --><!-- wp:list-item --><li>+1 555 0177</li><!-- /wp:list-item --></ul><!-- /wp:list --></div><!-- /wp:column --><!-- wp:column --><div class=\"wp-block-column\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Opening hours</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Monday to Saturday, 9:00&ndash;19:00<br>Dogs welcome in the shop, always</p><!-- /wp:paragraph --><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Delivery</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Orders before 2 pm ship the same day. Wrong size? Exchanges are free within 30 days.</p><!-- /wp:paragraph --></div><!-- /wp:column --></div><!-- /wp:columns --></div><!-- /wp:group --></div><!-- /wp:group -->"
+  }
+ ],
+ "menus": [
+  {
+   "name": "Good Boy Supply menu",
+   "location": "primary",
+   "items": [
+    {
+     "title": "Shop",
+     "url": "/shop/",
+     "children": [
+      {
+       "title": "Dogs",
+       "url": "/product-category/dogs/"
+      },
+      {
+       "title": "Cats",
+       "url": "/product-category/cats/"
+      },
+      {
+       "title": "Toys",
+       "url": "/product-category/toys/"
+      },
+      {
+       "title": "Treats & Care",
+       "url": "/product-category/care/"
+      }
+     ]
+    },
+    {
+     "title": "Dogs",
+     "url": "/product-category/dogs/"
+    },
+    {
+     "title": "Cats",
+     "url": "/product-category/cats/"
+    },
+    {
+     "title": "Toys",
+     "url": "/product-category/toys/"
+    },
+    {
+     "title": "Our testers",
+     "page": "about"
+    },
+    {
+     "title": "Contact",
+     "page": "contact"
+    }
+   ]
+  },
+  {
+   "name": "Footer menu",
+   "location": "footer",
+   "items": [
+    {
+     "title": "Shop",
+     "url": "/shop/"
+    },
+    {
+     "title": "Our testers",
+     "page": "about"
+    },
+    {
+     "title": "Contact",
+     "page": "contact"
+    },
+    {
+     "title": "My account",
+     "url": "/my-account/"
+    }
+   ]
+  }
+ ],
+ "goocommerce": {
+  "settings": {
+   "currency": "USD",
+   "currency_pos": "left",
+   "catalog_columns": 4,
+   "catalog_rows": 3
+  },
+  "categories": [
+   {
+    "slug": "dogs",
+    "name": "Dogs",
+    "description": "Beds, leads, harnesses and bowls for dogs of every size.",
+    "image": "cat-dogs"
+   },
+   {
+    "slug": "cats",
+    "name": "Cats",
+    "description": "Climbing, scratching and napping, sorted.",
+    "image": "cat-cats"
+   },
+   {
+    "slug": "toys",
+    "name": "Toys",
+    "description": "Tough toys, tested on our most destructive testers.",
+    "image": "cat-toys"
+   },
+   {
+    "slug": "care",
+    "name": "Treats & Care",
+    "description": "Honest treats and grooming essentials.",
+    "image": "cat-care"
+   }
+  ],
+  "attributes": [
+   {
+    "slug": "pet-size",
+    "name": "Size",
+    "terms": [
+     "S",
+     "M",
+     "L"
+    ]
+   },
+   {
+    "slug": "colour",
+    "name": "Colour",
+    "terms": [
+     "Sky",
+     "Butter"
+    ]
+   }
+  ],
+  "products": [
+   {
+    "slug": "orthopedic-dog-bed",
+    "name": "Orthopedic Dog Bed",
+    "type": "variable",
+    "regular_price": "89",
+    "categories": [
+     "dogs"
+    ],
+    "description": "<p>Ten centimetres of supportive memory foam under a removable, machine-washable cover with a raised bolster for chin-resting.</p><p>S fits dogs up to 10 kg, M up to 25 kg, L up to 45 kg. Non-slip base.</p>",
+    "short_description": "<p>Memory foam for old joints and young nappers.</p>",
+    "featured": true,
+    "menu_order": 1,
+    "reviews": [
+     {
+      "author": "Sam Okafor",
+      "email": "sam@example.com",
+      "rating": 5,
+      "content": "Biscuit-approved indeed. Our old lab sleeps through the night now."
+     },
+     {
+      "author": "Lena Fischer",
+      "email": "lena@example.com",
+      "rating": 5,
+      "content": "Cover washes beautifully. Ordered the L and it's perfect for our shepherd."
+     }
+    ],
+    "sku": "GB-101",
+    "attributes": [
+     {
+      "name": "Size",
+      "values": [
+       "S",
+       "M",
+       "L"
+      ],
+      "variation": true
+     }
+    ],
+    "variations": [
+     {
+      "attributes": {
+       "Size": "S"
+      },
+      "regular_price": "89",
+      "stock": 10,
+      "sku": "GB-101-1"
+     },
+     {
+      "attributes": {
+       "Size": "M"
+      },
+      "regular_price": "109",
+      "stock": 10,
+      "sku": "GB-101-2"
+     },
+     {
+      "attributes": {
+       "Size": "L"
+      },
+      "regular_price": "139",
+      "stock": 10,
+      "sku": "GB-101-3"
+     }
+    ],
+    "image": "p-orthopedic-dog-bed"
+   },
+   {
+    "slug": "leather-leash",
+    "name": "Leather Leash",
+    "type": "simple",
+    "regular_price": "34",
+    "categories": [
+     "dogs"
+    ],
+    "description": "<p>Vegetable-tanned leather that softens with every walk, with solid brass hardware and a padded handle.</p><p>1.5 m long, 15 mm wide.</p>",
+    "short_description": "<p>Soft leather, solid brass.</p>",
+    "sku": "GB-102",
+    "stock": 22,
+    "menu_order": 2,
+    "image": "p-leather-leash"
+   },
+   {
+    "slug": "reflective-harness",
+    "name": "Reflective Harness",
+    "type": "variable",
+    "regular_price": "39",
+    "categories": [
+     "dogs"
+    ],
+    "description": "<p>A no-pull harness with a front clip, padded chest plate and reflective piping for dark evening walks.</p><p>Measure around the widest part of the chest: S 40–55 cm, M 55–70 cm, L 70–90 cm.</p>",
+    "short_description": "<p>No-pull, padded and visible at night.</p>",
+    "menu_order": 3,
+    "sku": "GB-103",
+    "attributes": [
+     {
+      "name": "Size",
+      "values": [
+       "S",
+       "M",
+       "L"
+      ],
+      "variation": true
+     }
+    ],
+    "variations": [
+     {
+      "attributes": {
+       "Size": "S"
+      },
+      "regular_price": "39",
+      "stock": 15,
+      "sku": "GB-103-1",
+      "sale_price": "32"
+     },
+     {
+      "attributes": {
+       "Size": "M"
+      },
+      "regular_price": "39",
+      "stock": 15,
+      "sku": "GB-103-2"
+     },
+     {
+      "attributes": {
+       "Size": "L"
+      },
+      "regular_price": "42",
+      "stock": 15,
+      "sku": "GB-103-3"
+     }
+    ],
+    "image": "p-reflective-harness"
+   },
+   {
+    "slug": "ceramic-bowl",
+    "name": "Ceramic Food Bowl",
+    "type": "variable",
+    "regular_price": "22",
+    "categories": [
+     "dogs",
+     "cats"
+    ],
+    "description": "<p>A heavy stoneware bowl that doesn't slide or tip, glazed inside and out and dishwasher safe.</p><p>18 cm wide, holds 900 ml.</p>",
+    "short_description": "<p>Heavy, stable and dishwasher safe.</p>",
+    "menu_order": 4,
+    "sku": "GB-104",
+    "attributes": [
+     {
+      "name": "Colour",
+      "values": [
+       "Sky",
+       "Butter"
+      ],
+      "variation": true
+     }
+    ],
+    "variations": [
+     {
+      "attributes": {
+       "Colour": "Sky"
+      },
+      "regular_price": "22",
+      "stock": 20,
+      "sku": "GB-104-1"
+     },
+     {
+      "attributes": {
+       "Colour": "Butter"
+      },
+      "regular_price": "22",
+      "stock": 20,
+      "sku": "GB-104-2"
+     }
+    ],
+    "image": "p-ceramic-bowl"
+   },
+   {
+    "slug": "cat-tree",
+    "name": "Cat Tree Tower",
+    "type": "simple",
+    "regular_price": "129",
+    "categories": [
+     "cats"
+    ],
+    "description": "<p>Three levels of sisal posts, a hideaway cube and a plush hammock at the top for surveying the kingdom.</p><p>120 cm tall. Ships flat, assembles in ten minutes.</p>",
+    "short_description": "<p>Climb, scratch, nap, repeat.</p>",
+    "sku": "GB-201",
+    "featured": true,
+    "stock": 6,
+    "menu_order": 5,
+    "reviews": [
+     {
+      "author": "Nora Vance",
+      "email": "nora@example.com",
+      "rating": 5,
+      "content": "Pixel's competitor, our cat Mochi, now lives at the top. Very sturdy."
+     }
+    ],
+    "image": "p-cat-tree"
+   },
+   {
+    "slug": "cat-scratcher",
+    "name": "Cardboard Scratcher",
+    "type": "simple",
+    "regular_price": "18",
+    "categories": [
+     "cats"
+    ],
+    "description": "<p>A wave-shaped scratcher made from recycled corrugated card, with a pouch of organic catnip.</p><p>Reversible for twice the life.</p>",
+    "short_description": "<p>Saves the sofa.</p>",
+    "sku": "GB-202",
+    "stock": 30,
+    "menu_order": 6,
+    "image": "p-cat-scratcher"
+   },
+   {
+    "slug": "feather-wand",
+    "name": "Feather Wand",
+    "type": "simple",
+    "regular_price": "9",
+    "categories": [
+     "toys",
+     "cats"
+    ],
+    "description": "<p>A bamboo wand with a bell and a bundle of naturally shed feathers. Swappable toy ends.</p>",
+    "short_description": "<p>Irresistible to any cat.</p>",
+    "sku": "GB-301",
+    "stock": 40,
+    "menu_order": 7,
+    "image": "p-feather-wand"
+   },
+   {
+    "slug": "rope-tug",
+    "name": "Cotton Rope Tug",
+    "type": "simple",
+    "regular_price": "12",
+    "categories": [
+     "toys"
+    ],
+    "description": "<p>Thick braided cotton rope with two knots, for tug, fetch and a good chew. Cleans teeth as it goes.</p><p>45 cm long. Machine washable.</p>",
+    "short_description": "<p>Tug, fetch, chew, wash, repeat.</p>",
+    "sku": "GB-302",
+    "sale_price": "9",
+    "featured": true,
+    "stock": 35,
+    "menu_order": 8,
+    "reviews": [
+     {
+      "author": "Sam Okafor",
+      "email": "sam@example.com",
+      "rating": 5,
+      "content": "Juno-proof. That says everything."
+     }
+    ],
+    "image": "p-rope-tug"
+   },
+   {
+    "slug": "squeaky-bone",
+    "name": "Squeaky Rubber Bone",
+    "type": "simple",
+    "regular_price": "11",
+    "categories": [
+     "toys"
+    ],
+    "description": "<p>Natural rubber with a muffled squeaker, tough enough for strong chewers and soft enough for teeth.</p><p>Floats, so it's great for the beach.</p>",
+    "short_description": "<p>Squeaks, bounces, floats.</p>",
+    "sku": "GB-303",
+    "stock": 28,
+    "menu_order": 9,
+    "image": "p-squeaky-bone"
+   },
+   {
+    "slug": "grooming-brush",
+    "name": "Grooming Brush",
+    "type": "simple",
+    "regular_price": "16",
+    "categories": [
+     "care"
+    ],
+    "description": "<p>A double-sided brush: pins for detangling and soft bristles for a shine. Beech wood handle.</p>",
+    "short_description": "<p>Detangle and shine in one.</p>",
+    "sku": "GB-401",
+    "stock": 24,
+    "menu_order": 10,
+    "image": "p-grooming-brush"
+   },
+   {
+    "slug": "salmon-treats",
+    "name": "Salmon Treats",
+    "type": "simple",
+    "regular_price": "8",
+    "categories": [
+     "care"
+    ],
+    "description": "<p>Bite-size treats made from just two ingredients: wild salmon and sweet potato. Gently baked, never fried.</p><p>150 g bag, about 90 treats.</p>",
+    "short_description": "<p>Two ingredients. Zero fillers.</p>",
+    "sku": "GB-402",
+    "featured": true,
+    "stock": 50,
+    "menu_order": 11,
+    "reviews": [
+     {
+      "author": "Priya Shah",
+      "email": "priya@example.com",
+      "rating": 5,
+      "content": "My fussy whippet loses her mind for these."
+     }
+    ],
+    "image": "p-salmon-treats"
+   },
+   {
+    "slug": "puppy-starter-kit",
+    "name": "Puppy Starter Kit",
+    "type": "grouped",
+    "categories": [
+     "care",
+     "dogs"
+    ],
+    "menu_order": 12,
+    "description": "<p>A leather leash, a rope tug and a bag of salmon treats: everything a new puppy needs on day one.</p>",
+    "short_description": "<p>Day-one essentials for a new family member.</p>",
+    "children": [
+     "leather-leash",
+     "rope-tug",
+     "salmon-treats"
+    ],
+    "image": "p-puppy-starter-kit"
+   }
+  ],
+  "coupons": [
+   {
+    "code": "WELCOME10",
+    "type": "percent",
+    "amount": "10",
+    "description": "10% off your first order"
+   }
+  ],
+  "shipping": {
+   "zone": "Everywhere",
+   "flat_rate": "5",
+   "free_over": "60",
+   "local_pickup": true
+  }
+ }
+}

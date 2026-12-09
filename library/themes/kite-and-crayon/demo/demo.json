@@ -1,0 +1,560 @@
+{
+ "version": 1,
+ "options": {
+  "blogname": "Kite & Crayon",
+  "blogdescription": "Toys for curious minds"
+ },
+ "media": [
+  {
+   "id": "hero",
+   "file": "demo/images/kite-and-crayon-hero.jpg",
+   "alt": "Wooden toys and crayons on a bright playroom table"
+  },
+  {
+   "id": "about",
+   "file": "demo/images/kite-and-crayon-about.jpg",
+   "alt": "Children playing with wooden blocks"
+  },
+  {
+   "id": "cat-toys",
+   "file": "demo/images/kite-and-crayon-cat-toys.jpg",
+   "alt": "Toys"
+  },
+  {
+   "id": "cat-games",
+   "file": "demo/images/kite-and-crayon-cat-games.jpg",
+   "alt": "Games & Puzzles"
+  },
+  {
+   "id": "cat-art",
+   "file": "demo/images/kite-and-crayon-cat-art.jpg",
+   "alt": "Arts & Crafts"
+  },
+  {
+   "id": "cat-room",
+   "file": "demo/images/kite-and-crayon-cat-room.jpg",
+   "alt": "Kids' Room"
+  },
+  {
+   "id": "p-wooden-rainbow-stacker",
+   "file": "demo/images/kite-and-crayon-p-wooden-rainbow-stacker.jpg",
+   "alt": "Wooden Rainbow Stacker"
+  },
+  {
+   "id": "p-plush-fox",
+   "file": "demo/images/kite-and-crayon-p-plush-fox.jpg",
+   "alt": "Plush Fox"
+  },
+  {
+   "id": "p-building-blocks",
+   "file": "demo/images/kite-and-crayon-p-building-blocks.jpg",
+   "alt": "Building Blocks Set"
+  },
+  {
+   "id": "p-pull-along-duck",
+   "file": "demo/images/kite-and-crayon-p-pull-along-duck.jpg",
+   "alt": "Pull-along Duck"
+  },
+  {
+   "id": "p-world-puzzle",
+   "file": "demo/images/kite-and-crayon-p-world-puzzle.jpg",
+   "alt": "World Map Puzzle"
+  },
+  {
+   "id": "p-memory-game",
+   "file": "demo/images/kite-and-crayon-p-memory-game.jpg",
+   "alt": "Animal Memory Game"
+  },
+  {
+   "id": "p-crayon-set",
+   "file": "demo/images/kite-and-crayon-p-crayon-set.jpg",
+   "alt": "Chunky Crayon Set"
+  },
+  {
+   "id": "p-paint-easel",
+   "file": "demo/images/kite-and-crayon-p-paint-easel.jpg",
+   "alt": "Double Easel"
+  },
+  {
+   "id": "p-sketchbook",
+   "file": "demo/images/kite-and-crayon-p-sketchbook.jpg",
+   "alt": "Big Sketchbook"
+  },
+  {
+   "id": "p-star-night-light",
+   "file": "demo/images/kite-and-crayon-p-star-night-light.jpg",
+   "alt": "Star Night Light"
+  },
+  {
+   "id": "p-kids-backpack",
+   "file": "demo/images/kite-and-crayon-p-kids-backpack.jpg",
+   "alt": "Little Explorer Backpack"
+  },
+  {
+   "id": "p-birthday-bundle",
+   "file": "demo/images/kite-and-crayon-p-birthday-bundle.jpg",
+   "alt": "Birthday Bundle"
+  }
+ ],
+ "pages": [
+  {
+   "slug": "home",
+   "title": "Home",
+   "front_page": true,
+   "content": "<!-- wp:cover {\"url\":\"{{media:hero}}\",\"dimRatio\":40,\"minHeight\":560,\"align\":\"full\",\"className\":\"gs-hero\",\"id\":{{media_id:hero}}} --><div class=\"wp-block-cover alignfull gs-hero\" style=\"min-height:560px\"><span aria-hidden=\"true\" class=\"wp-block-cover__background has-background-dim-40 has-background-dim\"></span><img class=\"wp-block-cover__image-background wp-image-{{media_id:hero}}\" alt=\"\" src=\"{{media:hero}}\" data-object-fit=\"cover\"/><div class=\"wp-block-cover__inner-container\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">Play, make, imagine</p><!-- /wp:paragraph --><!-- wp:heading {\"level\":1} --><h1 class=\"wp-block-heading\">Toys that grow with them.</h1><!-- /wp:heading --><!-- wp:paragraph --><p>Wooden toys, clever games and real art supplies, chosen by teachers and parents to spark hours of open-ended play.</p><!-- /wp:paragraph --><!-- wp:group {\"className\":\"gs-row\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-row\"><!-- wp:buttons --><div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"/shop/\">Shop toys</a></div><!-- /wp:button --></div><!-- /wp:buttons --><!-- wp:buttons --><div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"{{page:about}}\">Our promise</a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:group --></div><!-- /wp:group --></div></div><!-- /wp:cover --><!-- wp:group {\"className\":\"gs-section gs-bg-minty\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section gs-bg-minty\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:group {\"className\":\"gs-feature\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-feature\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Gift wrapping</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Free on every order</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-feature\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-feature\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Safety first</h3><!-- /wp:heading --><!-- wp:paragraph --><p>EN 71 tested toys</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-feature\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-feature\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Sustainable wood</h3><!-- /wp:heading --><!-- wp:paragraph --><p>FSC-certified beech</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-feature\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-feature\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Free delivery</h3><!-- /wp:heading --><!-- wp:paragraph --><p>On orders over €50</p><!-- /wp:paragraph --></div><!-- /wp:group --></div><!-- /wp:group --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:group {\"className\":\"gs-row\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-row\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">Shop by kind of play</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Build, play, draw and dream</h2><!-- /wp:heading --></div><!-- /wp:group --><!-- wp:buttons --><div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"/shop/\">Browse the shop</a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:group --><!-- wp:shortcode -->[product_categories number=\"4\" columns=\"4\" hide_empty=\"1\"]<!-- /wp:shortcode --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">Favourites</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Played with every single day</h2><!-- /wp:heading --></div><!-- /wp:group --><!-- wp:shortcode -->[products limit=\"4\" columns=\"4\" visibility=\"featured\" orderby=\"menu_order\" order=\"ASC\"]<!-- /wp:shortcode --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section gs-bg-sun\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section gs-bg-sun\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:columns --><div class=\"wp-block-columns\"><!-- wp:column --><div class=\"wp-block-column\"><!-- wp:image {\"id\":{{media_id:about}},\"sizeSlug\":\"large\"} --><figure class=\"wp-block-image size-large\"><img src=\"{{media:about}}\" alt=\"Children playing with wooden blocks\" class=\"wp-image-{{media_id:about}}\"/></figure><!-- /wp:image --></div><!-- /wp:column --><!-- wp:column --><div class=\"wp-block-column\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">Our promise</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Made to be handed down</h2><!-- /wp:heading --><!-- wp:paragraph --><p>We choose toys that last for years and work for many ages: solid beech, water-based paints, sturdy card. If a toy can't survive two siblings, we don't sell it.</p><!-- /wp:paragraph --><!-- wp:buttons --><div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"{{page:about}}\">Our story</a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:column --></div><!-- /wp:columns --></div><!-- /wp:group --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">Good to go</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">New in the toy box</h2><!-- /wp:heading --></div><!-- /wp:group --><!-- wp:shortcode -->[products limit=\"8\" columns=\"4\" orderby=\"date\" order=\"DESC\"]<!-- /wp:shortcode --><!-- wp:buttons --><div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"/shop/\">See everything</a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">&ldquo;The rainbow stacker has been a tunnel, a bridge, a cradle and a racetrack. Best toy we own.&rdquo;</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Anaïs, mum of two</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section gs-bg-secondary\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section gs-bg-secondary\"><!-- wp:group {\"className\":\"gs-row\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-row\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:heading --><h2 class=\"wp-block-heading\">Welcome gift: 10% off</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Use WELCOME10 on your first order. Wrapped with a handwritten card, as always.</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:buttons --><div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"/shop/\">Get 10% off: WELCOME10</a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:group --></div><!-- /wp:group -->"
+  },
+  {
+   "slug": "about",
+   "title": "Our promise",
+   "content": "<!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">About Kite & Crayon</p><!-- /wp:paragraph --><!-- wp:heading {\"level\":1} --><h1 class=\"wp-block-heading\">A toy shop with a teacher's eye</h1><!-- /wp:heading --><!-- wp:paragraph --><p>We are two former primary school teachers who believe the best toys do less, so children do more.</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:columns --><div class=\"wp-block-columns\"><!-- wp:column --><div class=\"wp-block-column\"><!-- wp:image {\"id\":{{media_id:about}},\"sizeSlug\":\"large\"} --><figure class=\"wp-block-image size-large\"><img src=\"{{media:about}}\" alt=\"Children playing with wooden blocks\" class=\"wp-image-{{media_id:about}}\"/></figure><!-- /wp:image --></div><!-- /wp:column --><!-- wp:column --><div class=\"wp-block-column\"><!-- wp:heading --><h2 class=\"wp-block-heading\">Open-ended by design</h2><!-- /wp:heading --><!-- wp:paragraph --><p>A block can be a phone, a car or a cake. We look for toys like that: simple, beautiful and endlessly reusable, made from wood, wool, card and water-based colours.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Every toy is safety tested to EN 71, every order is gift-wrapped for free, and our packaging is recycled and recyclable.</p><!-- /wp:paragraph --></div><!-- /wp:column --></div><!-- /wp:columns --></div><!-- /wp:group --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section gs-bg-sand\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section gs-bg-sand\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:group {\"className\":\"gs-feature\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-feature\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Open-ended</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Toys that become whatever they imagine.</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-feature\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-feature\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Natural materials</h3><!-- /wp:heading --><!-- wp:paragraph --><p>FSC beech, organic cotton, water-based paint.</p><!-- /wp:paragraph --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-feature\",\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group gs-feature\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Wrapped with love</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Free gift wrapping and a handwritten card.</p><!-- /wp:paragraph --></div><!-- /wp:group --></div><!-- /wp:group --></div><!-- /wp:group --><!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:heading --><h2 class=\"wp-block-heading\">Find the next favourite toy</h2><!-- /wp:heading --><!-- wp:buttons --><div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"/shop/\">Visit the shop</a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:group -->"
+  },
+  {
+   "slug": "contact",
+   "title": "Contact",
+   "content": "<!-- wp:group {\"className\":\"gs-section\",\"layout\":{\"type\":\"constrained\"}} --><div class=\"wp-block-group gs-section\"><!-- wp:group {\"layout\":{\"type\":\"default\"}} --><div class=\"wp-block-group\"><!-- wp:columns --><div class=\"wp-block-columns\"><!-- wp:column --><div class=\"wp-block-column\"><!-- wp:paragraph {\"className\":\"gs-eyebrow\"} --><p class=\"gs-eyebrow\">Say hello</p><!-- /wp:paragraph --><!-- wp:heading {\"level\":1} --><h1 class=\"wp-block-heading\">Need a gift idea? Ask a teacher.</h1><!-- /wp:heading --><!-- wp:paragraph --><p>Tell us the age and what they love, and we'll suggest three toys within a day.</p><!-- /wp:paragraph --><!-- wp:list {\"className\":\"gs-plain-list\"} --><ul class=\"wp-block-list gs-plain-list\"><!-- wp:list-item --><li>Rue des Cerfs-Volants 12</li><!-- /wp:list-item --><!-- wp:list-item --><li>hello@kiteandcrayon.example</li><!-- /wp:list-item --><!-- wp:list-item --><li>+32 2 555 01 88</li><!-- /wp:list-item --></ul><!-- /wp:list --></div><!-- /wp:column --><!-- wp:column --><div class=\"wp-block-column\"><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Opening hours</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Tuesday to Saturday, 10:00&ndash;18:00<br>Story hour on Saturdays at 11:00</p><!-- /wp:paragraph --><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Delivery</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Orders before noon ship the same day, gift-wrapped. Free delivery over €50.</p><!-- /wp:paragraph --></div><!-- /wp:column --></div><!-- /wp:columns --></div><!-- /wp:group --></div><!-- /wp:group -->"
+  }
+ ],
+ "menus": [
+  {
+   "name": "Kite & Crayon menu",
+   "location": "primary",
+   "items": [
+    {
+     "title": "Shop",
+     "url": "/shop/",
+     "children": [
+      {
+       "title": "Toys",
+       "url": "/product-category/toys/"
+      },
+      {
+       "title": "Games & Puzzles",
+       "url": "/product-category/games/"
+      },
+      {
+       "title": "Arts & Crafts",
+       "url": "/product-category/art/"
+      },
+      {
+       "title": "Kids' Room",
+       "url": "/product-category/room/"
+      }
+     ]
+    },
+    {
+     "title": "Toys",
+     "url": "/product-category/toys/"
+    },
+    {
+     "title": "Games & Puzzles",
+     "url": "/product-category/games/"
+    },
+    {
+     "title": "Arts & Crafts",
+     "url": "/product-category/art/"
+    },
+    {
+     "title": "Our promise",
+     "page": "about"
+    },
+    {
+     "title": "Contact",
+     "page": "contact"
+    }
+   ]
+  },
+  {
+   "name": "Footer menu",
+   "location": "footer",
+   "items": [
+    {
+     "title": "Shop",
+     "url": "/shop/"
+    },
+    {
+     "title": "Our promise",
+     "page": "about"
+    },
+    {
+     "title": "Contact",
+     "page": "contact"
+    },
+    {
+     "title": "My account",
+     "url": "/my-account/"
+    }
+   ]
+  }
+ ],
+ "goocommerce": {
+  "settings": {
+   "currency": "EUR",
+   "currency_pos": "right_space",
+   "price_thousand_sep": ".",
+   "price_decimal_sep": ",",
+   "catalog_columns": 4,
+   "catalog_rows": 3
+  },
+  "categories": [
+   {
+    "slug": "toys",
+    "name": "Toys",
+    "description": "Wooden and soft toys for open-ended play.",
+    "image": "cat-toys"
+   },
+   {
+    "slug": "games",
+    "name": "Games & Puzzles",
+    "description": "Games for the whole family and puzzles to puzzle over.",
+    "image": "cat-games"
+   },
+   {
+    "slug": "art",
+    "name": "Arts & Crafts",
+    "description": "Real art supplies, sized for small hands.",
+    "image": "cat-art"
+   },
+   {
+    "slug": "room",
+    "name": "Kids' Room",
+    "description": "Night lights, backpacks and little comforts.",
+    "image": "cat-room"
+   }
+  ],
+  "attributes": [
+   {
+    "slug": "pieces",
+    "name": "Pieces",
+    "terms": [
+     "50 pieces",
+     "100 pieces"
+    ]
+   },
+   {
+    "slug": "colour",
+    "name": "Colour",
+    "terms": [
+     "Sunny",
+     "Mint",
+     "Tomato"
+    ]
+   }
+  ],
+  "products": [
+   {
+    "slug": "wooden-rainbow-stacker",
+    "name": "Wooden Rainbow Stacker",
+    "type": "simple",
+    "regular_price": "34",
+    "categories": [
+     "toys"
+    ],
+    "description": "<p>Seven nesting arches in FSC beech with water-based colours. A rainbow, a tunnel, a cradle, a bridge: it's whatever they decide.</p><p>From 12 months. 28 cm wide.</p>",
+    "short_description": "<p>Seven arches, endless ideas.</p>",
+    "sku": "KC-101",
+    "featured": true,
+    "stock": 14,
+    "menu_order": 1,
+    "reviews": [
+     {
+      "author": "Anaïs Dubois",
+      "email": "anaïs@example.com",
+      "rating": 5,
+      "content": "Our most-played toy by far, two years running."
+     },
+     {
+      "author": "Jonas Weber",
+      "email": "jonas@example.com",
+      "rating": 5,
+      "content": "Beautiful colours and solid wood. Worth every cent."
+     }
+    ],
+    "image": "p-wooden-rainbow-stacker"
+   },
+   {
+    "slug": "plush-fox",
+    "name": "Plush Fox",
+    "type": "simple",
+    "regular_price": "24",
+    "categories": [
+     "toys"
+    ],
+    "description": "<p>A soft organic-cotton fox with embroidered eyes, safe from birth and machine washable.</p><p>30 cm tall.</p>",
+    "short_description": "<p>A cuddly friend from day one.</p>",
+    "sku": "KC-102",
+    "stock": 20,
+    "menu_order": 2,
+    "image": "p-plush-fox"
+   },
+   {
+    "slug": "building-blocks",
+    "name": "Building Blocks Set",
+    "type": "variable",
+    "regular_price": "29",
+    "categories": [
+     "toys"
+    ],
+    "description": "<p>Natural and coloured beech blocks in eight shapes, cut on a 3 cm grid so every tower stands.</p><p>In a cotton storage bag. From 18 months.</p>",
+    "short_description": "<p>Classic blocks, precisely cut.</p>",
+    "featured": true,
+    "menu_order": 3,
+    "sku": "KC-103",
+    "attributes": [
+     {
+      "name": "Pieces",
+      "values": [
+       "50 pieces",
+       "100 pieces"
+      ],
+      "variation": true
+     }
+    ],
+    "variations": [
+     {
+      "attributes": {
+       "Pieces": "50 pieces"
+      },
+      "regular_price": "29",
+      "stock": 16,
+      "sku": "KC-103-1"
+     },
+     {
+      "attributes": {
+       "Pieces": "100 pieces"
+      },
+      "regular_price": "49",
+      "stock": 16,
+      "sku": "KC-103-2"
+     }
+    ],
+    "image": "p-building-blocks"
+   },
+   {
+    "slug": "pull-along-duck",
+    "name": "Pull-along Duck",
+    "type": "simple",
+    "regular_price": "22",
+    "categories": [
+     "toys"
+    ],
+    "description": "<p>A wobbly wooden duck on wheels whose feet flap as it walks. Perfect for new walkers.</p><p>With a 70 cm cotton cord. From 12 months.</p>",
+    "short_description": "<p>Flap, flap, waddle.</p>",
+    "sku": "KC-104",
+    "sale_price": "18",
+    "stock": 12,
+    "menu_order": 4,
+    "image": "p-pull-along-duck"
+   },
+   {
+    "slug": "world-puzzle",
+    "name": "World Map Puzzle",
+    "type": "simple",
+    "regular_price": "19",
+    "categories": [
+     "games"
+    ],
+    "description": "<p>A 100-piece floor puzzle of the world with animals, landmarks and oceans. Thick recycled card.</p><p>60 × 45 cm when finished. From 5 years.</p>",
+    "short_description": "<p>Piece together the planet.</p>",
+    "sku": "KC-201",
+    "featured": true,
+    "stock": 18,
+    "menu_order": 5,
+    "reviews": [
+     {
+      "author": "Eva Rossi",
+      "email": "eva@example.com",
+      "rating": 5,
+      "content": "Sturdy pieces and gorgeous illustrations. Lots of questions about penguins now."
+     }
+    ],
+    "image": "p-world-puzzle"
+   },
+   {
+    "slug": "memory-game",
+    "name": "Animal Memory Game",
+    "type": "simple",
+    "regular_price": "14",
+    "categories": [
+     "games"
+    ],
+    "description": "<p>Thirty-two thick cards of illustrated animals in pairs. Simple rules, real concentration.</p><p>From 3 years, 1–4 players.</p>",
+    "short_description": "<p>Find the pairs, train the memory.</p>",
+    "sku": "KC-202",
+    "stock": 24,
+    "menu_order": 6,
+    "image": "p-memory-game"
+   },
+   {
+    "slug": "crayon-set",
+    "name": "Chunky Crayon Set",
+    "type": "simple",
+    "regular_price": "9",
+    "categories": [
+     "art"
+    ],
+    "description": "<p>Twelve chunky beeswax crayons in bright colours. Easy to grip and they don't snap.</p><p>In a recycled card tin.</p>",
+    "short_description": "<p>Bright colours, unbreakable grip.</p>",
+    "sku": "KC-301",
+    "stock": 40,
+    "menu_order": 7,
+    "image": "p-crayon-set"
+   },
+   {
+    "slug": "paint-easel",
+    "name": "Double Easel",
+    "type": "simple",
+    "regular_price": "79",
+    "categories": [
+     "art"
+    ],
+    "description": "<p>A beech easel with a chalkboard on one side and a whiteboard on the other, a paper roll holder and two paint pots.</p><p>Height adjustable from 90 to 120 cm.</p>",
+    "short_description": "<p>Two sides, double the masterpieces.</p>",
+    "sku": "KC-302",
+    "sale_price": "65",
+    "stock": 6,
+    "menu_order": 8,
+    "image": "p-paint-easel"
+   },
+   {
+    "slug": "sketchbook",
+    "name": "Big Sketchbook",
+    "type": "variable",
+    "regular_price": "12",
+    "categories": [
+     "art"
+    ],
+    "description": "<p>Sixty pages of thick 160 g paper that takes crayon, paint and glue, in a cloth cover.</p><p>A4 landscape.</p>",
+    "short_description": "<p>Thick paper for big ideas.</p>",
+    "menu_order": 9,
+    "sku": "KC-303",
+    "attributes": [
+     {
+      "name": "Colour",
+      "values": [
+       "Sunny",
+       "Mint"
+      ],
+      "variation": true
+     }
+    ],
+    "variations": [
+     {
+      "attributes": {
+       "Colour": "Sunny"
+      },
+      "regular_price": "12",
+      "stock": 30,
+      "sku": "KC-303-1"
+     },
+     {
+      "attributes": {
+       "Colour": "Mint"
+      },
+      "regular_price": "12",
+      "stock": 30,
+      "sku": "KC-303-2"
+     }
+    ],
+    "image": "p-sketchbook"
+   },
+   {
+    "slug": "star-night-light",
+    "name": "Star Night Light",
+    "type": "simple",
+    "regular_price": "29",
+    "categories": [
+     "room"
+    ],
+    "description": "<p>A soft, warm glow in a star shape that dims slowly over twenty minutes. Rechargeable, cool to the touch.</p><p>18 cm. USB-C charging.</p>",
+    "short_description": "<p>A gentle glow for sweet dreams.</p>",
+    "sku": "KC-401",
+    "featured": true,
+    "stock": 15,
+    "menu_order": 10,
+    "reviews": [
+     {
+      "author": "Maya Cohen",
+      "email": "maya@example.com",
+      "rating": 4,
+      "content": "Lovely warm light, battery lasts about a week of bedtimes."
+     }
+    ],
+    "image": "p-star-night-light"
+   },
+   {
+    "slug": "kids-backpack",
+    "name": "Little Explorer Backpack",
+    "type": "variable",
+    "regular_price": "32",
+    "categories": [
+     "room"
+    ],
+    "description": "<p>A small backpack in recycled canvas with a chest strap, a name tag and a front pocket for treasures.</p><p>Fits an A4 folder and a lunch box. From 3 years.</p>",
+    "short_description": "<p>Adventures need a bag.</p>",
+    "menu_order": 11,
+    "sku": "KC-402",
+    "attributes": [
+     {
+      "name": "Colour",
+      "values": [
+       "Tomato",
+       "Mint"
+      ],
+      "variation": true
+     }
+    ],
+    "variations": [
+     {
+      "attributes": {
+       "Colour": "Tomato"
+      },
+      "regular_price": "32",
+      "stock": 12,
+      "sku": "KC-402-1"
+     },
+     {
+      "attributes": {
+       "Colour": "Mint"
+      },
+      "regular_price": "32",
+      "stock": 12,
+      "sku": "KC-402-2"
+     }
+    ],
+    "image": "p-kids-backpack"
+   },
+   {
+    "slug": "birthday-bundle",
+    "name": "Birthday Bundle",
+    "type": "grouped",
+    "categories": [
+     "toys"
+    ],
+    "menu_order": 12,
+    "featured": true,
+    "description": "<p>A plush fox, a memory game and a tin of chunky crayons: a ready-made birthday present, wrapped with a card.</p>",
+    "short_description": "<p>A ready-made present for little ones.</p>",
+    "children": [
+     "plush-fox",
+     "memory-game",
+     "crayon-set"
+    ],
+    "image": "p-birthday-bundle"
+   }
+  ],
+  "coupons": [
+   {
+    "code": "WELCOME10",
+    "type": "percent",
+    "amount": "10",
+    "description": "10% off your first order"
+   }
+  ],
+  "shipping": {
+   "zone": "Everywhere",
+   "flat_rate": "4.90",
+   "free_over": "50",
+   "local_pickup": true
+  }
+ }
+}

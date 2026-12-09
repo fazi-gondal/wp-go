@@ -1,0 +1,15 @@
+/bin/
+/dist/
+/data/
+web/editor/node_modules/
+web/editor/build/
+.DS_Store
+__pycache__/
+*.pyc
+
+# Production settings (make prod-up)
+/docker/.env
+/.env
+
+# Local build output
+/wpgo

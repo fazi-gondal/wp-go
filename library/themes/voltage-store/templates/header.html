@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="color-scheme" content="dark light" />
+	<title>{{.DocumentTitle}}</title>
+{{.Head}}</head>
+
+<body class="{{.BodyClass}}">
+{{.BodyOpen}}<div id="page" class="site">
+	<a class="skip-link screen-reader-text" href="#main">Skip to content</a>
+
+	<header id="masthead" class="site-header">
+		{{if theme_mod . "show_announcement"}}<div class="vt-topbar">
+			<div class="vt-wrap vt-topbar__inner">
+				{{with theme_mod . "announcement"}}<p class="vt-topbar__note"><span class="vt-dot" aria-hidden="true"></span>{{.}}</p>{{end}}
+				{{if goo_on}}<p class="vt-topbar__links"><a href="{{goo_url . "myaccount"}}">Track an order</a><a href="{{goo_url . "cart"}}">Cart</a></p>{{end}}
+			</div>
+		</div>{{end}}
+		<div class="vt-wrap vt-header">
+			<div class="site-branding">
+				{{with .CustomLogo}}<div class="site-logo">{{.}}</div>{{else}}<span class="vt-bolt" aria-hidden="true">{{template "icon-bolt"}}</span>{{end}}
+				{{if .TitleIsH1}}<h1 class="site-title"><a href="{{.HomeURL}}" rel="home">{{.SiteName}}</a></h1>{{else}}<p class="site-title"><a href="{{.HomeURL}}" rel="home">{{.SiteName}}</a></p>{{end}}
+			</div><!-- .site-branding -->
+			<div id="vt-search" class="vt-search">
+				{{if goo_on}}{{goo_product_search .}}{{else}}{{template "searchform" .}}{{end}}
+			</div>
+			<div class="vt-tools">
+				<button type="button" class="vt-icon vt-search-toggle" aria-controls="vt-search" aria-expanded="false">{{template "icon-search"}}<span class="screen-reader-text">Search</span></button>
+				{{goo_language_switcher .}}
+				{{if goo_on}}<a class="vt-icon vt-account" href="{{goo_url . "myaccount"}}">{{template "icon-account"}}<span class="vt-icon__label">Account</span></a>
+				<div class="vt-cart site-header-cart">
+					<div class="vt-cart-link">{{goo_cart_link .}}</div>
+					<button type="button" class="vt-cart-toggle" aria-controls="vt-mini-cart" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span class="screen-reader-text">Show the cart contents</span></button>
+					<div id="vt-mini-cart" class="vt-mini-cart widget_shopping_cart" hidden>{{goo_mini_cart .}}</div>
+				</div>{{end}}
+			</div>
+		</div>
+		{{if has_nav_menu . "primary"}}<div class="vt-departments">
+			<nav id="site-navigation" class="vt-wrap main-navigation" aria-label="Primary menu">
+				<button type="button" class="menu-toggle" aria-controls="site-navigation" aria-expanded="false"><span class="vt-burger" aria-hidden="true"></span>Browse</button>
+				{{nav_menu . "primary"}}
+			</nav><!-- #site-navigation -->
+		</div>{{end}}
+	</header><!-- #masthead -->
+
+	<div id="content" class="site-content">
+		<main id="main" class="site-main" tabindex="-1">

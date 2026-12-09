@@ -1,0 +1,1192 @@
+{{define "admin/update-core"}}{{template "admin-header" .}}{{with .Data}}
+<style>.wpgo-badge{display:inline-block;margin:0 4px;padding:0 6px;border-radius:2px;font-size:11px;font-weight:600;line-height:18px;vertical-align:middle;background:#dba617;color:#1d2327}</style>
+<div class="wrap">
+<h1>Pursae Updates</h1>
+{{template "notices" $}}
+<div class="upd-status{{if .Update}} has-update{{end}}">
+<p class="update-last-checked">Last checked on {{.Checked}}. <a class="button" href="/wp-admin/update-core?force-check=1">Check again</a></p>
+{{if .Update}}
+<h2>An updated version of Pursae is available.</h2>
+<div class="notice notice-warning inline"><p><strong>Pursae {{.Update.Latest}}</strong>{{if eq .Update.Channel "beta"}} <span class="wpgo-badge wpgo-badge-beta">Beta</span>{{end}} is available; you are running {{.Version}}.{{if .Released}} Released {{.Released}}.{{end}}{{if .Update.NotesURL}} <a href="{{.Update.NotesURL}}">Release notes</a>{{end}}</p></div>
+{{if .Artifact}}{{if .CoreBlocked}}
+<div class="notice notice-error inline"><p>This site cannot update itself: {{.CoreBlocked}}.</p></div>
+{{if .Update.DownloadURL}}<p><a class="button" href="{{.Update.DownloadURL}}">Download {{.Update.Latest}}</a></p>{{end}}
+{{else}}
+<ul class="core-updates"><li>
+<form method="post" action="/wp-admin/update-core?action=do-core-upgrade" name="upgrade" class="upgrade">
+<input type="hidden" name="_wpnonce" value="{{.Nonce}}" />
+<p><input name="version" value="{{.Update.Latest}}" type="hidden" /><input type="submit" name="upgrade" id="upgrade" class="button button-primary regular" value="Update to version {{.Update.Latest}}" /></p>
+</form>
+</li></ul>
+<p>The new {{.Artifact.OS}}/{{.Artifact.Arch}} binary is downloaded from Pursae Manager, its checksum and signature are verified, it replaces the running one and Pursae restarts. Database migrations run on start.</p>
+{{end}}{{else}}
+{{if .Update.DownloadURL}}<p><a class="button button-primary" href="{{.Update.DownloadURL}}">Download {{.Update.Latest}}</a></p>{{end}}
+<div class="notice notice-info inline"><p>Pursae {{.Version}} is a single binary with everything built in: core, admin, themes and the plugin sandbox. There is no build of this release for your platform on Pursae Manager, so replace the binary (or pull the new container image) and restart; database migrations run automatically on start.</p></div>
+{{end}}
+{{else}}
+<h2>You have the latest version of Pursae.</h2>
+{{end}}
+</div>
+{{if .Notes}}
+<h2 id="release-notes">Pursae {{.NotesVersion}} release notes</h2>
+<div class="pursae-release-notes"><div class="pursae-release-notes-body" translate="no">{{.Notes}}</div>
+{{if .NotesURL}}<p><a href="{{.NotesURL}}" target="_blank" rel="noopener noreferrer">Read the release notes online<span class="screen-reader-text"> (opens in a new tab)</span><span aria-hidden="true" class="dashicons dashicons-external"></span></a></p>{{end}}</div>
+{{end}}
+{{if .Previous}}
+<h2>Previous version</h2>
+<form method="post" action="/wp-admin/update-core?action=do-core-reinstall" name="reinstall" class="upgrade" data-confirm="Reinstall Pursae {{.Previous}}? Database changes made by {{.Version}} are not undone, so features of {{.Version}} may stop working until you update again.">
+<input type="hidden" name="_wpnonce" value="{{.Nonce}}" />
+<p>This site was updated from Pursae {{.Previous}}.{{if .PreviousKept}} Its binary is kept on this server until {{.PreviousKept}}, so going back needs no download.{{else}} Going back downloads its signed build from Pursae Manager again.{{end}} Database migrations of {{.Version}} are not undone.</p>
+<p><input name="version" value="{{.Previous}}" type="hidden" /><input type="submit" name="reinstall" id="reinstall" class="button" value="Reinstall version {{.Previous}}" /></p>
+</form>
+{{end}}
+{{if .HubDisconnected}}<p class="description">Updates are off: Pursae Hub is disconnected. Connect it in Settings &rsaquo; License.</p>{{else if not .Hub}}<p class="description">Update checks are off: no Pursae Manager is configured.</p>{{end}}
+{{with .AutoUpdate}}
+<div class="upd-card upd-card--auto">
+<h2 id="core-auto-updates">Automatic updates</h2>
+<form method="post" action="/wp-admin/update-core?action=core-auto-update" name="core-auto-update" class="upgrade">
+<input type="hidden" name="_wpnonce" value="{{$.Data.Nonce}}" />
+{{if .On}}
+<p class="auto-update-status"><span class="dashicons dashicons-update" aria-hidden="true"></span> <strong>On.</strong> New patch releases of the running minor version (Pursae {{$.Data.Version}}) are installed by themselves during the daily update check, after a backup of the database (the newest 3 are kept in Backup Manager); if that backup fails, the update waits. A new minor version is installed only when you click &#8220;Update&#8221;. If a new version cannot start or does not become ready, the site goes back to the previous version automatically and that version is not tried again by itself.</p>
+<p><input name="enable" value="0" type="hidden" /><input type="submit" id="core-auto-update-toggle" class="button" value="Disable automatic updates" /></p>
+{{else}}
+<p class="auto-update-status"><strong>Off.</strong> New Pursae versions are installed only when you click &#8220;Update&#8221;. With automatic updates on, the daily update check installs patch releases of the running minor version after backing up the database; a version that cannot start or does not become ready is rolled back to the previous one automatically.</p>
+<p><input name="enable" value="1" type="hidden" /><input type="submit" id="core-auto-update-toggle" class="button" value="Enable automatic updates" /></p>
+{{end}}
+</form>
+{{if .Blocked}}<div class="notice notice-warning inline"><p>Automatic updates cannot run on this site: {{.Blocked}}.</p></div>{{end}}
+{{if .Skipped}}<p class="description">Pursae {{.Skipped}} was rolled back before, so it is not installed automatically; a newer release is, or you can update by hand.</p>{{end}}
+{{with .Last}}<p class="description">Last automatic update: Pursae {{.Version}}, {{$.Data.AutoUpdate.LastAt}} &mdash; {{if $.Data.AutoUpdate.LastOK}}installed.{{else if eq .Status "failed"}}failed, nothing was changed ({{.Error}}).{{else if eq .Status "rolled_back"}}rolled back to the previous version.{{else if eq .Status "skipped"}}skipped, nothing was changed: the database backup before the update failed ({{.Error}}).{{else if eq .Status "manual"}}a new minor version, which is not installed automatically: update by hand above.{{else}}installing&hellip;{{end}}{{if and .Backup (ne .Status "skipped")}} A database backup was taken first: {{.Backup}} (Backup Manager).{{end}}</p>{{end}}
+</div>
+{{end}}
+<div class="upd-card upd-card--plugins">
+<h2>Plugins</h2>
+{{if .PluginUpdates}}
+<p>The following plugins have new versions available. Check the ones you want to update and then click &#8220;Update Plugins&#8221;.</p>
+<form method="post" action="/wp-admin/update-core?action=do-plugin-upgrade" name="upgrade-plugins" class="upgrade">
+<input type="hidden" name="_wpnonce" value="{{.Nonce}}" />
+{{if .CanUpdatePlugins}}<p><input id="upgrade-plugins" class="button" type="submit" value="Update Plugins" name="upgrade" /></p>{{end}}
+<table class="widefat updates-table" id="update-plugins-table">
+	<thead><tr><td class="manage-column check-column"><input type="checkbox" id="plugins-select-all" /></td><td class="manage-column"><label for="plugins-select-all">Select All</label></td></tr></thead>
+	<tbody class="plugins">
+	{{range .PluginUpdates}}
+	<tr>
+		<td class="check-column"><input type="checkbox" name="checked[]" id="checkbox_{{.Slug}}" value="{{.Slug}}" /><label for="checkbox_{{.Slug}}"><span class="screen-reader-text">Select {{.Name}}</span></label></td>
+		<td class="plugin-title"><p><span class="dashicons dashicons-admin-plugins" aria-hidden="true"></span> <strong>{{.Name}}</strong> You have version {{.Version}} installed. Update to {{.Update.Version}}.{{if eq .Update.Channel "beta"}} <span class="wpgo-badge wpgo-badge-beta">Beta</span>{{end}}{{if .Update.Homepage}} <a href="{{.Update.Homepage}}">View version {{.Update.Version}} details.</a>{{end}}</p></td>
+	</tr>
+	{{end}}
+	</tbody>
+	<tfoot><tr><td class="manage-column check-column"><input type="checkbox" id="plugins-select-all-2" /></td><td class="manage-column"><label for="plugins-select-all-2">Select All</label></td></tr></tfoot>
+</table>
+{{if .CanUpdatePlugins}}<p><input id="upgrade-plugins-2" class="button" type="submit" value="Update Plugins" name="upgrade" /></p>{{end}}
+</form>
+{{else}}
+<p>Your plugins are all up to date.</p>
+{{end}}
+</div>
+<div class="upd-card upd-card--themes">
+<h2>Themes</h2>
+{{if .ThemeUpdates}}
+<p>The following themes have new versions available. Check the ones you want to update and then click &#8220;Update Themes&#8221;.</p>
+<form method="post" action="/wp-admin/update-core?action=do-theme-upgrade" name="upgrade-themes" class="upgrade">
+<input type="hidden" name="_wpnonce" value="{{.Nonce}}" />
+{{if .CanUpdateThemes}}<p><input id="upgrade-themes" class="button" type="submit" value="Update Themes" name="upgrade" /></p>{{end}}
+<table class="widefat updates-table" id="update-themes-table">
+	<thead><tr><td class="manage-column check-column"><input type="checkbox" id="themes-select-all" /></td><td class="manage-column"><label for="themes-select-all">Select All</label></td></tr></thead>
+	<tbody class="plugins">
+	{{range .ThemeUpdates}}
+	<tr>
+		<td class="check-column"><input type="checkbox" name="checked[]" id="checkbox_{{.Slug}}" value="{{.Slug}}" /><label for="checkbox_{{.Slug}}"><span class="screen-reader-text">Select {{.Name}}</span></label></td>
+		<td class="plugin-title"><p><img src="{{.Screenshot}}" width="85" height="64" class="updates-table-screenshot" alt="" /><strong>{{.Name}}</strong> You have version {{.Version}} installed. Update to {{.Update.Version}}.{{if eq .Update.Channel "beta"}} <span class="wpgo-badge wpgo-badge-beta">Beta</span>{{end}}</p></td>
+	</tr>
+	{{end}}
+	</tbody>
+	<tfoot><tr><td class="manage-column check-column"><input type="checkbox" id="themes-select-all-2" /></td><td class="manage-column"><label for="themes-select-all-2">Select All</label></td></tr></tfoot>
+</table>
+{{if .CanUpdateThemes}}<p><input id="upgrade-themes-2" class="button" type="submit" value="Update Themes" name="upgrade" /></p>{{end}}
+</form>
+{{else}}
+<p>Your themes are all up to date.</p>
+{{end}}
+</div>
+<div class="upd-card upd-card--translations">
+<h2>Translations</h2>
+<p>Your translations are all up to date.</p>
+</div>
+</div>
+{{end}}{{template "admin-footer" .}}{{end}}
+
+{{define "admin/update-core-restart"}}{{template "admin-header" .}}{{with .Data}}
+<div class="wrap">
+<h1>Pursae Updates</h1>
+<div class="notice notice-success inline"><p>{{if .Reinstall}}Reinstalled Pursae {{.Version}}{{else}}Updated to Pursae {{.Version}}{{end}}, restarting&hellip;</p></div>
+<p>The new version is starting. This page goes back to Dashboard &rsaquo; Updates in a few seconds; if it does not, <a href="/wp-admin/update-core">reload it</a>.</p>
+<script {{cspNonce}}>setTimeout(function(){location.href="/wp-admin/update-core"},6000)</script>
+</div>
+{{end}}{{template "admin-footer" .}}{{end}}
+
+{{define "admin/options-license"}}{{template "admin-header" .}}{{with .Data}}
+<div class="wrap">
+<h1>License Settings</h1>
+{{template "notices" $}}
+<form method="post" action="/wp-admin/options-license" novalidate="novalidate">
+<input type="hidden" name="_wpnonce" value="{{.Nonce}}" />
+<table class="form-table" role="presentation">
+<tr>
+<th scope="row"><label for="pursae_license_key">License Key</label></th>
+<td><input name="pursae_license_key" type="text" id="pursae_license_key" value="{{.Key}}" class="regular-text code" autocomplete="off" spellcheck="false" placeholder="PRS-XXXX-XXXX-XXXX-XXXX" />
+<p class="description" id="pursae-license-description">The key of your Pursae license. It unlocks Pro and private plugins and themes and, with a beta license, beta versions and releases. It is sent to Pursae Manager with every request.</p></td>
+</tr>
+<tr>
+<th scope="row">Status</th>
+<td>{{if not .Key}}<p>No license key entered. Pursae Manager shows public plugins and themes and stable releases only.</p>
+{{else if .Status.Valid}}<p class="pursae-license-status pursae-license-valid"><span class="dashicons dashicons-yes-alt" style="color:#00a32a" aria-hidden="true"></span> <strong>Valid</strong>{{if .Badge}} <span class="wpgo-badge wpgo-badge-pro">{{.Badge}}</span>{{end}}</p>
+{{else}}<div class="notice notice-error inline pursae-license-status pursae-license-invalid"><p><strong>{{if eq .Status.Error "unreachable"}}Not checked{{else if eq .Status.Error "off"}}Not checked{{else}}Not valid{{end}}:</strong> {{.Message}}</p></div>{{end}}</td>
+</tr>
+{{if and .Key .Status.Valid}}
+<tr><th scope="row">Plan</th><td>{{.Plan}}</td></tr>
+<tr><th scope="row">Pro features</th><td>{{if .Status.Pro}}Included{{else}}Not included{{end}}</td></tr>
+<tr><th scope="row">Beta channel</th><td>{{if .Status.Beta}}Included: beta versions and releases are offered{{else}}Not included{{end}}</td></tr>
+<tr><th scope="row">Expires</th><td>{{.Expires}}</td></tr>
+<tr><th scope="row">Sites</th><td>{{range $i, $d := .Status.Domains}}{{if $i}}<br />{{end}}<code>{{$d}}</code>{{else}}&mdash;{{end}}</td></tr>
+{{if .Status.Packages}}<tr><th scope="row">Private packages</th><td>{{range $i, $p := .Status.Packages}}{{if $i}}, {{end}}<code>{{$p}}</code>{{end}}</td></tr>{{end}}
+{{end}}
+{{if .Checked}}<tr><th scope="row">Last checked</th><td>{{.Checked}}</td></tr>{{end}}
+{{if .HubConfigured}}<tr>
+<th scope="row">Pursae Hub</th>
+<td><fieldset><legend class="screen-reader-text"><span>Pursae Hub</span></legend>
+<input type="hidden" name="pursae_hub" value="0" /><label for="pursae_hub"><input name="pursae_hub" type="checkbox" id="pursae_hub" value="1"{{if .HubConnected}} checked="checked"{{end}} /> Connect to Pursae Hub</label>
+<p class="description">Used only for security updates and plugin and theme updates. Off: this site sends nothing to Pursae Hub and gets no security, plugin or theme updates, marketplace or license checks.</p></fieldset></td>
+</tr>{{end}}
+<tr>
+<th scope="row">Usage statistics</th>
+<td><fieldset><legend class="screen-reader-text"><span>Usage statistics</span></legend>
+<input type="hidden" name="pursae_send_stats" value="0" /><label for="pursae_send_stats"><input name="pursae_send_stats" type="checkbox" id="pursae_send_stats" value="1"{{if .SendStats}} checked="checked"{{end}} /> Send usage statistics to Pursae Manager</label>
+<p class="description">On: the daily check sends the site address, Pursae version, language, operating system, active theme, the list of installed plugins and themes, and install, activate and update events. Off: only the site address, Pursae version and license key are sent, which updates need; no inventory and no events.</p></fieldset></td>
+</tr>
+</table>
+{{if not .HubConfigured}}<p class="description">No Pursae Manager is configured, so the key cannot be checked.</p>{{end}}
+<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="Save Changes" /> {{if .Key}}<input type="submit" name="check" id="check" class="button" value="Check now" />{{end}}</p>
+</form>
+</div>
+{{end}}{{template "admin-footer" .}}{{end}}
+
+{{define "admin/options-security"}}{{template "admin-header" .}}{{with .Data}}
+<div class="wrap">
+<h1>Security Settings</h1>
+{{template "notices" $}}
+<form method="post" action="/wp-admin/options-security" novalidate="novalidate">
+<input type="hidden" name="_wpnonce" value="{{.Nonce}}" />
+<h2 class="title">Script Content Security Policy</h2>
+<p>The policy tells browsers which scripts a page may run. Every script Pursae, its themes and its plugins write carries a nonce, a random value that changes with each response; a script injected into a page does not have it.</p>
+<table class="form-table" role="presentation">
+<tr>
+<th scope="row">Mode</th>
+<td><fieldset><legend class="screen-reader-text"><span>Mode</span></legend>
+<label><input type="radio" name="csp_mode" value="report"{{if eq .Mode "report"}} checked="checked"{{end}} /> <strong>Report only</strong> (default): scripts without the nonce still run; browsers report them below</label><br />
+<label><input type="radio" name="csp_mode" value="enforce"{{if eq .Mode "enforce"}} checked="checked"{{end}} /> <strong>Enforce</strong>: browsers block every script without the nonce</label><br />
+<label><input type="radio" name="csp_mode" value="off"{{if eq .Mode "off"}} checked="checked"{{end}} /> <strong>Off</strong>: no nonce policy (the basic policy that allows inline scripts stays)</label>
+<p class="description">Switch to Enforce once the reports below list nothing your site needs. If a proxy or CDN in front of the site caches pages, it serves one nonce to every visitor until the page expires there; the policy still matches the page it came with.</p></fieldset></td>
+</tr>
+<tr>
+<th scope="row">Administrator scripts</th>
+<td><fieldset><legend class="screen-reader-text"><span>Administrator scripts</span></legend>
+<input type="hidden" name="csp_admin_scripts" value="0" /><label for="csp_admin_scripts"><input name="csp_admin_scripts" type="checkbox" id="csp_admin_scripts" value="1"{{if .AdminScripts}} checked="checked"{{end}} /> Run scripts that administrators added to content</label>
+<p class="description">Scripts in posts and pages, Custom HTML blocks and widgets, Web Builder HTML sections, the maintenance page and other stored settings get the nonce. Only users who may post unfiltered HTML can save a script; everyone else's markup is filtered. <strong>As in WordPress, that includes Editors and Shop Managers</strong>, so with this on a script saved from one of those accounts runs under the enforced policy too. Untick to block every stored script when the policy is enforced (the strictest setting).</p></fieldset></td>
+</tr>
+</table>
+<h2 class="title">Allowed external sources</h2>
+<p>Pages on this site may only connect to, and load fonts and stylesheets from, this site. Add the outside services your theme or content needs, one address per line: <code>https://host</code>, <code>https://host:port</code> or <code>https://*.example.com</code> (<code>wss://host</code> for connections). Images, media and embedded frames from any https address are already allowed; scripts are never opened here.</p>
+<p><strong>Addresses added here become reachable from every page of your site. Only add services you trust.</strong></p>
+<table class="form-table" role="presentation">
+{{range .Extra}}<tr>
+<th scope="row"><label for="csp_extra_{{.Directive}}"><code>{{.Directive}}</code></label></th>
+<td><textarea name="csp_extra_{{.Directive}}" id="csp_extra_{{.Directive}}" rows="3" cols="50" class="large-text code" spellcheck="false" aria-describedby="csp_extra_{{.Directive}}-description"{{if .Errors}} aria-invalid="true"{{end}}>{{.Text}}</textarea>
+{{if .Errors}}<div class="notice notice-error inline"><p>{{range $i, $e := .Errors}}{{if $i}}<br />{{end}}{{$e}}{{end}}</p></div>{{end}}
+<p class="description" id="csp_extra_{{.Directive}}-description">{{.Help}}</p></td>
+</tr>
+{{end}}</table>
+<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="Save Changes" /></p>
+</form>
+<h2 class="title">Reported violations</h2>
+<p>What browsers reported to <code>{{.ReportPath}}</code> since the server started, most frequent first (at most 500 kinds; query strings are dropped). Browser extensions add reports of their own too.</p>
+{{if .Reports}}<table class="widefat striped" role="presentation">
+<thead><tr><th scope="col">Directive</th><th scope="col">Blocked</th><th scope="col">Source</th><th scope="col">Page</th><th scope="col">Count</th><th scope="col">Last seen</th></tr></thead>
+<tbody>{{range .Reports}}<tr><td><code>{{.Directive}}</code></td><td><code>{{.Blocked}}</code>{{if .Sample}}<br /><code>{{.Sample}}</code>{{end}}</td><td>{{if .Source}}<code>{{.Source}}</code>{{else}}&mdash;{{end}}</td><td>{{.Page}}</td><td>{{.Count}}</td><td>{{.Last.Format "2006-01-02 15:04:05 MST"}}</td></tr>
+{{end}}</tbody></table>
+{{if .Dropped}}<p class="description">{{.Dropped}} more reports were not kept.</p>{{end}}
+<form method="post" action="/wp-admin/options-security"><input type="hidden" name="_wpnonce" value="{{.Nonce}}" /><p><input type="submit" name="clear_reports" class="button" value="Clear reports" data-confirm="Clear every report?" /></p></form>
+{{else}}<p>No violations were reported.</p>{{end}}
+</div>
+{{end}}{{template "admin-footer" .}}{{end}}
+
+{{define "admin/about"}}{{template "admin-header" .}}{{with .Data}}
+<div class="wrap pursae-about-classic">
+	<h1>About Pursae</h1>
+	<div class="pac-top"><div class="pac-intro">
+	<p class="pac-title">The WordPress you know, <span>rebuilt in Go.</span></p>
+	<p class="pac-lede">Rewritten from the ground up: one fast binary, PostgreSQL or SQLite, the real admin, the block editor, a page builder and sandboxed plugins.</p>
+	<p class="pac-actions"><a class="button button-primary" href="/wp-admin/">Back to the Dashboard</a> <a class="button" href="/wp-admin/plugins">Browse plugins</a> <a href="https://github.com/pursae/pursae/releases/tag/v{{.Version}}" target="_blank" rel="noopener">What&#8217;s new in {{.Version}}</a></p>
+	</div>
+	<table class="widefat striped pac-facts">
+		<tbody>
+			<tr><th scope="row">Pursae version</th><td>{{.Version}}</td></tr>
+			<tr><th scope="row">Go runtime</th><td>{{.Go}}</td></tr>
+			<tr><th scope="row">Database</th><td translate="no">{{if .SQLite}}SQLite (Beta){{else}}PostgreSQL 17{{end}}</td></tr>
+			<tr><th scope="row">Sandboxed plugins</th><td translate="no">WebAssembly</td></tr>
+			<tr><th scope="row">License</th><td translate="no">GPL</td></tr>
+		</tbody>
+	</table></div>
+
+	<h2>Feels like WordPress. Runs like Go.</h2>
+	<p class="description">Pursae and WordPress on the same machine, measured 9 November 2026.</p>
+	<table class="widefat striped pac-bench">
+		<thead><tr><th scope="col"></th><th scope="col" translate="no">Pursae</th><th scope="col" translate="no">WordPress</th><th scope="col"></th></tr></thead>
+		<tbody>
+			<tr><th scope="row">Single post, no cache</th><td>394 req/s</td><td>58 req/s</td><td>6.8&times; faster</td></tr>
+			<tr><th scope="row">With common plugins</th><td>232 req/s</td><td>19 req/s</td><td>12&times; faster</td></tr>
+			<tr><th scope="row">Home page database queries</th><td>16</td><td>139</td><td>8.7&times; fewer</td></tr>
+			<tr><th scope="row">Idle memory</th><td>95 MiB</td><td>233 MiB</td><td>2.5&times; less</td></tr>
+		</tbody>
+	</table>
+
+	<h2>Core</h2>
+	<p class="description">What you get out of the box.</p>
+	<div class="pac-grid">
+		<div class="card"><h3><span class="dashicons dashicons-admin-generic" aria-hidden="true"></span> One binary</h3><p>Admin, REST API, themes, media and cron compiled into a single Go binary with its assets embedded. No PHP, no extensions, no FPM pool.</p></div>
+		<div class="card"><h3><span class="dashicons dashicons-database" aria-hidden="true"></span> PostgreSQL or SQLite</h3><p>Typed tables with JSONB and full-text search on PostgreSQL 17, or a single SQLite file for small sites (beta).</p></div>
+		<div class="card"><h3><span class="dashicons dashicons-admin-appearance" aria-hidden="true"></span> The real WordPress admin</h3><p>The WordPress admin markup and CSS you already know, ported 1:1, running on a Go server.</p></div>
+		<div class="card"><h3><span class="dashicons dashicons-shield-alt" aria-hidden="true"></span> Secure by default</h3><p>Protections live in the core and are on from the first request. Multi-role capabilities with per-user allow and deny.</p></div>
+		<div class="card"><h3><span class="dashicons dashicons-lock" aria-hidden="true"></span> Sandboxed plugins</h3><p>Plugins are signed WebAssembly modules that ask for permissions on activation. A misbehaving plugin is stopped, not your site.</p></div>
+		<div class="card"><h3><span class="dashicons dashicons-format-chat" aria-hidden="true"></span> Built-in MCP server</h3><p>Let AI assistants manage your site through the Model Context Protocol, signed in with OAuth 2.1 or an Application Password.</p></div>
+	</div>
+
+	<h2>Plugins and features</h2>
+	<p class="description">Built into the binary. Switch on what you need from the Plugins screen.</p>
+	<table class="widefat striped pac-features">
+		<tbody>
+			<tr><th scope="row"><span class="dashicons dashicons-edit" aria-hidden="true"></span> Pursae Editor</th><td>The block editor on Pursae&#8217;s REST API. The Classic Editor is built in too.</td></tr>
+			<tr><th scope="row"><span class="dashicons dashicons-layout" aria-hidden="true"></span> Pursae Web Builder</th><td>A visual page and theme builder: edit in place, publish fast static HTML. Theme Builder with display conditions.</td></tr>
+			<tr><th scope="row"><span class="dashicons dashicons-cart" aria-hidden="true"></span> Pursae Commerce</th><td>A full store: products, orders, checkout, payments and ready-made store themes.</td></tr>
+			<tr><th scope="row"><span class="dashicons dashicons-translation" aria-hidden="true"></span> Pursae Multi Language</th><td>Translate posts, pages, terms and menus, with a language switcher.</td></tr>
+			<tr><th scope="row"><span class="dashicons dashicons-email-alt" aria-hidden="true"></span> Pursae Contact Form</th><td>Drag-and-drop forms, mail templates and submissions.</td></tr>
+			<tr><th scope="row"><span class="dashicons dashicons-feedback" aria-hidden="true"></span> Pursae Custom Fields</th><td>Field groups for posts, terms, users and options, with a visual rule builder.</td></tr>
+			<tr><th scope="row"><span class="dashicons dashicons-chart-line" aria-hidden="true"></span> Pursae SEO</th><td>Titles, meta, Open Graph, schema, sitemaps, redirects and an analysis box in both editors.</td></tr>
+			<tr><th scope="row"><span class="dashicons dashicons-performance" aria-hidden="true"></span> Pursae Cache</th><td>Page cache with tag-based purges, a crawler and page optimizations behind any web server.</td></tr>
+			<tr><th scope="row"><span class="dashicons dashicons-cloud" aria-hidden="true"></span> Pursae CDN</th><td>Rewrite assets to a pull CDN and purge Pursae Cache and your CDNs together.</td></tr>
+			<tr><th scope="row"><span class="dashicons dashicons-rest-api" aria-hidden="true"></span> Pursae Headless</th><td>Use Pursae as a content backend for your own front end.</td></tr>
+			<tr><th scope="row"><span class="dashicons dashicons-privacy" aria-hidden="true"></span> Pursae Security</th><td>Login protection, two-factor authentication, sessions and an audit log.</td></tr>
+			<tr><th scope="row"><span class="dashicons dashicons-groups" aria-hidden="true"></span> Pursae Forum</th><td>Forums, topics and replies on your own site, with templates you can edit.</td></tr>
+			<tr><th scope="row"><span class="dashicons dashicons-hammer" aria-hidden="true"></span> Pursae Maintenance</th><td>Maintenance and coming-soon modes that never get cached.</td></tr>
+			<tr><th scope="row"><span class="dashicons dashicons-email" aria-hidden="true"></span> Pursae SMTP</th><td>Reliable email delivery with logs and a dashboard report.</td></tr>
+			<tr><th scope="row"><span class="dashicons dashicons-megaphone" aria-hidden="true"></span> Pursae Cookie</th><td>Consent banner and cookie controls.</td></tr>
+			<tr><th scope="row"><span class="dashicons dashicons-admin-users" aria-hidden="true"></span> No Gravatar</th><td>Avatars come from your own Media Library. Nothing about your visitors is sent to a third party.</td></tr>
+		</tbody>
+	</table>
+
+	<h2>Ecosystem</h2>
+	<p class="description">Community, marketplace, hosting and docs around the core.</p>
+	<ul class="pac-links">
+		<li><a href="https://pursae.com/forum/" target="_blank" rel="noopener" translate="no">Pursae Forum</a> <span>Ask questions, report bugs and share what you built with the community.</span></li>
+		<li><a href="https://pursae.com/market/" target="_blank" rel="noopener" translate="no">Pursae Market</a> <span>Signed plugins and themes, checked by checksum and signature before they install.</span></li>
+		<li><a href="https://mypursae.com/" target="_blank" rel="noopener" translate="no">Pursae Hosting</a> <span>Managed Pursae sites with SSL. Beta users get the first three months free, then $5 a month.</span></li>
+		<li><a href="https://pitch.pursae.com/" target="_blank" rel="noopener" translate="no">Pursae Pitch</a> <span>Where Pursae is going: the vision, the product and the roadmap in one deck.</span></li>
+		<li><a href="https://pursae.com/docs/" target="_blank" rel="noopener">Developer docs</a> <span>Plugins in Go with the Pursae SDK, themes, the REST API, hooks and operations.</span></li>
+	</ul>
+
+	<section class="px-sec pursae-team" id="team" aria-labelledby="pursae-team-title">
+		<h2 id="pursae-team-title">Our team</h2><p class="description">The small team that builds, tests and designs Pursae.</p>
+		<ul class="pursae-team__grid">
+			<li class="pursae-team-card pursae-team-card--bora"><div class="pursae-team-card__photo"><img src="/wp-admin/assets/images/team/bora-480.webp" srcset="/wp-admin/assets/images/team/bora-480.webp 1x, /wp-admin/assets/images/team/bora-720.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt="Bora Ata Türkoğlu" /></div><h3 translate="no">Bora Ata Türkoğlu</h3><p>Co-Founder, Engineering</p><div class="pursae-team-card__links"><a href="https://www.linkedin.com/in/boracomet/" target="_blank" rel="noopener" aria-label="Bora Ata Türkoğlu · LinkedIn" title="LinkedIn">{{template "pursae-team-icon" "linkedin"}}</a><a href="https://github.com/boracomet" target="_blank" rel="noopener" aria-label="Bora Ata Türkoğlu · GitHub" title="GitHub">{{template "pursae-team-icon" "github"}}</a><a href="https://www.instagram.com/bora4dev/" target="_blank" rel="noopener" aria-label="Bora Ata Türkoğlu · Instagram" title="Instagram">{{template "pursae-team-icon" "instagram"}}</a><a href="https://x.com/ataturkoglubora" target="_blank" rel="noopener" aria-label="Bora Ata Türkoğlu · X" title="X">{{template "pursae-team-icon" "x"}}</a></div></li>
+			<li class="pursae-team-card pursae-team-card--aleyna"><div class="pursae-team-card__photo"><img src="/wp-admin/assets/images/team/aleyna-480.webp" srcset="/wp-admin/assets/images/team/aleyna-480.webp 1x, /wp-admin/assets/images/team/aleyna-720.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt="Aleyna Özyaman" /></div><h3 translate="no">Aleyna Özyaman</h3><p>Co-Founder, Design &amp; Strategy</p><div class="pursae-team-card__links"><a href="https://www.linkedin.com/in/aleynaozyaman/" target="_blank" rel="noopener" aria-label="Aleyna Özyaman · LinkedIn" title="LinkedIn">{{template "pursae-team-icon" "linkedin"}}</a><a href="https://www.instagram.com/aleynaozyaman/" target="_blank" rel="noopener" aria-label="Aleyna Özyaman · Instagram" title="Instagram">{{template "pursae-team-icon" "instagram"}}</a><a href="https://byumbral.studio/" target="_blank" rel="noopener" aria-label="Aleyna Özyaman · Web" title="Web">{{template "pursae-team-icon" "web"}}</a></div></li>
+			<li class="pursae-team-card pursae-team-card--davut"><div class="pursae-team-card__photo"><img src="/wp-admin/assets/images/team/davut-480.webp" srcset="/wp-admin/assets/images/team/davut-480.webp 1x, /wp-admin/assets/images/team/davut-720.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt="Davut İlbak" /></div><h3 translate="no">Davut İlbak</h3><p>AI &amp; System Architect</p><div class="pursae-team-card__links"><a href="https://www.linkedin.com/in/davutilbak/" target="_blank" rel="noopener" aria-label="Davut İlbak · LinkedIn" title="LinkedIn">{{template "pursae-team-icon" "linkedin"}}</a><a href="https://davutilbak.com/" target="_blank" rel="noopener" aria-label="Davut İlbak · Web" title="Web">{{template "pursae-team-icon" "web"}}</a></div></li>
+			<li class="pursae-team-card pursae-team-card--talha"><div class="pursae-team-card__photo"><img src="/wp-admin/assets/images/team/talha-480.webp" srcset="/wp-admin/assets/images/team/talha-480.webp 1x, /wp-admin/assets/images/team/talha-720.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt="Selim Talha Aksoy" /></div><h3 translate="no">Selim Talha Aksoy</h3><p>Web Developer</p><div class="pursae-team-card__links"><a href="https://www.linkedin.com/in/selim-talha-aksoy-1b1649233/" target="_blank" rel="noopener" aria-label="Selim Talha Aksoy · LinkedIn" title="LinkedIn">{{template "pursae-team-icon" "linkedin"}}</a><a href="https://github.com/TalhaAksoy" target="_blank" rel="noopener" aria-label="Selim Talha Aksoy · GitHub" title="GitHub">{{template "pursae-team-icon" "github"}}</a><a href="https://talhaaksoy.me/" target="_blank" rel="noopener" aria-label="Selim Talha Aksoy · Web" title="Web">{{template "pursae-team-icon" "web"}}</a></div></li>
+			<li class="pursae-team-card pursae-team-card--open"><div class="pursae-team-card__photo"><img src="/wp-admin/assets/images/team/open-480.webp" srcset="/wp-admin/assets/images/team/open-480.webp 1x, /wp-admin/assets/images/team/open-720.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt="" /></div><h3>Could it be you?</h3><p>Frontend Developer wanted</p><a class="pursae-team-card__apply" href="https://pursae.com/forum/register/" target="_blank" rel="noopener">Apply →</a></li>
+		</ul>
+	</section>
+	<p class="px-foot">Pursae builds on WordPress by the WordPress contributors, released under the GPL. Third-party attributions are listed in the NOTICE file.</p>
+</div>
+{{end}}{{template "admin-footer" .}}{{end}}
+
+{{define "pursae-team-icon"}}{{if eq . "linkedin"}}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>{{else if eq . "github"}}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>{{else if eq . "instagram"}}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M7 1.5h10A5.5 5.5 0 0 1 22.5 7v10a5.5 5.5 0 0 1-5.5 5.5H7A5.5 5.5 0 0 1 1.5 17V7A5.5 5.5 0 0 1 7 1.5Zm0 2.1A3.4 3.4 0 0 0 3.6 7v10A3.4 3.4 0 0 0 7 20.4h10a3.4 3.4 0 0 0 3.4-3.4V7A3.4 3.4 0 0 0 17 3.6H7Zm5 3.15a5.25 5.25 0 1 1 0 10.5 5.25 5.25 0 0 1 0-10.5Zm0 2.1a3.15 3.15 0 1 0 0 6.3 3.15 3.15 0 0 0 0-6.3Z"/><circle cx="17.6" cy="6.4" r="1.35"/></svg>{{else if eq . "x"}}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>{{else}}<svg class="is-stroke" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.6 3.9 5.8 3.9 9.5s-1.3 6.9-3.9 9.5c-2.6-2.6-3.9-5.8-3.9-9.5s1.3-6.9 3.9-9.5Z"/></svg>{{end}}{{end}}
+
+{{define "admin/tools"}}{{template "admin-header" .}}
+<div class="wrap">
+<h1>Tools</h1>
+{{template "notices" .}}
+<div class="card"><h2 class="title">{{if not $.Theme.Modern}}<span class="dashicons dashicons-migrate" aria-hidden="true"></span>{{end}}Import and export</h2><p>Move content between WordPress sites and Pursae with the standard WordPress eXtended RSS (WXR) format.</p>
+<p><a class="button" href="/wp-admin/import">Import</a> <a class="button" href="/wp-admin/export">Export</a></p></div>
+<div class="card"><h2 class="title">{{if not $.Theme.Modern}}<span class="dashicons dashicons-heart" aria-hidden="true"></span>{{end}}Site Health</h2><p>Check the status of the binary, the database, uploads, cache and plugin sandbox.</p><p><a class="button" href="/wp-admin/site-health">Open Site Health</a></p></div>
+<div class="card"><h2 class="title">{{if not $.Theme.Modern}}<span class="dashicons dashicons-clock" aria-hidden="true"></span>{{end}}Scheduled Actions</h2><p>See queued, running and failed background jobs (mail, cron events, imports) with their last error, and retry or delete them.</p><p><a class="button" href="/wp-admin/scheduled-actions">Open Scheduled Actions</a></p></div>
+<div class="card"><h2 class="title">{{if not $.Theme.Modern}}<span class="dashicons dashicons-performance" aria-hidden="true"></span>{{end}}Page cache</h2><p>Purge or warm the Pursae Cache.</p><p><a class="button" href="/wp-admin/admin?page=wpgo-cache-toolbox">Cache Toolbox</a></p></div>
+{{with .Data}}{{if .CanPrune}}<div class="card" id="revisions-cleanup"><h2 class="title">{{if not $.Theme.Modern}}<span class="dashicons dashicons-backup" aria-hidden="true"></span>{{end}}Revisions</h2>
+<p>{{.Total}} revision(s) are stored. {{if .Unlimited}}Posts keep every revision (PURSAE_POST_REVISIONS is negative).{{else}}Each post keeps its newest {{.Keep}} revisions when it is saved.{{end}} {{if .Excess}}{{.Excess}} older revision(s) can be deleted.{{else}}No post is over the number below.{{end}}</p>
+<form method="post" action="/wp-admin/tools"><input type="hidden" name="_wpnonce" value="{{.Nonce}}">
+<p><label for="revisions-keep">Revisions to keep per post</label> <input type="number" class="small-text" min="1" id="revisions-keep" name="keep" value="{{.Keep}}"> <input type="submit" class="button" value="Clean up old revisions"></p></form></div>{{end}}{{end}}
+</div>
+{{template "admin-footer" .}}{{end}}
+
+{{define "admin/options-privacy"}}{{template "admin-header" .}}{{with .Data}}
+<div class="privacy-settings-header">
+	<div class="privacy-settings-title-section">
+		<h1>Privacy</h1>
+	</div>
+	<nav class="privacy-settings-tabs-wrapper hide-if-no-js" aria-label="Secondary menu">
+		<a href="/wp-admin/options-privacy" class="privacy-settings-tab active" aria-current="true">Settings</a>
+		<a href="/wp-admin/options-privacy?tab=policyguide" class="privacy-settings-tab">Policy Guide</a>
+	</nav>
+</div>
+<hr class="wp-header-end">
+{{template "notices" $}}
+<div class="notice notice-error hide-if-js"><p>The Privacy Settings require JavaScript.</p></div>
+<div class="privacy-settings-body hide-if-no-js">
+	<h2>Privacy Settings</h2>
+	<p>As a website owner, you may need to follow national or international privacy laws. For example, you may need to create and display a privacy policy. If you already have a Privacy Policy page, please select it below. If not, please create one.</p>
+	<p>The new page will include help and suggestions for your privacy policy. However, it is your responsibility to use those resources correctly, to provide the information that your privacy policy requires, and to keep that information current and accurate.</p>
+	<p>After your Privacy Policy page is set, you should edit it. You should also review your privacy policy from time to time, especially after installing or updating any themes or plugins. There may be changes or new suggested information for you to consider adding to your policy.</p>
+	{{if .CurrentPost}}<p><strong><a href="{{.EditURL}}">Edit</a> or <a href="{{.ViewURL}}">{{if eq .CurrentPost.Status "publish"}}view{{else}}preview{{end}}</a> your Privacy Policy page content.</strong>{{if ne .CurrentPost.Status "publish"}} Your Privacy Policy page is a draft.{{end}}</p>{{end}}
+	<hr>
+	<table class="form-table tools-privacy-policy-page" role="presentation">
+		<tr>
+			<th scope="row"><label for="create-page">Create a new Privacy Policy page</label></th>
+			<td>
+				<form class="wp-create-privacy-page" method="post" action="/wp-admin/options-privacy">
+					<input type="hidden" name="action" value="create-privacy-page" />
+					<input type="hidden" name="_wpnonce" value="{{.Nonce}}" />
+					<input type="submit" name="submit" id="create-page" class="button" value="Create" />
+				</form>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row"><label for="page_for_privacy_policy">Change your Privacy Policy page</label></th>
+			<td>
+				<form method="post" action="/wp-admin/options-privacy">
+					<input type="hidden" name="action" value="set-privacy-page" />
+					<select name="page_for_privacy_policy" id="page_for_privacy_policy"><option value="0">&mdash; Select &mdash;</option>{{$cur := .Current}}{{range .Pages}}<option class="level-0" value="{{.ID}}"{{if eq .ID $cur}} selected="selected"{{end}}>{{if .Title}}{{.Title}}{{else}}(no title){{end}}{{if ne .Status "publish"}} (Draft){{end}}</option>{{end}}</select>
+					<input type="hidden" name="_wpnonce" value="{{.Nonce}}" />
+					<input type="submit" name="submit" id="set-page" class="button button-primary" value="Use This Page" />
+				</form>
+			</td>
+		</tr>
+	</table>
+</div>
+{{end}}{{template "admin-footer" .}}{{end}}
+
+{{define "admin/theme-install"}}{{template "admin-header" .}}{{with .Data}}
+<div class="wrap">
+	<h1 class="wp-heading-inline">Add Themes</h1>
+	<a href="{{if eq .Browse "upload"}}/wp-admin/theme-install{{else}}/wp-admin/theme-install?browse=upload{{end}}" class="upload-view-toggle page-title-action"><span class="upload">Upload Theme</span><span class="browse">Browse Themes</span></a>
+	<hr class="wp-header-end">
+	{{template "notices" $}}
+	<div class="upload-theme">
+		<p class="install-help">If you have a theme package (a .zip with <code>theme.json</code>, <code>templates/</code> and <code>assets/</code>), you may install it by uploading it here.</p>
+		<form method="post" enctype="multipart/form-data" class="wp-upload-form" action="/wp-admin/theme-install">
+			<input type="hidden" name="_wpnonce" value="{{.UploadNonce}}" />
+			<label class="screen-reader-text" for="themezip">Theme zip file</label>
+			<input type="file" id="themezip" name="themezip" accept=".zip" />
+			<input type="submit" name="install-theme-submit" id="install-theme-submit" class="button" value="Install Now" />
+		</form>
+		<p class="description">Packages up to {{.MaxSize}}. An uploaded theme with the same slug is replaced when the package is a newer version. See <code>docs/theme-package.md</code> for the format.</p>
+	</div>
+	{{if ne .Browse "upload"}}
+	<h2 class="screen-reader-text">Filter themes list</h2>
+	<div class="wp-filter">
+		<div class="filter-count"><span class="count theme-count">{{.Count}}</span></div>
+		<ul class="filter-links">
+			<li><a href="/wp-admin/theme-install"{{if eq .Browse "library"}} class="current" aria-current="page"{{end}}>Library</a></li>
+			<li><a href="/wp-admin/theme-install?browse=all"{{if eq .Browse "all"}} class="current" aria-current="page"{{end}}>All</a></li>
+			<li><a href="/wp-admin/theme-install?browse=bundled"{{if eq .Browse "bundled"}} class="current" aria-current="page"{{end}}>Bundled</a></li>
+			<li><a href="/wp-admin/theme-install?browse=uploaded"{{if eq .Browse "uploaded"}} class="current" aria-current="page"{{end}}>Uploaded</a></li>
+		</ul>
+		<form class="search-form" method="get" action="/wp-admin/theme-install"><input type="hidden" name="browse" value="{{.Browse}}" />{{if .Category}}<input type="hidden" name="category" value="{{.Category}}" />{{end}}<p class="search-box"><label for="wp-filter-search-input">Search Themes</label><input type="search" name="search" value="{{.Search}}" id="wp-filter-search-input" class="wp-filter-search" /></p></form>
+	</div>
+	{{$cats := and (eq .Browse "library") (gt (len .Categories) 1)}}
+	<div class="wpgo-ti-body{{if $cats}} has-cats{{end}}">
+	{{if $cats}}<nav class="wpgo-ti-cats" aria-labelledby="wpgo-ti-cats-title">
+		<h2 class="screen-reader-text">Filter themes by category</h2>
+		<h2 class="wpgo-ti-cats__title" id="wpgo-ti-cats-title">Categories</h2>
+		<ul class="wpgo-theme-categories">
+		{{range .Categories}}<li class="{{if .Slug}}{{.Slug}}{{else}}all{{end}}"><a href="{{.URL}}"{{if .Current}} class="current" aria-current="page"{{end}}>{{.Label}} <span class="count">({{.Count}})</span></a></li>
+		{{end}}</ul>
+	</nav>{{end}}
+	<div class="wpgo-ti-main">
+	{{if eq .Browse "library"}}
+	{{if .LibraryNotice}}<div class="notice notice-warning inline wpgo-library-unavailable"><p>{{.LibraryNotice}}</p></div>{{end}}
+	<p class="wpgo-theme-install-help">{{if .FromManager}}Ready-made themes from Pursae Manager. <strong>Install</strong> adds a theme to Appearance &rsaquo; Themes like an uploaded package; themes with demo content can be installed, activated and filled with their sample pages, posts, menus and widgets in one step. <strong>Live Preview</strong> shows a theme with its demo content before you install anything.{{else}}Ready-made themes. <strong>Install</strong> adds a theme to Appearance &rsaquo; Themes like an uploaded package; themes with demo content can be installed, activated and filled with their sample pages, posts, menus and widgets in one step. <strong>Live Preview</strong> shows a theme with its demo content before you install anything.{{end}}</p>
+	{{if .Recommended}}<form method="post" action="/wp-admin/theme-install?action=install-recommended" class="wpgo-install-recommended"><input type="hidden" name="_wpnonce" value="{{.RecommendedNonce}}" /><span class="description">{{.Recommended}} recommended theme{{if ne .Recommended 1}}s are{{else}} is{{end}} not installed yet.</span> <input type="submit" class="button" value="Install recommended themes" /></form>{{end}}
+	{{if .Previews}}<form method="post" action="/wp-admin/theme-preview" class="wpgo-clear-previews"><input type="hidden" name="_wpnonce" value="{{.PreviewsNonce}}" /><input type="hidden" name="action" value="clear" /><span class="description">{{.Previews}} theme preview{{if ne .Previews 1}}s are{{else}} is{{end}} kept for quick viewing.</span> <button type="submit" class="button-link">Clear theme previews</button></form>{{end}}
+	{{else}}
+	<p class="wpgo-theme-install-help">Bundled themes are compiled into Pursae, and theme packages (a zip of <code>theme.json</code>, templates and assets, no code) are installed from the <a href="/wp-admin/theme-install">Library</a> or with <strong>Upload Theme</strong>.</p>
+	{{end}}
+	{{if .Cards}}
+	<div class="theme-browser content-filterable rendered">
+		<div class="themes wp-clearfix">
+		{{range .Cards}}
+		<div class="theme{{if .Active}} active{{end}}" data-slug="{{.Slug}}" tabindex="0">
+			<div class="theme-screenshot">
+				{{if .Screenshot}}<img src="{{.Screenshot}}" alt="" />{{end}}
+			</div>
+			{{if .UpdateURL}}<div class="update-message notice inline notice-warning notice-alt"><p>New version available. <a class="button-link" href="{{.UpdateURL}}" aria-label="Update {{.Name}} now">Update now</a></p></div>
+			{{else if .Installed}}<div class="notice notice-success notice-alt inline"><p>Installed{{if and .Package (not .Library)}} &middot; uploaded package{{end}}</p></div>{{end}}
+			{{if .Installed}}<a class="more-details" href="/wp-admin/themes?theme={{.Slug}}">Details &amp; Preview</a>{{else if .DemoPreviewURL}}<a class="more-details wpgo-live-preview" href="{{.DemoPreviewURL}}" aria-label="Live Preview {{.Name}} with its demo content">Live Preview</a>{{end}}
+			<div class="theme-author">By {{.Author}}</div>
+			<div class="theme-id-container">
+				<h3 class="theme-name" title="{{.Name}}">{{.Name}}{{if or .CategoryLabel .Style}}<span class="wpgo-theme-meta">{{.CategoryLabel}}{{if and .CategoryLabel .Style}} &middot; {{end}}{{.Style}}</span>{{end}}</h3>
+				<div class="theme-actions">
+				{{if .InstallURL}}<a class="button button-primary button-compact theme-install" data-slug="{{.Slug}}" href="{{.InstallURL}}" aria-label="Install {{.Name}}">Install</a>
+					{{if .DemoURL}}<a class="button button-compact theme-install wpgo-install-demo" href="{{.DemoURL}}" aria-label="Install {{.Name}}, activate it and import its demo content">Install &amp; Import Demo</a>{{end}}
+					{{if and .DemoPreviewURL (not .DemoURL)}}<a class="button button-compact preview install-theme-preview" href="{{.DemoPreviewURL}}" aria-label="Live Preview {{.Name}}">Live Preview</a>{{end}}
+				{{else if .UpdateURL}}<a class="button button-primary button-compact theme-install update" href="{{.UpdateURL}}" aria-label="Update {{.Name}} to version {{.NewVersion}}">Update</a>
+					{{if not .Active}}<a class="button button-compact activate" href="{{.ActivateURL}}" aria-label="Activate {{.Name}}">Activate</a>{{end}}
+					{{if .DemoPreviewURL}}<a class="button button-compact preview install-theme-preview" href="{{.DemoPreviewURL}}" aria-label="Live Preview {{.Name}} {{.NewVersion}}">Live Preview</a>{{end}}
+				{{else if .Active}}<button class="button button-primary button-compact disabled">Activated</button>
+					<a class="button button-compact load-customize" href="{{customizeURL}}">Customize</a>
+				{{else}}<a class="button button-primary button-compact activate" href="{{.ActivateURL}}" aria-label="Activate {{.Name}}">Activate</a>
+					<a class="button button-compact preview install-theme-preview" href="{{if .DemoPreviewURL}}{{.DemoPreviewURL}}{{else}}{{.PreviewURL}}{{end}}" aria-label="Live Preview {{.Name}}">Live Preview</a>{{end}}
+				</div>
+			</div>
+		</div>
+		{{end}}
+		</div>
+	</div>
+	{{else}}<p class="no-themes" style="display:block">No themes found. Try a different search.</p>{{end}}
+	</div>
+	</div>
+	{{end}}
+</div>
+{{end}}{{template "admin-footer" .}}{{end}}
+
+{{define "health-check-issues"}}<div id="health-check-site-status-{{.Status}}" class="health-check-accordion issues">
+{{range .Tests}}
+	<h4 class="health-check-accordion-heading">
+		<button aria-expanded="false" class="health-check-accordion-trigger" aria-controls="health-check-accordion-block-{{.Slug}}" type="button">
+			<span class="title">{{.Label}}</span>
+			<span class="badge blue">{{.Badge}}</span>
+			<span class="icon"></span>
+		</button>
+	</h4>
+	<div id="health-check-accordion-block-{{.Slug}}" class="health-check-accordion-panel" hidden="hidden">
+		{{if .Description}}<p>{{.Description}}</p>{{end}}
+		{{if .Action}}<div class="actions"><p>{{.Action}}</p></div>{{end}}
+	</div>
+{{end}}
+</div>{{end}}
+
+{{define "admin/site-health"}}{{template "admin-header" .}}{{with .Data}}
+<div class="health-check-header">
+	<div class="health-check-title-section">
+		<h1>Site Health</h1>
+	</div>
+	<div class="health-check-title-section site-health-progress-wrapper {{.ProgressClass}}">
+		<div class="site-health-progress">
+			<svg aria-hidden="true" focusable="false" width="100%" height="100%" viewBox="0 0 200 200" version="1.1" xmlns="http://www.w3.org/2000/svg">
+				<circle r="90" cx="100" cy="100" fill="transparent" stroke-dasharray="565.48" stroke-dashoffset="0"></circle>
+				<circle id="bar" r="90" cx="100" cy="100" fill="transparent" stroke-dasharray="565.48" stroke-dashoffset="0" style="stroke-dashoffset: {{.DashOffset}}px;"></circle>
+			</svg>
+		</div>
+		<div class="site-health-progress-label">{{.ProgressLabel}}</div>
+	</div>
+	<nav class="health-check-tabs-wrapper hide-if-no-js tab-count-2" aria-label="Secondary menu">
+		<a href="/wp-admin/site-health" class="health-check-tab{{if ne .Tab "debug"}} active{{end}}"{{if ne .Tab "debug"}} aria-current="true"{{end}}>Status</a><a href="/wp-admin/site-health?tab=debug" class="health-check-tab{{if eq .Tab "debug"}} active{{end}}"{{if eq .Tab "debug"}} aria-current="true"{{end}}>Info</a>
+	</nav>
+</div>
+<hr class="wp-header-end">
+{{template "notices" $}}
+{{if ne .Tab "debug"}}
+<div class="health-check-body health-check-status-tab hide-if-no-js">
+	<div class="site-status-all-clear{{if or .Critical .Recommended}} hide{{end}}">
+		<p class="icon"><span class="dashicons dashicons-smiley" aria-hidden="true"></span></p>
+		<p class="encouragement">Great job!</p>
+		<p>Everything is running smoothly here.</p>
+	</div>
+	<div class="site-status-has-issues{{if not (or .Critical .Recommended)}} hide{{end}}">
+		<h2>Site Health Status</h2>
+		<p>The site health check shows information about your Pursae configuration and items that may need your attention.</p>
+		<div class="site-health-issues-wrapper{{if not .Critical}} hidden{{end}}" id="health-check-issues-critical">
+			<h3 class="site-health-issue-count-title"><span class="issue-count">{{.CriticalCount}}</span> critical issue{{if ne .CriticalCount 1}}s{{end}}</h3>
+			<p>Critical issues are items that may have a high impact on your site&#8217;s performance or security. Resolving these issues should be prioritized.</p>
+			{{template "health-check-issues" dict "Status" "critical" "Tests" .Critical}}
+		</div>
+		<div class="site-health-issues-wrapper{{if not .Recommended}} hidden{{end}}" id="health-check-issues-recommended">
+			<h3 class="site-health-issue-count-title"><span class="issue-count">{{.RecommendedCount}}</span> recommended improvement{{if ne .RecommendedCount 1}}s{{end}}</h3>
+			<p>Recommended items are considered beneficial to your site, although not as important to prioritize as a critical issue. They may include improvements in areas such as security, performance, and user experience.</p>
+			{{template "health-check-issues" dict "Status" "recommended" "Tests" .Recommended}}
+		</div>
+	</div>
+	<div class="site-health-view-more">
+		<button type="button" class="button site-health-view-passed" aria-expanded="false" aria-controls="health-check-issues-good">Passed tests <span class="icon"></span></button>
+	</div>
+	<div class="site-health-issues-wrapper hidden" id="health-check-issues-good">
+		<h3 class="site-health-issue-count-title"><span class="issue-count">{{.GoodCount}}</span> item{{if ne .GoodCount 1}}s{{end}} with no issues detected</h3>
+		{{template "health-check-issues" dict "Status" "good" "Tests" .Good}}
+	</div>
+</div>
+{{else}}
+<div class="health-check-body health-check-debug-tab hide-if-no-js">
+	<h2>Site Health Info</h2>
+	<p>This page can show you every detail about the configuration of your Pursae website. For any improvements that could be made, see the <a href="/wp-admin/site-health">Site Health Status</a> page.</p>
+	<p>If you want to export a handy list of all the information on this page, you can use the button below to copy it to the clipboard. You can then paste it in a text file and save it to your device, or paste it in an email exchange with a support engineer or theme/plugin developer for example.</p>
+	<div class="site-health-copy-buttons">
+		<div class="copy-button-wrapper">
+			<button type="button" class="button copy-button" data-clipboard-text="{{.CopyText}}">Copy site info to clipboard</button>
+			<span class="success hidden" aria-hidden="true">Copied!</span>
+		</div>
+	</div>
+	<div id="health-check-debug" class="health-check-accordion">
+	{{range .Info}}
+		<h3 class="health-check-accordion-heading">
+			<button id="health-check-section-{{.Slug}}" aria-expanded="false" class="health-check-accordion-trigger" aria-controls="health-check-accordion-block-{{.Slug}}" type="button">
+				<span class="title">{{.Title}}</span>
+				<span class="icon"></span>
+			</button>
+		</h3>
+		<div id="health-check-accordion-block-{{.Slug}}" class="health-check-accordion-panel" hidden="hidden">
+			<table class="widefat striped health-check-table">
+				<tbody>
+				{{range .Fields}}<tr><th scope="row">{{index . 0}}</th><td>{{index . 1}}</td></tr>{{end}}
+				</tbody>
+			</table>
+		</div>
+	{{end}}
+	</div>
+</div>
+{{end}}
+<script {{cspNonce}}>
+( function() {
+	// The parts of wp-admin/js/site-health.js that apply to server-rendered results.
+	document.querySelectorAll( '.health-check-accordion' ).forEach( function( acc ) {
+		acc.addEventListener( 'click', function( e ) {
+			var btn = e.target.closest( '.health-check-accordion-trigger' );
+			if ( ! btn ) { return; }
+			var open = btn.getAttribute( 'aria-expanded' ) === 'true', panel = document.getElementById( btn.getAttribute( 'aria-controls' ) );
+			if ( btn.id ) { history.replaceState( null, '', '#' + btn.id ); }
+			btn.setAttribute( 'aria-expanded', open ? 'false' : 'true' );
+			if ( panel ) { panel.hidden = open; }
+		} );
+	} );
+	var passed = document.querySelector( '.site-health-view-passed' );
+	if ( passed ) {
+		passed.addEventListener( 'click', function() {
+			var good = document.getElementById( 'health-check-issues-good' ), open = passed.getAttribute( 'aria-expanded' ) === 'true';
+			good.classList.toggle( 'hidden', open );
+			passed.setAttribute( 'aria-expanded', open ? 'false' : 'true' );
+		} );
+	}
+	var copy = document.querySelector( '.site-health-copy-buttons .copy-button' );
+	if ( copy ) {
+		copy.addEventListener( 'click', function() {
+			var text = copy.getAttribute( 'data-clipboard-text' ), ok = copy.parentNode.querySelector( '.success' );
+			var done = function() {
+				ok.classList.remove( 'hidden' );
+				copy.focus();
+				if ( window.wp && wp.a11y ) { wp.a11y.speak( 'Site information has been copied to your clipboard.' ); }
+				clearTimeout( copy._t );
+				copy._t = setTimeout( function() { ok.classList.add( 'hidden' ); }, 3000 );
+			};
+			var fallback = function() {
+				var ta = document.createElement( 'textarea' );
+				ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+				document.body.appendChild( ta ); ta.select();
+				try { document.execCommand( 'copy' ); done(); } catch ( err ) {}
+				document.body.removeChild( ta );
+			};
+			if ( navigator.clipboard && window.isSecureContext ) {
+				navigator.clipboard.writeText( text ).then( done, fallback );
+			} else {
+				fallback();
+			}
+		} );
+	}
+	if ( location.hash ) {
+		var t = document.getElementById( location.hash.slice( 1 ) );
+		if ( t && t.classList.contains( 'health-check-accordion-trigger' ) ) { t.click(); }
+	}
+} )();
+</script>
+{{end}}{{template "admin-footer" .}}{{end}}
+
+{{define "admin/export"}}{{template "admin-header" .}}{{with .Data}}
+<div class="wrap">
+<h1>Export</h1>
+<p>When you click the button below Pursae will create an XML file for you to save to your computer.</p>
+<p>This format, which is called WordPress eXtended RSS or WXR, will contain your posts, pages, comments, custom fields, categories, and tags.</p>
+<p>Once you&#8217;ve saved the download file, you can use the Import function in another WordPress installation to import the content from this site.</p>
+<h2>Choose what to export</h2>
+<form method="get" id="export-filters" action="/wp-admin/export">
+<fieldset>
+<legend class="screen-reader-text">Content to export</legend>
+<input type="hidden" name="_wpnonce" value="{{.Nonce}}" />
+<input type="hidden" name="download" value="true" />
+<p><label><input type="radio" name="content" value="all" checked="checked" aria-describedby="all-content-desc" /> All content</label></p>
+<p class="description" id="all-content-desc">This will contain all of your posts, pages, comments, custom fields, terms, navigation menus, and custom posts.</p>
+
+<p><label><input type="radio" name="content" value="posts" /> Posts</label></p>
+<ul id="post-filters" class="export-filters">
+	<li>
+		<label><span class="label-responsive">Categories:</span>
+		<select name="cat" id="cat" class="postform">
+			<option value="0">All</option>
+			{{range .Categories}}<option class="level-{{.Depth}}" value="{{.ID}}">{{range seq 1 .Depth}}&nbsp;&nbsp;&nbsp;{{end}}{{.Name}}</option>
+			{{end}}
+		</select>
+		</label>
+	</li>
+	<li>
+		<label><span class="label-responsive">Authors:</span>
+		<select name="post_author" id="post_author">
+			<option value="0">All</option>
+			{{range .Authors}}<option value="{{.ID}}">{{.DisplayName}} ({{.Login}})</option>
+			{{end}}
+		</select>
+		</label>
+	</li>
+	<li>
+		<fieldset>
+		<legend class="screen-reader-text">Date range:</legend>
+		<label for="post-start-date" class="label-responsive">Start date:</label>
+		<select name="post_start_date" id="post-start-date">
+			<option value="0">&mdash; Select &mdash;</option>
+			{{range .PostMonths}}<option value="{{.Value}}">{{.Label}}</option>
+			{{end}}
+		</select>
+		<label for="post-end-date" class="label-responsive">End date:</label>
+		<select name="post_end_date" id="post-end-date">
+			<option value="0">&mdash; Select &mdash;</option>
+			{{range .PostMonths}}<option value="{{.Value}}">{{.Label}}</option>
+			{{end}}
+		</select>
+		</fieldset>
+	</li>
+	<li>
+		<label for="post-status" class="label-responsive">Status:</label>
+		<select name="post_status" id="post-status">
+			<option value="0">All</option>
+			{{range .Statuses}}<option value="{{.Value}}">{{.Label}}</option>
+			{{end}}
+		</select>
+	</li>
+</ul>
+
+<p><label><input type="radio" name="content" value="pages" /> Pages</label></p>
+<ul id="page-filters" class="export-filters">
+	<li>
+		<label><span class="label-responsive">Authors:</span>
+		<select name="page_author" id="page_author">
+			<option value="0">All</option>
+			{{range .Authors}}<option value="{{.ID}}">{{.DisplayName}} ({{.Login}})</option>
+			{{end}}
+		</select>
+		</label>
+	</li>
+	<li>
+		<fieldset>
+		<legend class="screen-reader-text">Date range:</legend>
+		<label for="page-start-date" class="label-responsive">Start date:</label>
+		<select name="page_start_date" id="page-start-date">
+			<option value="0">&mdash; Select &mdash;</option>
+			{{range .PageMonths}}<option value="{{.Value}}">{{.Label}}</option>
+			{{end}}
+		</select>
+		<label for="page-end-date" class="label-responsive">End date:</label>
+		<select name="page_end_date" id="page-end-date">
+			<option value="0">&mdash; Select &mdash;</option>
+			{{range .PageMonths}}<option value="{{.Value}}">{{.Label}}</option>
+			{{end}}
+		</select>
+		</fieldset>
+	</li>
+	<li>
+		<label for="page-status" class="label-responsive">Status:</label>
+		<select name="page_status" id="page-status">
+			<option value="0">All</option>
+			{{range .Statuses}}<option value="{{.Value}}">{{.Label}}</option>
+			{{end}}
+		</select>
+	</li>
+</ul>
+
+<p><label><input type="radio" name="content" value="attachment" /> Media</label></p>
+<ul id="attachment-filters" class="export-filters">
+	<li>
+		<fieldset>
+		<legend class="screen-reader-text">Date range:</legend>
+		<label for="attachment-start-date" class="label-responsive">Start date:</label>
+		<select name="attachment_start_date" id="attachment-start-date">
+			<option value="0">&mdash; Select &mdash;</option>
+			{{range .AttMonths}}<option value="{{.Value}}">{{.Label}}</option>
+			{{end}}
+		</select>
+		<label for="attachment-end-date" class="label-responsive">End date:</label>
+		<select name="attachment_end_date" id="attachment-end-date">
+			<option value="0">&mdash; Select &mdash;</option>
+			{{range .AttMonths}}<option value="{{.Value}}">{{.Label}}</option>
+			{{end}}
+		</select>
+		</fieldset>
+	</li>
+</ul>
+</fieldset>
+<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="Download Export File" /></p>
+</form>
+</div>
+{{end}}{{template "admin-footer" .}}{{end}}
+
+{{define "admin/import"}}{{template "admin-header" .}}{{with .Data}}
+<div class="wrap">
+<h1>Import</h1>
+{{if .Error}}<div class="notice notice-error"><p>{{.Error}}</p></div>{{end}}
+{{if .Running}}{{if .State}}<meta http-equiv="refresh" content="5" />
+<div class="notice notice-info inline"><p><strong>{{if eq .State "running"}}Importing&hellip;{{else}}Waiting for the import to start&hellip;{{end}}</strong> The import runs in the background and this page refreshes on its own. You can leave it and come back to this address; the report stays available for a week.</p></div>{{end}}
+{{else if .Report}}{{with .Report}}
+<div class="notice notice-success"><p><strong>All done.</strong> Have fun!</p></div>
+<p>Imported {{.Posts}} posts, {{.Pages}} pages, {{.Blocks}} patterns, {{if .Templates}}{{.Templates}} Theme Builder templates, {{end}}{{.MenuItems}} menu items, {{.Attachments}} media files, {{.Comments}} comments and {{.Terms}} new categories and tags.{{if or .Products .Variations}} Imported {{.Products}} products and {{.Variations}} variations into Pursae Commerce.{{end}}{{if .Skipped}} {{.Skipped}} items were skipped.{{end}}{{if or .SkippedOrders .SkippedCoupons}} Skipped {{.SkippedOrders}} orders / {{.SkippedCoupons}} coupons.{{end}}</p>
+{{if .Navigations}}<p>{{.Navigations}} block theme navigation menus were imported as menus (Appearance › Menus).</p>{{end}}
+{{if .SiteEditor}}<div class="notice notice-success inline"><p>{{.SiteEditor}} Site Editor items (templates, template parts, global styles and navigation menus) were imported. They are used while their block theme is active: edit them in Appearance &rsaquo; Editor.</p></div>{{end}}{{if .SkippedSiteEditor}}<div class="notice notice-info inline"><p>{{.SkippedSiteEditor}} Font Library items (installed fonts) were not imported: install the fonts again from the Site Editor&#8217;s Styles &rsaquo; Typography.</p></div>{{end}}
+{{if .Log}}<ul>{{range .Log}}<li>{{.}}</li>{{end}}</ul>{{end}}
+<p><a href="/wp-admin/edit">View posts</a> &middot; <a href="/wp-admin/import">Import another file</a></p>
+{{end}}
+{{else if eq .Step "authors"}}
+<h2>Assign Authors</h2>
+<p>To make it easier for you to edit and save the imported content, you may want to reassign the author of the imported item to an existing user of this site, or create a new user. {{.Counts}} will be imported.</p>
+<form method="post" action="/wp-admin/import">
+<input type="hidden" name="_wpnonce" value="{{.ImportNonce}}" />
+<input type="hidden" name="import_id" value="{{.Token}}" />
+{{if .Authors}}<ol id="authors">
+{{range .Authors}}<li><input type="hidden" name="imported_authors" value="{{.Login}}" />Import author: <strong>{{.DisplayName}} ({{.Login}})</strong><br />
+<label for="user_map_{{.Index}}">Assign posts to an existing user:</label>
+<select id="user_map_{{.Index}}" name="user_map[{{.Index}}]">
+<option value="0"{{if eq .Selected ""}} selected{{end}}>&ndash; Select (the importer) &ndash;</option>
+<option value="new"{{if eq .Selected "new"}} selected{{end}}>Create new user &hellip;</option>
+{{$sel := .Selected}}{{range $.Data.Users}}<option value="{{.ID}}"{{if eq (printf "%d" .ID) $sel}} selected{{end}}>{{.Label}}</option>{{end}}
+</select>
+<br /><label for="user_new_{{.Index}}">or create new user with login name:</label> <input type="text" id="user_new_{{.Index}}" name="user_new[{{.Index}}]" value="{{.Login}}" />
+</li>{{end}}
+</ol>{{else}}<p>The file lists no authors; everything is assigned to you.</p>{{end}}
+<h2>Import Attachments</h2>
+<p><input type="checkbox" value="1" name="fetch_attachments" id="import-attachments" checked />
+<label for="import-attachments">Download and import file attachments</label></p>
+<p class="submit"><input type="submit" class="button button-primary" value="Submit" /></p>
+</form>
+{{else}}
+<p>If you have posts or comments in another system, Pursae can import those into this site. The WordPress importer is built in.</p>
+<table class="widefat importers striped">
+<tr class="importer-item"><td class="import-system"><span class="importer-title">WordPress</span>
+<span class="importer-action"><a href="#import-upload-form">Run Importer</a></span></td>
+<td class="desc"><span class="importer-desc">Import posts, pages, comments, custom fields, categories, tags and navigation menus from a WordPress or Pursae export file.</span></td></tr>
+<tr class="importer-item"><td class="import-system"><span class="importer-title">From WordPress (WP to Pursae)</span>
+<span class="importer-action"><a href="/wp-admin/import-wordpress">Run Importer</a></span></td>
+<td class="desc"><span class="importer-desc">Move a whole WordPress site with the WP to Pursae plugin: users with their passwords, content, media, menus, settings and the WooCommerce store (products, orders, customers, coupons).</span></td></tr>
+</table>
+<h2 id="import-upload-form">Import WordPress</h2>
+<p>Choose a WXR (.xml) file to upload, then click Upload file and import.</p>
+<form enctype="multipart/form-data" id="import-upload-form" method="post" class="wp-upload-form" action="/wp-admin/import">
+<input type="hidden" name="_wpnonce" value="{{.Nonce}}" />
+<p><label for="upload">Choose a file from your computer:</label> (Maximum size: 256 MB)
+<input type="file" id="upload" name="import" size="25" accept=".xml" /></p>
+<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="Upload file and import" /></p>
+</form>
+{{end}}
+</div>
+{{end}}{{template "admin-footer" .}}{{end}}
+
+{{define "file-tree"}}{{range .}}{{if .Dir}}<li role="treeitem" aria-expanded="true" tabindex="-1" aria-level="{{.Level}}" aria-setsize="{{.Size}}" aria-posinset="{{.Pos}}">
+	<span class="folder-label">{{.Name}} <span class="screen-reader-text">folder</span><span aria-hidden="true" class="icon"></span></span>
+	<ul role="group" class="tree-folder">{{template "file-tree" .Children}}</ul>
+</li>
+{{else}}<li role="none" class="{{if .Current}}current-file{{end}}">
+	<a role="treeitem" tabindex="{{if .Current}}0{{else}}-1{{end}}" href="{{.URL}}" aria-level="{{.Level}}" aria-setsize="{{.Size}}" aria-posinset="{{.Pos}}">{{if .Current}}<span class="notice notice-info">{{end}}{{if .Desc}}{{.Desc}}<br /><span class="nonessential">({{.Name}})</span>{{else}}{{.Name}}{{end}}{{if .Current}}</span>{{end}}</a>
+</li>
+{{end}}{{end}}{{end}}
+
+{{define "admin/file-editor"}}{{template "admin-header" .}}{{with .Data}}
+<div class="wrap">
+<h1>{{if eq .Kind "theme"}}Edit Themes{{else}}Edit Plugins{{end}}</h1>
+{{if .Editable}}{{if .Restored}}<div id="message" class="notice notice-success is-dismissible"><p>The original file has been restored.</p></div>{{end}}
+{{else}}<div id="message" class="notice notice-info"><p>{{if eq .Kind "theme"}}<strong>Read-only.</strong> {{if .Nonce}}{{else}}File editing is disabled on this site (<code>PURSAE_DISALLOW_FILE_EDIT</code>). Add custom CSS in the <a href="/wp-admin/customize">Customizer</a>.{{end}}{{else}}<strong>Read-only.</strong> Plugins are signed WebAssembly packages, so their files can be browsed here but not changed. Rebuild and re-sign the package to change a plugin.{{end}}</p></div>{{end}}
+{{template "notices" $}}
+{{if and (eq .Kind "plugin") (not .Choices)}}
+<p>You do not appear to have any WebAssembly plugins installed. <a href="/wp-admin/plugin-install">Add a plugin</a>.</p>
+{{else}}
+<div class="fileedit-sub">
+<div class="alignleft">
+<h2>{{if .Editable}}Editing{{else}}Browsing{{end}} <strong>{{.Name}}</strong> ({{.State}})</h2>
+ <span><strong>File: {{.File}}</strong></span></div>
+<div class="alignright">
+	<form action="/wp-admin/{{.Kind}}-editor" method="get">
+		<label for="{{.Kind}}" id="theme-plugin-editor-selector">{{if eq .Kind "theme"}}Select theme to edit:{{else}}Select plugin to edit:{{end}} </label>
+		<select name="{{.Kind}}" id="{{.Kind}}">{{range .Choices}}
+			<option value="{{.Value}}"{{if .Selected}} selected="selected"{{end}}>{{safe .Label}}</option>{{end}}
+		</select>
+		<input type="submit" name="Submit" id="Submit" class="button" value="Select" />
+	</form>
+</div>
+<br class="clear" />
+</div>
+
+<div id="templateside">
+	<h2 id="{{.Kind}}-files-label">{{if eq .Kind "theme"}}Theme Files{{else}}Plugin Files{{end}}</h2>
+	<ul role="tree" aria-labelledby="{{.Kind}}-files-label">
+		<li role="treeitem" tabindex="-1" aria-expanded="true" aria-level="1" aria-posinset="1" aria-setsize="1">
+			<ul role="group">
+				{{template "file-tree" .Tree}}
+			</ul>
+		</li>
+	</ul>
+</div>
+
+{{if .NotFound}}<div class="notice notice-error"><p>File does not exist! Please double check the name and try again.</p></div>
+{{else}}
+<form name="template" id="template" action="/wp-admin/{{.Kind}}-editor" method="post">
+	<div>
+		<label for="newcontent" id="theme-plugin-editor-label">Selected file content:</label>
+		{{if .Editable}}<input type="hidden" id="nonce" name="nonce" value="{{.Nonce}}" />{{end}}
+		<textarea cols="70" rows="30" name="newcontent" id="newcontent"{{if not .Editable}} readonly="readonly"{{end}} aria-describedby="editor-keyboard-trap-help-1 editor-keyboard-trap-help-2 editor-keyboard-trap-help-3 editor-keyboard-trap-help-4">{{.Content}}</textarea>
+		<input type="hidden" name="action" value="update" />
+		<input type="hidden" name="file" value="{{.File}}" />
+		<input type="hidden" name="{{.Kind}}" value="{{.Slug}}" />
+	</div>
+	<div>
+		<div class="editor-notices"></div>
+		{{if .Editable}}<p class="description">Saved changes apply immediately; nothing has to be rebuilt. The edited copy is stored in <code>{{.OverrideDir}}</code> and layered over the file bundled with Pursae. Template changes that do not parse or that break the site are rolled back.{{if .Edited}} This file has been edited. <a href="{{.RestoreURL}}" data-confirm="Restore the original file? Your changes to it will be lost.">Restore original</a>{{end}}</p>
+		<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="Update File" /><span class="spinner"></span></p>
+		{{else if eq .Kind "theme"}}<p>Theme file editing is disabled on this site.</p>{{else}}<p>This file is part of a signed plugin package and cannot be changed here.</p>{{end}}
+	</div>
+	<div id="editor-keyboard-trap-help-1" class="screen-reader-text">When using a keyboard to navigate:</div>
+	<ul class="screen-reader-text">
+		<li id="editor-keyboard-trap-help-2">In the editing area, the Tab key enters a tab character.</li>
+		<li id="editor-keyboard-trap-help-3">To move away from this area, press the Esc key followed by the Tab key.</li>
+		<li id="editor-keyboard-trap-help-4">Screen reader users: when in forms mode, you may need to press the Esc key twice.</li>
+	</ul>
+	{{safe `<script type="text/html" id="tmpl-wp-file-editor-notice">
+		<div class="notice inline notice-{{ data.type || 'info' }} {{ data.alt ? 'notice-alt' : '' }} {{ data.dismissible ? 'is-dismissible' : '' }} {{ data.classes || '' }}">
+			<p>{{ data.message || data.code }}</p>
+			<# if ( data.dismissible ) { #>
+				<button type="button" class="notice-dismiss"><span class="screen-reader-text">Dismiss</span></button>
+			<# } #>
+		</div>
+	</script>`}}
+</form>
+{{end}}
+<br class="clear" />
+{{end}}
+</div>
+{{end}}{{template "admin-footer" .}}{{end}}
+
+{{define "privacy-requests-head"}}<tr>
+	<td {{if .}}id="cb" {{end}}class="manage-column column-cb check-column"><input id="cb-select-all-{{if .}}1{{else}}2{{end}}" type="checkbox" /><label for="cb-select-all-{{if .}}1{{else}}2{{end}}"><span class="screen-reader-text">Select All</span></label></td>
+	<th scope="col"{{if .}} id="email"{{end}} class="manage-column column-email column-primary">Requester</th>
+	<th scope="col"{{if .}} id="status"{{end}} class="manage-column column-status">Status</th>
+	<th scope="col"{{if .}} id="created_timestamp"{{end}} class="manage-column column-created_timestamp">Requested</th>
+	<th scope="col"{{if .}} id="next_steps"{{end}} class="manage-column column-next_steps">Next steps</th>
+</tr>{{end}}
+
+{{define "admin/privacy-tool"}}{{template "admin-header" .}}{{with .Data}}
+<div class="wrap nosubsub">
+	<h1>{{.Title}}</h1>
+	<p>This tool helps site owners comply with local laws and regulations by {{if eq .Type "export_personal_data"}}exporting known data for a given user in a .zip file{{else}}deleting or anonymizing known data for a given user{{end}}.</p>
+	<hr class="wp-header-end" />
+	{{template "notices" $}}
+	<form action="/wp-admin/{{.Screen}}" method="post" class="wp-privacy-request-form">
+		<h2>Add Data {{if eq .Type "export_personal_data"}}Export{{else}}Erasure{{end}} Request</h2>
+		<div class="wp-privacy-request-form-field">
+		<table class="form-table">
+			<tr>
+				<th scope="row"><label for="username_or_email_for_privacy_request">Username or email address</label></th>
+				<td><input type="text" required class="regular-text ltr" id="username_or_email_for_privacy_request" name="username_or_email_for_privacy_request" /></td>
+			</tr>
+			<tr>
+				<th scope="row">Confirmation email</th>
+				<td><label for="send_confirmation_email"><input type="checkbox" name="send_confirmation_email" id="send_confirmation_email" value="1" checked="checked" /> Send personal data {{if eq .Type "export_personal_data"}}export{{else}}erasure{{end}} confirmation email.</label></td>
+			</tr>
+		</table>
+		<p class="submit"><input type="submit" name="submit" id="submit" class="button" value="Send Request" /></p>
+		</div>
+		<input type="hidden" name="action" value="add_{{if eq .Type "export_personal_data"}}export{{else}}remove{{end}}_personal_data_request" />
+		<input type="hidden" name="_wpnonce" value="{{.Nonce}}" />
+	</form>
+	<hr />
+	<h2 class="screen-reader-text">Filter {{lower .Title}} list</h2>
+	<ul class="subsubsub">{{$s := .Screen}}{{range $i, $v := .Views}}<li class="{{if $v.Slug}}{{$v.Slug}}{{else}}all{{end}}">{{if $i}} | {{end}}<a href="/wp-admin/{{$s}}{{if $v.Slug}}?filter-status={{$v.Slug}}{{end}}"{{if $v.Current}} class="current" aria-current="page"{{end}}>{{$v.Label}} <span class="count">({{$v.Count}})</span></a></li>{{end}}</ul>
+	<form class="search-form wp-clearfix" method="get" action="/wp-admin/{{.Screen}}">
+	<input type="hidden" name="_wpnonce" value="{{.BulkNonce}}" />
+	<div class="tablenav top">
+		<div class="alignleft actions bulkactions">
+			<label for="bulk-action-selector-top" class="screen-reader-text">Select bulk action</label>
+			<select name="action" id="bulk-action-selector-top"><option value="">Bulk actions</option><option value="resend">Resend confirmation requests</option><option value="complete">Mark requests as completed</option><option value="delete">Remove requests</option></select>
+			<input type="submit" id="doaction" class="button action" value="Apply" />
+		</div>
+		<div class="tablenav-pages{{if not .Rows}} no-pages{{else}} one-page{{end}}"><span class="displaying-num">{{len .Rows}} item{{if ne (len .Rows) 1}}s{{end}}</span></div>
+		<br class="clear" />
+	</div>
+	<h2 class="screen-reader-text">{{.Title}} list</h2>
+	<table class="wp-list-table widefat fixed striped table-view-list privacy_requests">
+	<thead>{{template "privacy-requests-head" true}}</thead>
+	<tbody id="the-list">
+	{{range .Rows}}<tr id="request-{{.ID}}" class="status-{{.Status}}">
+		<th scope="row" class="check-column"><input type="checkbox" name="request_id[]" id="requester_{{.ID}}" value="{{.ID}}" /><label for="requester_{{.ID}}"><span class="screen-reader-text">Select {{.Email}}</span></label></th>
+		<td class="email column-email has-row-actions column-primary" data-colname="Requester"><strong>{{.Email}}</strong>
+			<div class="row-actions">{{range $i, $a := .Actions}}{{if $i}} | {{end}}<span class="{{$a.Class}}"><a href="{{$a.URL}}">{{$a.Label}}</a></span>{{end}}</div>
+			<button type="button" class="toggle-row"><span class="screen-reader-text">Show more details</span></button></td>
+		<td class="status column-status" data-colname="Status"><span class="status-label status-{{.Status}}">{{.StatusLabel}}</span>{{if and (eq .Status "request-confirmed") (not .ConfirmedAt.IsZero)}}<br /><span class="status-label status-request-confirmed">{{.ConfirmedAt.Format "2006/01/02"}}</span>{{end}}</td>
+		<td class="created_timestamp column-created_timestamp" data-colname="Requested">{{.CreatedAt.Format "2006/01/02"}}</td>
+		<td class="next_steps column-next_steps" data-colname="Next steps">{{.Next}}</td>
+	</tr>
+	{{else}}<tr class="no-items"><td class="colspanchange" colspan="5">No items found.</td></tr>{{end}}
+	</tbody>
+	<tfoot>{{template "privacy-requests-head" false}}</tfoot>
+	</table>
+	</form>
+</div>
+{{end}}{{template "admin-footer" .}}{{end}}
+
+{{define "admin/privacy-policy-guide"}}{{template "admin-header" .}}{{with .Data}}
+<div class="privacy-settings-header">
+	<div class="privacy-settings-title-section">
+		<h1>Privacy</h1>
+	</div>
+	<nav class="privacy-settings-tabs-wrapper hide-if-no-js" aria-label="Secondary menu">
+		<a href="/wp-admin/options-privacy" class="privacy-settings-tab">Settings</a>
+		<a href="/wp-admin/options-privacy?tab=policyguide" class="privacy-settings-tab active" aria-current="true">Policy Guide</a>
+	</nav>
+</div>
+<hr class="wp-header-end">
+{{template "notices" $}}
+<div class="notice notice-error hide-if-js"><p>The Privacy Settings require JavaScript.</p></div>
+<div class="privacy-settings-body hide-if-no-js">
+	<h2>Privacy Policy Guide</h2>
+	<h3 class="section-title">Introduction</h3>
+	<p>This text template will help you to create your website&#8217;s privacy policy.</p>
+	<p>The template contains a suggestion of sections you most likely will need. Under each section heading, you will find a short summary of what information you should provide, which will help you to get started. Some sections include suggested policy content, others will have to be completed with information from your theme and plugins.</p>
+	<p>Please edit your privacy policy content, making sure to delete the summaries, and adding any information from your theme and plugins. Once you publish your policy page, remember to add it to your navigation menu.</p>
+	<p>It is your responsibility to write a comprehensive privacy policy, to make sure it reflects all national and international legal requirements on privacy, and to keep your policy current and accurate.</p>
+	<h3 class="section-title">Policies</h3>
+	<div class="privacy-settings-accordion wp-privacy-policy-guide">
+	{{range .Sections}}
+		<h4 class="privacy-settings-accordion-heading"><button aria-expanded="false" class="privacy-settings-accordion-trigger" aria-controls="privacy-settings-accordion-block-{{.Name}}" type="button"><span class="title">{{.Name}}</span><span class="icon"></span></button></h4>
+		<div id="privacy-settings-accordion-block-{{.Name}}" class="privacy-settings-accordion-panel privacy-text-box-body" hidden="hidden">
+			<div class="privacy-text-section privacy-settings-accordion-content">{{.HTML}}</div>
+			<div class="privacy-settings-accordion-actions"><span class="success" aria-hidden="true">Copied!</span><button type="button" class="privacy-text-copy button">Copy suggested policy text to clipboard<span class="screen-reader-text"> from {{.Name}}</span></button></div>
+		</div>
+	{{end}}
+	</div>
+</div>
+<script {{cspNonce}}>
+( function() {
+	document.querySelectorAll( '.privacy-settings-accordion-trigger' ).forEach( function( btn ) {
+		btn.addEventListener( 'click', function() {
+			var panel = document.getElementById( btn.getAttribute( 'aria-controls' ) ), open = btn.getAttribute( 'aria-expanded' ) === 'true';
+			btn.setAttribute( 'aria-expanded', open ? 'false' : 'true' );
+			panel.hidden = open;
+		} );
+	} );
+	document.querySelectorAll( '.privacy-text-copy' ).forEach( function( btn ) {
+		btn.addEventListener( 'click', function() {
+			var panel = btn.closest( '.privacy-settings-accordion-panel' ), text = panel.querySelector( '.privacy-text-section' ).innerHTML.trim();
+			if ( navigator.clipboard ) { navigator.clipboard.writeText( text ); }
+			var ok = panel.querySelector( '.success' ); ok.classList.add( 'visible' ); setTimeout( function() { ok.classList.remove( 'visible' ); }, 3000 );
+		} );
+	} );
+} )();
+</script>
+{{end}}{{template "admin-footer" .}}{{end}}
+
+{{define "admin/scheduled-actions"}}{{template "admin-header" .}}{{with .Data}}
+<div class="wrap">
+<h1 class="wp-heading-inline">Scheduled Actions</h1>
+<hr class="wp-header-end" />
+<ul class="subsubsub">
+<li><a href="/wp-admin/scheduled-actions"{{if eq .Status ""}} class="current" aria-current="page"{{end}}>All <span class="count">({{.Total}})</span></a>{{range $st := .Statuses}} | </li>
+<li><a href="/wp-admin/scheduled-actions?status={{$st}}"{{if eq $.Data.Status $st}} class="current" aria-current="page"{{end}}>{{$st}} <span class="count">({{index $.Data.Counts $st}})</span></a>{{end}}</li>
+</ul>
+{{if index .Counts "failed"}}<form method="post" action="/wp-admin/scheduled-actions" class="alignright" data-confirm="Delete all failed actions?"><input type="hidden" name="_wpnonce" value="{{.Nonce}}" /><input type="hidden" name="do" value="delete-failed" /><input type="submit" class="button" value="Delete all failed" /></form>{{end}}
+<table class="wp-list-table widefat fixed striped table-view-list">
+<thead><tr><th scope="col" class="manage-column column-primary">Hook</th><th scope="col">Status</th><th scope="col">Next / last run</th><th scope="col">Recurrence</th><th scope="col">Attempts</th><th scope="col">Last error</th><th scope="col">Actions</th></tr></thead>
+<tbody>
+{{range .Actions}}<tr>
+<td class="column-primary"><strong>{{.Name}}</strong> <span class="description">#{{.ID}}</span></td>
+<td>{{.Status}}</td><td>{{.RunAt}}</td><td>{{if .Recurrence}}{{.Recurrence}}{{else}}&mdash;{{end}}</td><td>{{.Attempts}}</td>
+<td>{{if .LastError}}<code>{{.LastError}}</code>{{else}}&mdash;{{end}}</td>
+<td><form method="post" action="/wp-admin/scheduled-actions"><input type="hidden" name="_wpnonce" value="{{$.Data.Nonce}}" /><input type="hidden" name="job" value="{{.ID}}" /><input type="hidden" name="status" value="{{$.Data.Status}}" />{{if .CanRetry}}<button type="submit" name="do" value="retry" class="button button-small">Retry</button> {{end}}{{if .CanDelete}}<button type="submit" name="do" value="delete" class="button button-small">Delete</button>{{end}}</form></td>
+</tr>
+{{else}}<tr class="no-items"><td class="colspanchange" colspan="7">No scheduled actions found.</td></tr>{{end}}
+</tbody></table>
+</div>
+{{end}}{{template "admin-footer" .}}{{end}}
+
+{{define "admin/ai-access"}}{{template "admin-header" .}}{{with .Data}}
+<div class="wrap cai">
+<div class="cai-head">
+<span class="cai-head__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3.5"/><path d="M12 7V4.3"/><path d="M2 11.5v4M22 11.5v4"/><path d="M9.5 16h5"/></g><circle cx="12" cy="3.5" r="1" fill="currentColor"/><circle cx="9" cy="12.5" r="1.4" fill="currentColor"/><circle cx="15" cy="12.5" r="1.4" fill="currentColor"/></svg></span>
+<div><h1 class="wp-heading-inline">Connect AI</h1>
+<p class="cai-head__lede">Let Claude, ChatGPT, Cursor or Gemini run this site for you. You ask in plain words; they build pages, write posts, set up the store, fix SEO and keep the site tidy.</p></div>
+</div>
+<hr class="wp-header-end" />
+{{template "notices" $}}
+
+<ol class="cai-steps">
+<li><span class="cai-steps__n">1</span><div><strong>Pick your AI app</strong><span>Claude, ChatGPT, Cursor, Gemini, VS Code…</span></div></li>
+<li><span class="cai-steps__n">2</span><div><strong>Copy one line</strong><span>Paste it where the app tells you. Done once.</span></div></li>
+<li><span class="cai-steps__n">3</span><div><strong>Ask in plain words</strong><span>“Build me a home page for my bakery.”</span></div></li>
+</ol>
+
+<section class="cai-quick" id="cai-quick" aria-labelledby="cai-quick-title">
+<div class="cai-quick__main">
+<span class="cai-quick__badge">Easiest · works with any AI</span>
+<h2 id="cai-quick-title">Make a key, paste one message into your AI chat</h2>
+<p>Whichever AI you use, click the button, copy the message it gives you and paste it into the chat. Your AI then knows how to reach this site and can start working.</p>
+{{with .Quick}}
+<p class="cai-once"><strong>Ready. Copy this message and paste it into your AI chat.</strong> It is shown only now.</p>
+<div class="cai-line"><textarea class="code" readonly rows="5" data-select-on-focus>{{.Line}}</textarea>
+<div class="cai-line__actions"><button type="button" class="button button-primary cai-copy" data-copy-prev>Copy</button></div></div>
+<p class="cai-where"><span class="cai-where__n">Then</span> Ask it something, for example: <em>“Show me an overview of my site.”</em></p>
+<p class="cai-manage">The key is named &#8220;{{.Name}}&#8221;. Revoke it any time under <a href="/wp-admin/profile#application-passwords-section">Profile &rsaquo; Application Passwords</a>.</p>
+{{else}}
+<form method="post" action="/wp-admin/ai-access#cai-quick" class="cai-make"><input type="hidden" name="_wpnonce" value="{{.Nonce}}" /><input type="hidden" name="do" value="connect" /><input type="hidden" name="client" value="other" />
+<button type="submit" class="button button-primary button-hero">Create my AI key</button>
+<span class="description">A key with your permissions, shown once. Or pick your app below for its own one-line setup.</span>
+</form>
+{{end}}
+</div>
+<ul class="cai-quick__logos" aria-hidden="true">{{range .Clients}}{{if and (ne .Key "other") (ne .Key "claude-code")}}<li class="cai-logo cai-logo--{{.Key}}">{{.Logo}}</li>{{end}}{{end}}</ul>
+</section>
+
+<section class="cai-tray" aria-labelledby="cai-apps-title">
+<header class="cai-tray__head">
+<span class="cai-tray__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5Zm6.5 11c.2 2 1.2 3 3 3.2-1.8.2-2.8 1.2-3 3.3-.2-2.1-1.2-3.1-3-3.3 1.8-.2 2.8-1.2 3-3.2Z"/></svg></span>
+<div><h2 id="cai-apps-title">Your AI apps</h2>
+<p>Open an app to connect it. Every app works as <strong>{{.Login}}</strong>, with your permissions.{{if .ConnectedCount}} <span class="cai-count">{{.ConnectedCount}} connected</span>{{end}}</p></div>
+</header>
+<div class="cai-list">
+{{range .Clients}}<details class="cai-app{{if .Connected}} is-connected{{end}}" id="cai-{{.Key}}"{{if .Open}} open{{end}}>
+<summary>
+<span class="cai-logo cai-logo--{{.Key}}">{{.Logo}}</span>
+<span class="cai-app__text"><strong>{{.Name}}</strong><span>{{.Desc}}</span></span>
+{{if .Connected}}<span class="cai-status">Connected</span>{{end}}
+<span class="button cai-app__btn"><span class="cai-app__btn-open">{{if .Connected}}Manage{{else}}Connect{{end}}</span><span class="cai-app__btn-close">Close</span></span>
+</summary>
+<div class="cai-app__body">
+{{if .Result}}{{with .Result}}
+<p class="cai-once"><strong>Ready. Copy this {{if $.Data.ConnectOther}}line{{else}}{{if .Multiline}}block{{else}}line{{end}}{{end}}</strong>, it is shown only now.</p>
+<div class="cai-line"><textarea class="code" readonly rows="{{if .Multiline}}8{{else}}3{{end}}" data-select-on-focus>{{.Line}}</textarea>
+<div class="cai-line__actions"><button type="button" class="button button-primary cai-copy" data-copy-prev>Copy</button>{{if .Link}}<a class="button" href="{{.Link}}">{{.LinkLabel}}</a>{{end}}</div></div>
+{{end}}
+<p class="cai-where"><span class="cai-where__n">Next</span> {{if .OAuth}}Paste it into a new {{.Name}} chat and send it.{{else}}{{.Where}}{{end}}</p>
+<p class="cai-where"><span class="cai-where__n">Then</span> Ask it something, for example: <em>“Show me an overview of my site.”</em></p>
+<details class="cai-more"><summary>Show the password and other ways to use it</summary>
+<p class="description">Application Password &#8220;{{.Result.Name}}&#8221;. Revoke it any time under <a href="/wp-admin/profile#application-passwords-section">Profile &rsaquo; Application Passwords</a>.</p>
+<textarea class="large-text code" rows="3" readonly data-select-on-focus>{{.Result.Chat}}</textarea>
+<input type="text" class="large-text code" readonly value="{{.Result.Env}}" data-select-on-focus />
+</details>
+{{else if .OAuth}}
+<ol class="cai-how">
+<li><span>Copy this site’s address:</span>
+<div class="cai-line cai-line--one"><input type="text" class="code" readonly value="{{$.Data.Endpoint}}" aria-label="MCP endpoint" data-select-on-focus /><button type="button" class="button button-primary cai-copy" data-copy-prev>Copy</button></div></li>
+<li><span>{{.Where}}</span></li>
+<li><span>This site asks you to approve the connection. Choose what it may do and click Approve.</span></li>
+</ol>
+<form method="post" action="/wp-admin/ai-access#cai-{{.Key}}" class="cai-make cai-make--alt"><input type="hidden" name="_wpnonce" value="{{$.Data.Nonce}}" /><input type="hidden" name="do" value="connect" /><input type="hidden" name="client" value="{{.Key}}" />
+<span class="description">No connectors in your plan?</span> <button type="submit" class="button">Make a key and a message for the chat</button>
+</form>
+{{else}}
+<form method="post" action="/wp-admin/ai-access#cai-{{.Key}}" class="cai-make"><input type="hidden" name="_wpnonce" value="{{$.Data.Nonce}}" /><input type="hidden" name="do" value="connect" /><input type="hidden" name="client" value="{{.Key}}" />
+<button type="submit" class="button button-primary">Create my {{.Name}} line</button>
+<span class="description">Makes a key named after the app with your permissions and the line to paste. {{.Where}}</span>
+</form>
+{{end}}
+{{if and .Connected (not .Result)}}<p class="cai-manage">{{if .OAuth}}It is connected. Remove it under <a href="#cai-grants">Connected applications</a>.{{else}}It has a key. Keys are listed under <a href="/wp-admin/profile#application-passwords-section">Profile &rsaquo; Application Passwords</a>, where you can revoke them.{{end}}</p>{{end}}
+</div>
+</details>
+{{end}}</div>
+<footer class="cai-tray__foot"><span>MCP address</span><code>{{.Endpoint}}</code><button type="button" class="button-link cai-copy" data-copy="{{.Endpoint}}">Copy</button></footer>
+</section>
+
+<div class="cai-grid">
+<section class="cai-card">
+<h2>What you can ask</h2>
+<p class="cai-card__lede">Write the way you would to a person. Copy one to try it:</p>
+<ul class="cai-prompts">{{range .Prompts}}<li><span>{{.}}</span><button type="button" class="button-link cai-copy" data-copy="{{.}}">Copy</button></li>{{end}}</ul>
+<div class="cai-chips" aria-label="What it can work on">{{range .Abilities}}<span>{{.}}</span>{{end}}</div>
+</section>
+<section class="cai-card">
+<h2>Safe by design</h2>
+<ul class="cai-safe">
+<li><strong>Works as you.</strong> It can do only what your account can do.</li>
+<li><strong>Asks first.</strong> It checks with you before turning plugins on or off.</li>
+<li><strong>Everything is logged.</strong> Every change shows under Activity below.</li>
+<li><strong>Revoke any time.</strong> Remove a key or a connection and it stops at once.</li>
+</ul>
+<h3>Site builder skill</h3>
+<p class="cai-card__lede">Playbooks for company sites, stores and forums. Unzip into <code>~/.claude/skills/</code> or upload it as a skill in Claude.</p>
+<p><a class="button" href="{{.SkillURL}}">Download {{.SkillName}}.zip</a></p>
+</section>
+</div>
+
+<details class="cai-dev"{{if .ConnectOther}} open{{end}}>
+<summary>For developers</summary>
+{{if .ConnectOther}}{{with .Connect}}<div class="notice notice-success inline ai-connect-result" role="alert">
+<p><strong>Application Password &#8220;{{.Name}}&#8221; created.</strong> It is shown only now: copy what you need before leaving this page. Revoke it any time under <a href="/wp-admin/profile#application-passwords-section">Profile &rsaquo; Application Passwords</a>.</p>
+<p><label for="ai-cc"><strong>Claude Code</strong> &#8212; run once in a terminal; the pursae tools load in new sessions:</label></p>
+<textarea id="ai-cc" class="large-text code" rows="3" readonly data-select-on-focus>{{.ClaudeCode}}</textarea>
+<p><label for="ai-chat"><strong>Or paste into the chat</strong> &#8212; with the <em>pursae-site-builder</em> skill installed, Claude connects from these lines:</label></p>
+<textarea id="ai-chat" class="large-text code" rows="3" readonly data-select-on-focus>{{.Chat}}</textarea>
+<p><label for="ai-env"><strong>Scripts and the skill&#8217;s harness</strong> (<code>scripts/pursae_mcp.py</code>):</label></p>
+<input id="ai-env" type="text" class="large-text code" readonly value="{{.Env}}" data-select-on-focus />
+</div>{{end}}{{end}}
+<form method="post" action="/wp-admin/ai-access"><input type="hidden" name="_wpnonce" value="{{.Nonce}}" /><input type="hidden" name="do" value="connect" />
+<table class="form-table" role="presentation"><tbody>
+<tr><th scope="row"><label for="ai-app-name">Connection name</label></th><td><input type="text" id="ai-app-name" name="app_name" class="regular-text" value="Claude" />
+<p class="description">Creates a full-access Application Password for <strong>{{.Login}}</strong> with the <code>claude mcp add</code> command. For narrower access, create a password with scopes on your <a href="/wp-admin/profile#application-passwords-section">profile</a>.</p>
+<p><input type="submit" class="button" value="Create password and command" /></p></td></tr>
+<tr><th scope="row">With OAuth instead</th><td><input type="text" class="large-text code" readonly value="{{.ConnectOAuth}}" data-select-on-focus />
+<p class="description">No password to copy: run it, then <code>/mcp</code> in Claude Code and choose Authenticate.</p></td></tr>
+<tr><th scope="row">MCP endpoint</th><td><input type="text" class="large-text code" readonly value="{{.Endpoint}}" data-select-on-focus /><p class="description">Streamable HTTP. Clients that support remote servers sign in with OAuth on their own.</p></td></tr>
+<tr><th scope="row">Remote server config</th><td><textarea class="large-text code" rows="8" readonly data-select-on-focus>{{.RemoteConfig}}</textarea></td></tr>
+<tr><th scope="row">Local bridge</th><td><p>For clients that only start local (stdio) servers, sign in once on this computer, then use the bridge:</p>
+<p><input type="text" class="large-text code" readonly value="wpgo mcp login --url {{.SiteURL}}" data-select-on-focus /></p>
+<textarea class="large-text code" rows="8" readonly data-select-on-focus>{{.BridgeConfig}}</textarea></td></tr>
+<tr><th scope="row">Resources</th><td><p class="description">MCP clients also find the skill as <code>pursae-skill://</code> resources and as the <code>build_site</code> prompt.</p></td></tr>
+</tbody></table>
+</form>
+</details>
+
+
+<h2 id="cai-grants">Connected applications</h2>
+<form method="post" action="/wp-admin/ai-access"><input type="hidden" name="_wpnonce" value="{{.Nonce}}" /><input type="hidden" name="do" value="revoke" />
+<table class="wp-list-table widefat fixed striped table-view-list">
+<thead><tr><th scope="col" class="manage-column column-primary">Application</th><th scope="col">User</th><th scope="col">Authorized</th><th scope="col">Last used</th><th scope="col">Scopes</th><th scope="col">Actions</th></tr></thead>
+<tbody>{{range .Grants}}<tr><td class="column-primary"><strong>{{.Client}}</strong></td><td>{{.User}}</td><td>{{.Created}}</td><td>{{.Used}}</td><td>{{.Scopes}}</td>
+<td><button type="submit" name="grant" value="{{.ID}}" class="button button-small delete" aria-label="Revoke &#8220;{{.Client}}&#8221;">Revoke</button></td></tr>
+{{else}}<tr class="no-items"><td class="colspanchange" colspan="6">No application is connected.</td></tr>{{end}}</tbody></table>
+</form>
+
+<h2 id="ai-app-passwords">Application passwords</h2>
+<p class="description">Your Application Passwords, including the AI keys created here and on the Web Builder&#8217;s Get Started screen. Revoke a key and every tool that uses it loses access. You can also manage them on your <a href="/wp-admin/profile#application-passwords-section">profile</a>.</p>
+<form method="post" action="/wp-admin/ai-access"><input type="hidden" name="_wpnonce" value="{{.Nonce}}" /><input type="hidden" name="do" value="revoke-password" />
+<table class="wp-list-table widefat fixed striped table-view-list application-passwords-user">
+<thead><tr><th scope="col" class="manage-column column-name column-primary">Name</th><th scope="col" class="manage-column column-created">Created</th><th scope="col" class="manage-column column-last_used">Last Used</th><th scope="col" class="manage-column column-last_ip">Last IP</th><th scope="col" class="manage-column column-scopes">Access</th><th scope="col" class="manage-column column-revoke">Revoke</th></tr></thead>
+<tbody>{{range .AppPasswords}}<tr data-uuid="{{.UUID}}"><td class="name column-name column-primary" data-colname="Name"><strong>{{.Name}}</strong></td><td data-colname="Created">{{.Created}}</td><td data-colname="Last Used">{{.Used}}</td><td data-colname="Last IP">{{.LastIP}}</td><td data-colname="Access">{{.ScopeList}}</td>
+<td data-colname="Revoke"><button type="submit" name="password" value="{{.UUID}}" class="button button-small delete" aria-label="Revoke &#8220;{{.Name}}&#8221;">Revoke</button></td></tr>
+{{else}}<tr class="no-items"><td class="colspanchange" colspan="6">No items found.</td></tr>{{end}}</tbody></table>
+</form>
+
+<h2>Activity</h2>
+<p class="description">Every tool call that changed something, kept for {{.KeepDays}} days. Reads are not logged; neither are request bodies.</p>
+<div class="tablenav top">
+<form method="get" action="/wp-admin/ai-access" class="alignleft actions">
+<label for="ai-tool" class="screen-reader-text">Filter by tool</label>
+<select name="tool" id="ai-tool"><option value="">All tools</option>{{range .Tools}}<option value="{{.}}"{{if eq . $.Data.Tool}} selected{{end}}>{{.}}</option>{{end}}</select>
+<label for="ai-client" class="screen-reader-text">Filter by client</label>
+<input type="search" name="client" id="ai-client" value="{{.Client}}" placeholder="Client" />
+<input type="submit" class="button" value="Filter" />
+</form>
+{{if .Total}}<form method="post" action="/wp-admin/ai-access" class="alignleft actions" data-confirm="Clear the whole activity log?"><input type="hidden" name="_wpnonce" value="{{.Nonce}}" /><input type="hidden" name="do" value="clear-log" /><input type="submit" class="button" value="Clear log" /></form>{{end}}
+<div class="tablenav-pages"><span class="displaying-num">{{.Total}} items</span>{{if gt .Pages 1}} <span class="pagination-links">{{if gt .Page 1}}<a class="prev-page button" href="{{.PrevURL}}"><span aria-hidden="true">&lsaquo;</span><span class="screen-reader-text">Previous page</span></a>{{end}} <span class="paging-input">{{.Page}} of {{.Pages}}</span> {{if lt .Page .Pages}}<a class="next-page button" href="{{.NextURL}}"><span aria-hidden="true">&rsaquo;</span><span class="screen-reader-text">Next page</span></a>{{end}}</span>{{end}}</div>
+<br class="clear" />
+</div>
+<table class="wp-list-table widefat fixed striped table-view-list">
+<thead><tr><th scope="col" class="manage-column column-primary">Tool</th><th scope="col">Date</th><th scope="col">User</th><th scope="col">Client</th><th scope="col">Request</th><th scope="col">Status</th><th scope="col">Time</th><th scope="col">IP</th></tr></thead>
+<tbody>{{range .Activity}}<tr><td class="column-primary"><strong>{{.Tool}}</strong></td><td>{{.At}}</td><td>{{.User}}</td><td>{{.Client}}</td><td><code>{{.Method}} {{.Route}}</code></td><td>{{if ge .Status 400}}<span style="color:#d63638">{{.Status}}</span>{{else}}{{.Status}}{{end}}</td><td>{{.Duration}} ms</td><td>{{.IP}}</td></tr>
+{{else}}<tr class="no-items"><td class="colspanchange" colspan="8">No activity recorded.</td></tr>{{end}}</tbody></table>
+</div>
+<script>document.addEventListener("click",function(e){var b=e.target.closest(".cai-copy");if(!b)return;var t=b.getAttribute("data-copy");if(t===null){var f=b.closest(".cai-line").querySelector("textarea,input");t=f.value;f.select()}navigator.clipboard.writeText(t).then(function(){var o=b.textContent;b.textContent="Copied";b.classList.add("is-copied");setTimeout(function(){b.textContent=o;b.classList.remove("is-copied")},1600)})});</script>
+{{end}}{{template "admin-footer" .}}{{end}}

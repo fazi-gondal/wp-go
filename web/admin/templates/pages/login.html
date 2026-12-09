@@ -1,0 +1,199 @@
+{{define "admin/login"}}<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<title>{{.Title}} &lsaquo; {{.SiteName}} &#8212; Pursae</title>
+<meta name='robots' content='noindex, nofollow, noarchive' />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="stylesheet" href="/wp-admin/assets/css/dashicons.min.css">
+<link rel="stylesheet" href="/wp-admin/assets/css/wp/buttons.min.css">
+<link rel="stylesheet" href="/wp-admin/assets/css/wp/forms.min.css">
+<link rel="stylesheet" href="/wp-admin/assets/css/wp/l10n.min.css">
+<link rel="stylesheet" href="/wp-admin/assets/css/wp/login.min.css">
+<link rel="stylesheet" href="{{.Theme.CSS "pages/login.css"}}">
+<link rel="stylesheet" href="{{.Theme.CSS "responsive.css"}}">
+<link rel="stylesheet" href="/wp-includes/css/wpgo-brand.css?ver={{version}}">
+{{range .Theme.LoginStyles}}<link rel="stylesheet" href="{{$.Theme.CSS .}}?ver={{version}}">
+{{end}}
+{{if brandStockLogo}}<script {{cspNonce}} src="/wp-admin/assets/js/login-mascot.js?ver={{version}}" defer></script>{{end}}
+<link rel="icon" href="/wp-includes/images/brand/admin-icon.svg" type="image/svg+xml">
+<link rel="icon" href="/wp-includes/images/brand/admin-icon-32.png" sizes="32x32">
+<link rel="icon" href="/wp-includes/images/brand/admin-icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/wp-includes/images/brand/admin-icon-180.png">
+</head>
+<body class="login no-js login-action-{{.Action}} wp-core-ui admin-color-modern admin-theme-{{.Theme.Slug}} locale-en-us">
+<script {{cspNonce}}>document.body.className = document.body.className.replace('no-js','js');</script>
+<h1 class="screen-reader-text">{{.Title}}</h1>
+<div id="login">
+	{{if .Theme.Modern}}{{template "login-modern-head" .}}{{else}}<h1 role="presentation" class="wp-login-logo">{{if brandStockLogo}}<a class="pursae-mascot-link" href="{{.HomeURL}}">{{template "login-mascot" 84}}<span class="screen-reader-text">Powered by Pursae</span></a>{{else}}<a href="{{.HomeURL}}">Powered by Pursae</a>{{end}}</h1>{{end}}
+	{{if .Error}}<div id="login_error" class="notice notice-error"><p>{{.Error}}</p></div>{{end}}
+	{{if .Message}}<div class="notice notice-info message"><p>{{.Message}}</p></div>{{end}}
+	<form name="loginform" id="loginform" action="{{loginURL}}" method="post">
+		<p>
+			<label for="user_login">Username or Email Address</label>
+			<input type="text" name="log" id="user_login"{{if .Error}} aria-describedby="login_error"{{end}} class="input" value="{{.Login}}" size="20" autocapitalize="off" autocomplete="username{{if .Passkey}} webauthn{{end}}" required="required" />
+		</p>
+		<div class="user-pass-wrap">
+			{{if .Theme.Modern}}<div class="pm-label-row"><label for="user_pass">Password</label><a class="pm-lost-link" href="{{loginURL}}?action=lostpassword">Lost your password?</a></div>{{else}}<label for="user_pass">Password</label>{{end}}
+			<div class="wp-pwd">
+				<input type="password" name="pwd" id="user_pass"{{if .Error}} aria-describedby="login_error"{{end}} class="input password-input" value="" size="20" autocomplete="current-password" spellcheck="false" required="required" />
+				<button type="button" class="button button-secondary wp-hide-pw hide-if-no-js" data-toggle="0" aria-label="Show password">
+					<span class="dashicons dashicons-visibility" aria-hidden="true"></span>
+				</button>
+			</div>
+		</div>
+		<p class="forgetmenot"><input name="rememberme" type="checkbox" id="rememberme" value="forever" {{if .Remember}}checked="checked"{{end}} /> <label for="rememberme">Remember Me</label></p>
+		{{.Captcha}}
+		<p class="submit">
+			<input type="submit" name="wp-submit" id="wp-submit" class="button button-primary button-large" value="Log In" />
+			<input type="hidden" name="redirect_to" value="{{.RedirectTo}}" />
+			<input type="hidden" name="testcookie" value="1" />
+		</p>
+	</form>
+	{{if .Passkey}}{{template "adminsec-passkey-login" .}}{{end}}
+	<p id="nav">
+		{{if .CanRegister}}<a class="wp-login-register" href="{{loginURL}}?action=register">Register</a> | {{end}}<a class="wp-login-lost-password" href="{{loginURL}}?action=lostpassword">Lost your password?</a>
+	</p>
+	<p id="backtoblog"><a href="{{.HomeURL}}">&larr; Go to {{.SiteName}}</a></p>
+</div>
+<script {{cspNonce}}>
+(function () {
+	var input = document.getElementById('user_login');
+	if (input && !input.value) { setTimeout(function () { try { input.focus(); input.select(); } catch (e) {} }, 200); }
+	var btn = document.querySelector('.wp-hide-pw'), pass = document.getElementById('user_pass');
+	if (!btn || !pass) return;
+	btn.addEventListener('click', function () {
+		var show = pass.type === 'password';
+		pass.type = show ? 'text' : 'password';
+		btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+		btn.setAttribute('data-toggle', show ? '1' : '0');
+		var icon = btn.querySelector('.dashicons');
+		icon.classList.toggle('dashicons-visibility', !show);
+		icon.classList.toggle('dashicons-hidden', show);
+	});
+})();
+</script>
+</body>
+</html>
+{{end}}
+
+{{define "login-head"}}<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<title>{{.Title}} &lsaquo; {{.SiteName}} &#8212; Pursae</title>
+<meta name='robots' content='noindex, nofollow, noarchive' />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="stylesheet" href="/wp-admin/assets/css/dashicons.min.css">
+<link rel="stylesheet" href="/wp-admin/assets/css/wp/buttons.min.css">
+<link rel="stylesheet" href="/wp-admin/assets/css/wp/forms.min.css">
+<link rel="stylesheet" href="/wp-admin/assets/css/wp/l10n.min.css">
+<link rel="stylesheet" href="/wp-admin/assets/css/wp/login.min.css">
+<link rel="stylesheet" href="{{.Theme.CSS "pages/login.css"}}">
+<link rel="stylesheet" href="{{.Theme.CSS "responsive.css"}}">
+<link rel="stylesheet" href="/wp-includes/css/wpgo-brand.css?ver={{version}}">
+{{range .Theme.LoginStyles}}<link rel="stylesheet" href="{{$.Theme.CSS .}}?ver={{version}}">
+{{end}}
+{{if brandStockLogo}}<script {{cspNonce}} src="/wp-admin/assets/js/login-mascot.js?ver={{version}}" defer></script>{{end}}
+<link rel="icon" href="/wp-includes/images/brand/admin-icon.svg" type="image/svg+xml">
+<link rel="icon" href="/wp-includes/images/brand/admin-icon-32.png" sizes="32x32">
+<link rel="icon" href="/wp-includes/images/brand/admin-icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/wp-includes/images/brand/admin-icon-180.png">
+</head>
+<body class="login no-js login-action-{{.Action}} wp-core-ui admin-color-modern admin-theme-{{.Theme.Slug}} locale-en-us">
+<script {{cspNonce}}>document.body.className = document.body.className.replace('no-js','js');</script>
+<h1 class="screen-reader-text">{{.Title}}</h1>
+<div id="login">
+	{{if .Theme.Modern}}{{template "login-modern-head" .}}{{else}}<h1 role="presentation" class="wp-login-logo">{{if brandStockLogo}}<a class="pursae-mascot-link" href="{{.HomeURL}}">{{template "login-mascot" 84}}<span class="screen-reader-text">Powered by Pursae</span></a>{{else}}<a href="{{.HomeURL}}">Powered by Pursae</a>{{end}}</h1>{{end}}
+	{{if .Error}}<div id="login_error" class="notice notice-error"><p>{{.Error}}</p></div>{{end}}{{end}}
+
+{{define "admin/login-lost"}}{{template "login-head" .}}
+	<div class="notice notice-info message"><p>Please enter your username or email address. You will receive an email message with instructions on how to reset your password.</p></div>
+	<form name="lostpasswordform" id="lostpasswordform" action="{{loginURL}}?action=lostpassword" method="post">
+		<p><label for="user_login">Username or Email Address</label>
+		<input type="text" name="user_login" id="user_login" class="input" value="" size="20" autocapitalize="off" autocomplete="username" required="required" /></p>
+		{{.Captcha}}
+		<p class="submit"><input type="submit" name="wp-submit" id="wp-submit" class="button button-primary button-large" value="Get New Password" /></p>
+	</form>
+	<p id="nav"><a class="wp-login-log-in" href="{{loginURL}}">Log in</a>{{if .CanRegister}} | <a class="wp-login-register" href="{{loginURL}}?action=register">Register</a>{{end}}</p>
+	<p id="backtoblog"><a href="{{.HomeURL}}">&larr; Go to {{.SiteName}}</a></p>
+</div>
+</body></html>{{end}}
+
+{{define "admin/login-register"}}{{template "login-head" .}}
+	{{if .Message}}<div class="notice notice-info message"><p>{{.Message}}</p></div>{{end}}
+	<form name="registerform" id="registerform" action="{{loginURL}}?action=register" method="post" novalidate="novalidate">
+		<p><label for="user_login">Username</label>
+		<input type="text" name="user_login" id="user_login" class="input" value="{{.Login}}" size="20" autocapitalize="off" autocomplete="username" required="required" /></p>
+		<p><label for="user_email">Email</label>
+		<input type="email" name="user_email" id="user_email" class="input" value="{{.Email}}" size="25" autocomplete="email" required="required" /></p>
+		<p id="reg_passmail">Registration confirmation will be emailed to you.</p>
+		<br class="clear" />
+		<input type="hidden" name="redirect_to" value="{{.RedirectTo}}" />
+		{{.Captcha}}
+		<p class="submit"><input type="submit" name="wp-submit" id="wp-submit" class="button button-primary button-large" value="Register" /></p>
+	</form>
+	<p id="nav"><a class="wp-login-log-in" href="{{loginURL}}">Log in</a> | <a class="wp-login-lost-password" href="{{loginURL}}?action=lostpassword">Lost your password?</a></p>
+	<p id="backtoblog"><a href="{{.HomeURL}}">&larr; Go to {{.SiteName}}</a></p>
+</div>
+</body></html>{{end}}
+
+{{define "admin/login-confirmaction"}}{{template "login-head" .}}
+	{{if .Message}}<div class="notice notice-info message"><p>{{.Message}}</p></div>{{end}}
+	<p id="backtoblog"><a href="{{.HomeURL}}">&larr; Go to {{.SiteName}}</a></p>
+</div>
+</body></html>{{end}}
+
+{{define "admin/login-reset"}}{{template "login-head" .}}
+	<div class="notice notice-info message reset-pass"><p>Enter your new password below.</p></div>
+	<form name="resetpassform" id="resetpassform" action="{{loginURL}}?action=resetpass" method="post" autocomplete="off">
+		<input type="hidden" id="user_login" value="{{.Login}}" autocomplete="off" />
+		<input type="hidden" name="rp_login" value="{{.Login}}" />
+		<input type="hidden" name="rp_key" value="{{.ResetKey}}" />
+		<div class="user-pass1-wrap"><p><label for="pass1">New password</label></p>
+			<div class="wp-pwd"><input type="password" name="pass1" id="pass1" class="input password-input" size="24" value="" autocomplete="new-password" spellcheck="false" required /></div></div>
+		<p class="user-pass2-wrap"><label for="pass2">Confirm new password</label><br />
+			<input type="password" name="pass2" id="pass2" class="input" size="20" value="" autocomplete="new-password" spellcheck="false" required /></p>
+		<p class="description indicator-hint">Hint: The password should be at least twelve characters long. To make it stronger, use upper and lower case letters, numbers, and symbols like ! " ? $ % ^ &amp; ).</p>
+		<p class="submit reset-pass-submit"><input type="submit" name="wp-submit" id="wp-submit" class="button button-primary button-large" value="Save Password" /></p>
+	</form>
+	<p id="nav"><a class="wp-login-log-in" href="{{loginURL}}">Log in</a></p>
+	<p id="backtoblog"><a href="{{.HomeURL}}">&larr; Go to {{.SiteName}}</a></p>
+</div>
+</body></html>{{end}}
+
+{{/* login-mascot: the Pursae mark drawn inline (brand_mascot.go), its eyes animated by login-mascot.js; the argument is its size in px. */}}
+{{/* login-modern-head: the top of the login screens in a Modern admin theme: the light/dark switch (same
+localStorage key as the admin bar, pm-content-scheme), the Pursae mark and name just above the form, then the
+screen's title. The stock mascot keeps its blinking eyes (login-mascot.js). */}}
+{{define "login-modern-head"}}<script {{cspNonce}}>try{var s=localStorage.getItem('pm-content-scheme');if(s==='dark'||(s==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('pm-content-dark');}catch(e){}</script>
+	<button type="button" class="pm-login-scheme" id="pm-scheme-toggle" aria-label="Switch to dark mode" aria-pressed="false"><svg class="pm-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="pm-icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+	<script {{cspNonce}}>(function(){var b=document.getElementById('pm-scheme-toggle'),r=document.documentElement;function sync(){var d=r.classList.contains('pm-content-dark');b.setAttribute('aria-pressed',d?'true':'false');b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');}sync();b.addEventListener('click',function(){var d=r.classList.toggle('pm-content-dark');try{localStorage.setItem('pm-content-scheme',d?'dark':'light');}catch(e){}sync();});})();</script>
+	<a class="pm-login-brand{{if brandStockLogo}} pursae-mascot-link{{end}}" href="{{.HomeURL}}">{{if brandStockLogo}}{{template "login-mascot" 22}}{{else}}<img src="/wp-includes/images/brand/logo.svg" width="22" height="22" alt="" />{{end}}<span>Pursae</span><span class="screen-reader-text"> &#8212; {{.SiteName}}</span></a>
+	<div class="pm-login-title"><p class="pm-login-heading">{{.Title}}</p>{{if eq .Action "login"}}<p class="pm-login-sub">Welcome back. Log in to continue.</p>{{end}}</div>{{end}}
+
+{{define "login-mascot"}}<svg class="pursae-mascot" viewBox="0 0 64 64" width="{{.}}" height="{{.}}" aria-hidden="true" focusable="false"><path d="M14 59C13.2 50 12.6 38 13 28C13.5 15.5 22.6 7 34 7C45.6 7 55 16 55 27C55 38.5 45.6 47 34 47L27.5 47C22.5 47 18.6 50.6 14 59Z" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round"/><g class="pursae-mascot-eyes"><ellipse class="pursae-mascot-eye" cx="30" cy="24.5" rx="3.1" ry="4.1" fill="currentColor"/><ellipse class="pursae-mascot-eye" cx="41.5" cy="24.5" rx="3.1" ry="4.1" fill="currentColor"/></g></svg>{{end}}
+
+{{/* adminsec-passkey-login: Pursae Security's "Log in with a passkey" (adminsec_passkey.go); hidden until the script finds WebAuthn. */}}
+{{define "adminsec-passkey-login"}}<div id="adminsec-passkey" class="adminsec-passkey" data-options="{{loginURL}}?action=passkey_options" hidden>
+	<style>
+	.adminsec-passkey{margin:16px 0 0;padding:0 24px;text-align:center}
+	.adminsec-passkey-or{display:flex;align-items:center;gap:12px;color:#646970;margin:0 0 12px;font-size:13px}
+	.adminsec-passkey-or::before,.adminsec-passkey-or::after{content:"";flex:1;border-top:1px solid #dcdcde}
+	.adminsec-passkey .button{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+	.adminsec-passkey .button .dashicons{width:20px;height:20px;font-size:20px;line-height:1;vertical-align:middle}
+	.adminsec-passkey-status{margin:10px 0 0;font-size:13px;color:#8a2424}
+	</style>
+	<p class="adminsec-passkey-or">or</p>
+	<button type="button" class="button button-secondary button-large" id="adminsec-passkey-btn"><span class="dashicons dashicons-admin-network" aria-hidden="true"></span> Log in with a passkey</button>
+	<p class="adminsec-passkey-status" data-pk-status role="status" hidden></p>
+	<span hidden data-pk-msg="cancelled">The passkey sign-in was cancelled.</span>
+	<span hidden data-pk-msg="failed">Passkey sign-in did not work. Try again, or log in with your password.</span>
+	<span hidden data-pk-msg="locked">Too many failed login attempts. Please try again later.</span>
+	<form id="adminsec-passkey-form" method="post" action="{{loginURL}}?action=passkey_login" hidden>
+		<input type="hidden" name="passkey_response" value="" /><input type="hidden" name="rememberme" value="" /><input type="hidden" name="redirect_to" value="{{.RedirectTo}}" />
+	</form>
+</div>
+<script {{cspNonce}} src="/wp-admin/assets/js/adminsec-passkey.js?ver={{version}}" defer></script>{{end}}
